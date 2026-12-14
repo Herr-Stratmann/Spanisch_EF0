@@ -11,6 +11,8 @@ import * as practice from './views/practice.js';
 import * as hoeren from './views/hoeren.js';
 import * as schreiben from './views/schreiben.js';
 import * as errores from './views/errores.js';
+import * as probe from './views/probe.js';
+import * as jetzt from './jetzt.js';
 
 const ROUTES = [
   [/^$/, home.render],
@@ -28,6 +30,8 @@ const ROUTES = [
   [/^schreiben$/, schreiben.renderList],
   [/^schreiben\/([\w-]+)$/, schreiben.renderTask],
   [/^progreso$/, progress.render],
+  [/^jetzt$/, () => jetzt.start()],
+  [/^probeklausur$/, probe.render],
   [/^guardar$/, saveView.render],
   [/^laden\/(.+)$/, saveView.renderLoad],
 ];
@@ -50,7 +54,7 @@ function updateHeader() {
 function setActiveNav(path) {
   const top = path.split('/')[0];
   const map = {
-    '': 'inicio', red: 'inicio', checkin: 'inicio',
+    '': 'inicio', red: 'inicio', checkin: 'inicio', jetzt: 'inicio', probeklausur: 'inicio',
     hoeren: 'hoeren', vocabulario: 'vocabulario', gramatica: 'gramatica', ejercicios: 'gramatica', errores: 'gramatica', 'wortschatz-grammatik': 'gramatica',
     schreiben: 'schreiben', progreso: 'progreso', guardar: 'progreso', laden: 'progreso',
   };
@@ -75,6 +79,7 @@ function route() {
     return;
   }
   shownHash = location.hash;
+  jetzt.sync(location.hash);
   const path = decodeURIComponent(location.hash.replace(/^#\/?/, ''));
   for (const [re, fn] of ROUTES) {
     const m = path.match(re);

@@ -5,7 +5,7 @@
 //
 // Gespeichert wird eine Kopie der Aufgabe (state.errors), deshalb funktioniert das auch für
 // zufällig erzeugte Zahlenaufgaben und bleibt gültig, wenn sich Aufgaben später ändern.
-import { state, dayNum } from './store.js';
+import { state, dayNum, bump } from './store.js';
 import { EX, numberItems } from './data/exercises.js';
 import { EX2 } from './data/exercises2.js';
 import { grammarById } from './data/topics.js';
@@ -55,7 +55,7 @@ export function noteResult(topic, it, ok) {
   }
   if (!e || e.due > t) return null; // noch nicht fällig: vorzeitiges Üben ändert nichts
   e.b += 1;
-  if (e.b >= GAPS.length) { delete state.errors[k]; state.stats.fixed += 1; return 'solved'; }
+  if (e.b >= GAPS.length) { delete state.errors[k]; state.stats.fixed += 1; bump('f', 1); return 'solved'; }
   e.due = t + GAPS[e.b];
   return 'advanced';
 }

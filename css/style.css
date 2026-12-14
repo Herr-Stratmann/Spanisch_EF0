@@ -643,3 +643,47 @@ body.typing .write-split textarea.write { height: auto; min-height: 200px; }
 .err-dots { display: inline-flex; gap: 4px; }
 .err-dots i { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--G); box-sizing: border-box; }
 .err-dots i.on { background: var(--G); }
+
+/* Jetzt üben, Wochenmeldung */
+.board-skip a { color: #fff; text-decoration: underline; text-underline-offset: 3px; display: inline-flex; align-items: center; min-height: 44px; }
+.week-line { margin: 0 0 20px; padding: 0 2px; color: var(--ink); }
+.jetzt-next { border-left: 6px solid var(--signal); }
+.jetzt-next p { margin: 0 0 10px; }
+.jetzt-step { color: var(--muted); font-size: .92rem; }
+.jetzt-next .btn.block { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.jetzt-stop { display: inline-flex; align-items: center; min-height: 44px; margin-top: 4px; color: var(--muted); }
+
+/* Probeklausur */
+.probe-parts { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 10px; }
+.probe-parts li { display: flex; gap: 12px; align-items: center; }
+.probe-parts b, .probe-parts small { display: block; }
+.probe-parts small { color: var(--muted); }
+.probe-rules { margin: 0 0 16px; padding-left: 20px; }
+.probe-head { position: sticky; top: 0; z-index: 20; background: var(--surface); }
+.probe-head .quiz-meta { flex: 1 1 auto; min-width: 0; }
+.probe-time { font-family: var(--sign); font-size: 1.9rem; font-variant-numeric: tabular-nums; color: var(--ink); min-width: 4.6ch; text-align: right; }
+.probe-time.low { color: var(--bad); }
+.probe-acc { margin: 6px 0 0; }
+.probe-sec h2 { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.probe-task { margin: 18px 0 0; padding-top: 14px; border-top: 1px solid var(--rail); }
+.probe-task h3 { margin: 0 0 6px; font-family: var(--sign); color: var(--muted); }
+.probe-bank { margin: 0 0 8px; padding: 8px 12px; background: var(--platform); border-radius: 6px; font-weight: 700; }
+.probe-line { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 6px 0; }
+.probe-line.stack { display: block; }
+.probe-line .short { max-width: 14rem; }
+.probe-submit { margin: 8px 0 24px; }
+.probe-scores { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 14px; }
+.probe-score { display: flex; gap: 12px; align-items: flex-start; }
+.ps-body { flex: 1; min-width: 0; display: grid; gap: 6px; }
+.ps-body b { display: flex; justify-content: space-between; gap: 12px; }
+.ps-body small { color: var(--muted); }
+.probe-wrong { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.probe-wrong li { display: grid; gap: 2px; padding-bottom: 8px; border-bottom: 1px solid var(--rail); }
+.pw-a s { color: var(--bad); }
+.probe-tips { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.probe-tips .btn { display: flex; gap: 10px; align-items: center; justify-content: flex-start; text-align: left; }
+.probe-points { list-style: none; margin: 0 0 10px; padding: 0; }
+.probe-points .no { color: var(--bad); }
+.probe-points .ok { color: var(--ok); }
+.probe-self { list-style: none; margin: 0; padding: 0; }
+.user-text { white-space: pre-wrap; }

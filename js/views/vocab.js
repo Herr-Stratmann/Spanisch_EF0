@@ -3,6 +3,7 @@ import { VOCAB, SECTIONS } from '../data/vocab.js';
 import { fill, h, task, shuffle, checkTyped, levelDots, emptyHint } from '../ui.js';
 import { accentBar } from './checkin.js';
 import { lineBadge } from '../lines.js';
+import { footer as jetztFooter } from '../jetzt.js';
 import { enterFocus, exitFocus, quizHead, actionBar, liftActions, nextButton } from '../quiz.js';
 
 const secTitle = (id) => (id === 'todo' ? 'alle' : SECTIONS.find((x) => x.id === id)?.title || id);
@@ -194,7 +195,7 @@ export function renderSession(app, mode, secsStr) {
       h('div', { class: 'row' },
         h('button', { class: 'btn primary', onclick: () => { app.replaceChildren(); renderSession(app, mode, secsStr); } }, 'Noch eine Runde'),
         h('a', { class: 'btn', href: '#/vocabulario' }, 'Zur Übersicht')),
-    ));
+    ), jetztFooter());
   };
 
   next();

@@ -13,6 +13,7 @@ import { GRAMMAR, grammarById } from '../data/topics.js';
 import { fill, h, task, shuffle, checkTyped, clean, ref, emptyHint, toast } from '../ui.js';
 import { noteResult, isDue, buildRound, errorCounts } from '../errors.js';
 import { lineBadge } from '../lines.js';
+import { footer as jetztFooter } from '../jetzt.js';
 import { enterFocus, exitFocus, quizHead, actionBar, liftActions, nextButton } from '../quiz.js';
 
 export const PASOS = [
@@ -206,7 +207,8 @@ export function renderPractice(app, topic, pasoStr) {
           nextPaso && pct >= 80 ? h('a', { class: 'btn primary', href: `#/ejercicios/${topic}/${nextPaso}` }, `Paso ${nextPaso}: ${PASOS[nextPaso].es}`) : null,
           !err || errorCounts().due > 0 ? h('button', { class: 'btn' + (nextPaso && pct >= 80 ? '' : ' primary'), onclick: () => { app.replaceChildren(); renderPractice(app, topic, mix ? null : String(paso)); } }, mix ? 'Noch eine Runde' : `Paso ${paso} noch einmal`) : null,
           h('a', { class: 'btn' + (err && !errorCounts().due ? ' primary' : ''), href: err ? '#/errores' : mix ? '#/gramatica' : `#/gramatica/${topic}` }, err ? 'Zu Mis errores' : mix ? 'Zur Übersicht' : 'Zur Station')),
-      ));
+      ),
+      jetztFooter());
   };
 
   next();

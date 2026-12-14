@@ -32,6 +32,8 @@ function fresh() {
     xpKeys: null,  // { day, keys: [..] } – Aufgaben, für die heute schon XP vergeben wurden (nur Hören)
     saved: null,   // { day: 'JJJJ-MM-TT', xp } – wann zuletzt Link/Code/Datei erzeugt wurde
     errors: {},    // „Mis errores“: schlüssel → { topic, it (Aufgabe), b (geschaffte Wiederholungen), due (Tagnummer), n (Fehlversuche) }
+    hist: {},      // Fortschrittsmeldung: 'JJJJ-MM-TT' → { w: Wörter neu sicher (netto), f: Fehler überwunden }, nur die letzten 30 Tage
+    probe: [],     // Probeklausuren: [{ day, h, w, s }] mit Quote je Teil in %, höchstens 5
   };
 }
 
@@ -42,6 +44,8 @@ function migrate(s) {
   out.streak = Object.assign(fresh().streak, s.streak || {});
   out.stats = Object.assign(fresh().stats, s.stats || {});
   if (!out.errors || typeof out.errors !== 'object') out.errors = {};
+  if (!out.hist || typeof out.hist !== 'object') out.hist = {};
+  if (!Array.isArray(out.probe)) out.probe = [];
   return out;
 }
 
@@ -72,6 +76,8 @@ export function save() {
   // nur die letzten 60 Tage XP-Verlauf behalten, damit der Link kurz bleibt
   const keys = Object.keys(state.xpDay).sort();
   if (keys.length > 60) keys.slice(0, keys.length - 60).forEach((k) => delete state.xpDay[k]);
+  const hk = Object.keys(state.hist || {}).sort();
+  if (hk.length > 30) hk.slice(0, hk.length - 30).forEach((k) => delete state.hist[k]);
   try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* privates Fenster o. Ä. */ }
 }
 
@@ -117,7 +123,25 @@ export function currentStreak() {
   return gap - 1 <= st.jokers ? st.count : 0;
 }
 
-function addXP(n) {
+/** Fortschrittsmeldung: heute eine Kennzahl erhöhen (w = Wörter neu sicher, f = Fehler überwunden). */
+export function bump(kind, n = 1) {
+  const day = (state.hist[dayStr()] ||= {});
+  day[kind] = (day[kind] || 0) + n;
+}
+
+/** Die letzten 7 Tage (heute eingeschlossen): geübte Tage, Wörter neu sicher, Fehler überwunden. */
+export function weekSummary() {
+  let days = 0, words = 0, fixed = 0;
+  for (let k = 0; k < 7; k++) {
+    const d = dayStr(new Date(Date.now() - k * 86400000));
+    if ((state.xpDay[d] || 0) > 0) days++;
+    const x = state.hist[d];
+    if (x) { words += x.w || 0; fixed += x.f || 0; }
+  }
+  return { days, words: Math.max(0, words), fixed };
+}
+
+export function addXP(n) {
   if (!n) return;
   const d = dayStr();
   const before = state.xpDay[d] || 0;
@@ -169,10 +193,14 @@ export function vocabResult(id, correct) {
   const t = dayNum();
   const c = state.vocab[id];
   const review = !!c && c[0] >= 1 && c[1] <= t;
+  const before = c ? c[0] : 0;
   if (!correct) state.vocab[id] = [1, t + 1];           // falsch: morgen wieder
   else if (!c) state.vocab[id] = [2, t + INTERVALS[2]]; // neu und gleich gewusst
   else if (c[1] <= t) { const box = Math.min(5, c[0] + 1); state.vocab[id] = [box, t + INTERVALS[box]]; }
   // richtig, aber noch nicht fällig: Fach bleibt gleich (vorzeitiges Üben ist okay, zählt aber nicht doppelt)
+  const after = state.vocab[id][0];
+  if (before < 3 && after >= 3) bump('w', 1);
+  else if (before >= 3 && after < 3) bump('w', -1);
   return review;
 }
 

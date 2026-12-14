@@ -1,16 +1,13 @@
 // Startseite (Variante A, siehe DESIGN.md): Anzeigetafel, fällige Vokabeln, vier Linien-Karten.
 // Das vollständige Liniennetz mit allen Stationen und „kann ich“-Häkchen liegt unter #/red.
-import { state, topicLevel, dueCount, sectionStats, needsSave } from '../store.js';
+import { state, topicLevel, sectionStats, needsSave, weekSummary } from '../store.js';
 import { GRAMMAR } from '../data/topics.js';
 import { SECTIONS } from '../data/vocab.js';
 import { TEXTS } from '../data/hoeren.js';
 import { TASKS } from '../data/schreiben.js';
 import { h } from '../ui.js';
-import { recommendations } from '../reco.js';
-import { errorCounts } from '../errors.js';
+import { buildPlan } from '../jetzt.js';
 import { metroLine, lineBadge, legend, LINES } from '../lines.js';
-
-const ICON_TO_LINE = { '🔁': 'V', '📚': 'V', '🧩': 'G', '🩹': 'G', '🎧': 'H', '✍️': 'T' };
 
 /** Kennzahlen je Linie für die Karten auf der Startseite */
 function lineSummaries() {
@@ -32,40 +29,34 @@ function lineSummaries() {
   ];
 }
 
-export function render(app) {
-  const due = dueCount();
-  const recos = recommendations(4);
-  const first = state.checkin ? recos[0] : null;
+/** Die Wochenmeldung als ein Satz, z. B. „Letzte 7 Tage: an 4 Tagen geübt, 12 Wörter neu sicher und 4 Fehler überwunden.“ */
+function weekLine() {
+  const w = weekSummary();
+  const parts = [];
+  if (w.days) parts.push(w.days === 1 ? 'an 1 Tag geübt' : `an ${w.days} Tagen geübt`);
+  if (w.words) parts.push(w.words === 1 ? '1 Wort neu sicher' : `${w.words} Wörter neu sicher`);
+  if (w.fixed) parts.push(w.fixed === 1 ? '1 Fehler überwunden' : `${w.fixed} Fehler überwunden`);
+  if (!parts.length) return null;
+  const txt = parts.length > 1 ? `${parts.slice(0, -1).join(', ')} und ${parts[parts.length - 1]}` : parts[0];
+  return h('p', { class: 'week-line' }, h('b', {}, 'Letzte 7 Tage: '), `${txt}.`);
+}
 
-  // Anzeigetafel „Próxima parada“ – das eine laute Element
+export function render(app) {
+  const steps = buildPlan();
+
+  // Anzeigetafel „Próxima parada“ – das eine laute Element: ein Knopf „Jetzt üben“
   const go = h('span', { class: 'board-go', 'aria-hidden': 'true' }, 'Los geht’s');
   const board = h('section', { class: 'board', 'aria-label': 'Nächste Station' },
     h('p', { class: 'board-top' }, h('span', {}, 'Próxima parada'), h('span', { class: 'board-de' }, 'Nächste Station')),
-    first
-      ? h('a', { class: 'board-main', href: first.href }, lineBadge(ICON_TO_LINE[first.icon] || 'G', 'big'),
-          h('span', { class: 'board-name' }, h('b', {}, first.label), h('small', {}, first.why)), go)
-      : h('a', { class: 'board-main', href: '#/checkin' }, h('span', { class: 'lb big check', 'aria-hidden': 'true' }, '✓'),
-          h('span', { class: 'board-name' }, h('b', {}, 'Check-in'), h('small', {}, 'Rund 10 Minuten. Danach weißt du, was schon sitzt, und bekommst passende Übungen vorgeschlagen.')), go),
-    first && recos.length > 1 ? h('div', { class: 'board-next' }, h('span', { class: 'board-label' }, 'Después'),
-      h('ul', {}, recos.slice(1).map((r) => h('li', {}, h('a', { href: r.href }, lineBadge(ICON_TO_LINE[r.icon] || 'G', 'small'), r.label))))) : null,
-    !first ? h('p', { class: 'board-skip' }, 'Oder such dir unten direkt einen Bereich aus.') : null,
+    steps.length
+      ? h('a', { class: 'board-main', href: '#/jetzt' }, h('span', { class: 'lb big check', 'aria-hidden': 'true' }, '▶'),
+          h('span', { class: 'board-name' }, h('b', {}, 'Jetzt üben'), h('small', {}, `Rund 10 Minuten: ${steps.map((x) => x.label).join(', ')}.`)), go)
+      : h('div', { class: 'board-main' }, h('span', { class: 'lb big check', 'aria-hidden': 'true' }, '✓'),
+          h('span', { class: 'board-name' }, h('b', {}, '¡Todo al día!'), h('small', {}, 'Heute ist nichts mehr offen. Teste dich mit der Probeklausur oder wiederhole eine Linie.'))),
+    !state.checkin ? h('p', { class: 'board-skip' }, 'Neu hier? Der ', h('a', { href: '#/checkin' }, 'Check-in'), ' (rund 10 Minuten) zeigt dir, womit du anfangen solltest.') : null,
   );
   app.append(board);
-
-  if (due) {
-    app.append(h('a', { class: 'due-strip', href: '#/vocabulario/repaso/todo' },
-      h('span', { class: 'due-num' }, due),
-      h('span', {}, h('b', {}, due === 1 ? 'Vokabel ist heute fällig' : 'Vokabeln sind heute fällig'), h('small', {}, 'Jetzt wiederholen: +5 XP Bonus pro Wort')),
-      h('span', { class: 'due-go' }, 'Wiederholen ›')));
-  }
-
-  const errs = errorCounts();
-  if (errs.due) {
-    app.append(h('a', { class: 'due-strip err', href: '#/errores' },
-      h('span', { class: 'due-num' }, errs.due),
-      h('span', {}, h('b', {}, errs.due === 1 ? 'Fehler zum Wiederholen' : 'Fehler zum Wiederholen'), h('small', {}, 'Mis errores: kurz üben, dann sitzt es. +5 XP Bonus je Aufgabe')),
-      h('span', { class: 'due-go' }, 'Üben ›')));
-  }
+  app.append(...[weekLine()].filter(Boolean));
 
   if (needsSave()) {
     app.append(h('a', { class: 'save-strip', href: '#/guardar' },
@@ -86,6 +77,7 @@ export function render(app) {
         h('span', { class: 'line-card-foot' }, h('span', {}, l.done), l.next ? h('b', {}, `${l.next.label} ›`) : h('b', {}, '¡Todo dominado!')));
     })),
     h('p', { class: 'home-links' },
+      h('a', { href: '#/probeklausur' }, 'Probeklausur'),
       h('a', { href: '#/checkin' }, state.checkin ? `Check-in wiederholen (zuletzt ${state.checkin.date.split('-').reverse().join('.')})` : 'Check-in machen'),
       h('a', { href: '#/guardar' }, 'Fortschritt sichern')),
   );
