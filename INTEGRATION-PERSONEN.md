@@ -20,6 +20,11 @@ Kurzinfo für die Übernahme (auch durch eine andere KI). Der Branch zweigt von 
 4. **Daten**: In `js/data/schreiben.js` haben `familia` und `invitacion` jetzt `persons: { address: true }`, `ficha` hat `persons: { mode: 'third' }`.
 5. Grammatik Paso 4 nutzt die Personenprüfung ebenfalls (tú/vosotros ohne Bezug).
 
+6. **Ehrliche Rückmeldung**: In Schritt 4 (B Lengua) steht ein kurzer Kasten „So hilft dir die Prüfung“ (`checkInfo()` in `schreiben.js`):
+   was LanguageTool kann, was die Seite prüft, dass beide sich irren können und dass keine Meldung nicht „alles richtig“ heißt.
+   „¡Muy bien!“ bei „nichts gefunden“ entfällt; Hinweislisten sagen „Meist stimmt der Hinweis, aber nicht immer“.
+   Grammatik Paso 4 hat die Kurzfassung im Vergleichsschritt. CSS-Klasse `.howcheck` (Block am Dateiende).
+
 ## Geänderte Dateien (gegenüber `main` b5e0245)
 
 `js/satzcheck.js` (neu), `js/views/practice.js` (Imports + Renderer `write`), `js/views/schreiben.js` (Import, Schritt 4: `drawLocal`, `finish`, zwei Zustandsvariablen),

@@ -219,12 +219,13 @@ export function renderTask(app, id) {
       if (!localShown) return fill(localBox);
       const hits = local(area.value);
       fill(localBox, hits.length
-        ? h('div', { class: 'local' }, h('h4', {}, 'Hinweise der Seite: Person, Angleichung, typische Fehler'),
+        ? h('div', { class: 'local' }, h('h4', {}, 'Hinweise der Seite'),
+          h('p', { class: 'small' }, 'Prüf jede Stelle. Meist stimmt der Hinweis, aber nicht immer.'),
           h('ul', {}, hits.map((x) => h('li', {}, h('b', { lang: 'es' }, `„${x.at}“`), ' ', x.msg))),
           ack === area.value
             ? h('p', { class: 'small' }, 'Du hast angegeben, dass diese Stellen so stimmen.')
             : h('button', { class: 'btn small', type: 'button', onclick: () => { ack = area.value; drawLocal(); } }, 'Ich habe alles geprüft, es stimmt so'))
-        : h('p', { class: 'ok-note small' }, 'Die Seite hat keine typischen Fehler gefunden (Person, Angleichung, ser/estar/hay …).'));
+        : h('p', { class: 'small' }, 'Die Seite hat nichts gefunden. Das heißt nicht, dass alles richtig ist.'));
     };
     const drawLT = () => {
       const stale = lt.text !== null && lt.text !== area.value;
@@ -237,8 +238,7 @@ export function renderTask(app, id) {
           ? [h('p', {}, h('b', {}, `LanguageTool hat ${lt.matches.length} ${lt.matches.length === 1 ? 'Stelle' : 'Stellen'} gefunden.`), ' Verbessere sie oben im Textfeld und prüf dann noch einmal.'),
             marked(lt.text, lt.matches),
             h('ol', { class: 'lt-list' }, lt.matches.map((m, k) => ltItem(m, k, stale)))]
-          : h('p', { class: 'ok-note' }, '¡Muy bien! LanguageTool hat nichts gefunden.'),
-        h('p', { class: 'muted small' }, 'LanguageTool findet viele, aber nicht alle Fehler, und irrt sich manchmal. Inhalt und Ausdruck prüft es nicht.'));
+          : h('p', { class: 'small' }, 'LanguageTool hat nichts gefunden. Das heißt nicht, dass alles richtig ist.'));
     };
     async function runCheck() {
       if (!area.value.trim()) return;
@@ -293,6 +293,7 @@ export function renderTask(app, id) {
         contentList),
       h('section', { class: 'panel review' },
         h('h3', {}, 'B Lengua ', h('span', { class: 'de-sub' }, 'Ist dein Spanisch richtig?')),
+        checkInfo(),
         h('label', { class: 'self consent' }, consent,
           h('span', { class: 'small' }, 'Ich bin einverstanden, dass mein Text zur Prüfung an LanguageTool (languagetool.org) geschickt wird. Ich schreibe keine echten Namen, Adressen oder Telefonnummern in den Text.')),
         h('div', { class: 'row' }, ltBtn),
@@ -349,4 +350,14 @@ export function renderTask(app, id) {
   );
   if (!open(step)) step = 1;
   go(step, false);
+}
+
+// Kurzer Hinweis, was die automatische Prüfung kann und was nicht (auch in practice.js benutzt)
+export function checkInfo() {
+  return h('div', { class: 'howcheck', role: 'note' },
+    h('p', {}, h('b', {}, 'So hilft dir die Prüfung')),
+    h('ul', {},
+      h('li', {}, h('b', {}, 'LanguageTool'), ' findet Rechtschreibung, Akzente und manche Grammatikfehler. Deine Aufgabe kennt es nicht.'),
+      h('li', {}, h('b', {}, 'Die Seite'), ' prüft, ob dein Text zur Aufgabe passt (z. B. die richtige Person), und sucht typische Fehler.'),
+      h('li', {}, h('b', {}, 'Beide können sich irren.'), ' Ein Hinweis ist eine Frage an dich: Stimmt das? Und keine Meldung heißt nicht „alles richtig“.')));
 }

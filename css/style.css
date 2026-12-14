@@ -441,3 +441,7 @@ textarea.write.short { min-height: 110px; width: 100%; }
 .satz-note:empty { display: none; } .satz-note { color: var(--hint); font-weight: 700; }
 .satz-more { margin-top: 8px; } .satz-more summary { cursor: pointer; color: var(--V); font-weight: 700; font-size: .9rem; }
 .satz-lt { margin-top: 8px; }
+
+/* Hinweis: was die automatische Prüfung kann (Schreiben Schritt 4, Grammatik Paso 4) */
+.howcheck { margin: 0 0 12px; padding: 10px 14px; border-left: 6px solid var(--V); background: #EAF1FC; border-radius: 4px; font-size: .92rem; }
+.howcheck p { margin: 0 0 4px; } .howcheck ul { margin: 0; padding-left: 18px; } .howcheck li { margin-bottom: 3px; }

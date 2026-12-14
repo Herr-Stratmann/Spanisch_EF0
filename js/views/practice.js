@@ -438,7 +438,7 @@ const RENDER = {
     };
     const showProblems = ({ list, errs }) => {
       fill(tips,
-        h('p', { class: 'satz-head' }, errs.length ? 'Prüf diese Stellen und verbessere deinen Satz:' : 'Noch nicht ganz:'),
+        h('p', { class: 'satz-head' }, errs.length ? 'Die Seite hat etwas gefunden. Prüf die Stelle, meist stimmt der Hinweis, aber nicht immer:' : 'Noch nicht ganz:'),
         h('ul', { class: 'satz-list' },
           list.map((p) => h('li', {}, p.msg)),
           errs.map((e) => h('li', {}, h('b', { lang: 'es' }, `„${e.at}“`), ' ', e.msg))),
@@ -476,7 +476,7 @@ const RENDER = {
               return h('li', {}, h('b', { lang: 'es' }, `„${text.substr(m.offset, m.length)}“`), ` ${ex.label}: ${ex.tip}`,
                 h('br'), h('span', { class: 'small muted', lang: 'es' }, 'LanguageTool: ', m.message));
             }))
-            : h('p', { class: 'ok-note small' }, 'LanguageTool hat nichts gefunden.'));
+            : h('p', { class: 'small' }, 'LanguageTool hat nichts gefunden. Das heißt nicht, dass alles richtig ist.'));
         } catch (err) {
           fill(ltOut, h('p', { class: 'small' }, LT_MESSAGES[err.kind] || LT_MESSAGES.server));
         }
@@ -496,9 +496,9 @@ const RENDER = {
         finish(true, tries > 0, null, { label: tries ? 'Gut verbessert! ' : '¡Muy bien! ' });
       };
       fill(stage,
-        h('p', { class: overridden ? 'small' : 'ok-note small' }, overridden
-          ? 'In Ordnung. Vergleiche besonders genau mit dem Beispiel.'
-          : 'Die Seite hat keine typischen Fehler gefunden. Das heißt noch nicht, dass alles stimmt.'),
+        h('p', { class: 'howcheck small', role: 'note' }, overridden
+          ? 'In Ordnung. Die Seite kann sich irren. Vergleiche besonders genau mit dem Beispiel.'
+          : [h('b', {}, 'Die Seite hat nichts gefunden. '), 'Das heißt nicht, dass alles richtig ist: Sie kennt nur typische Fehler. Vergleiche genau mit dem Beispiel.']),
         h('div', { class: 'satz-model' }, h('span', { class: 'small muted' }, 'Beispiel: '), h('b', { lang: 'es' }, it.model)),
         h('p', { class: 'small' }, 'Vergleiche mit deinem Satz und hake ab, was bei dir stimmt. Du kannst oben noch verbessern.'),
         boxes, note,
