@@ -28,3 +28,20 @@ Leitidee: **Red de metro.** Die Unidad heißt „Mi mundo y yo“ und dreht sich
 - Die Zahlen 1–4 vor Antworten (Tastenkürzel) werden auf reinen Touch-Geräten ausgeblendet.
 - Ist ein Textfeld fokussiert (Bildschirmtastatur offen), blendet `body.typing` die Leiste unten aus.
 - Safe Areas (`env(safe-area-inset-*)`) für Kopfzeile, Inhalt und Leiste; ab 1100 px Breite ist die Spalte 1000 px breit statt 860 px.
+
+## Übungsrunden: Fokus-Modus (seit Branch `design/uebungen-fokus`)
+
+Gemeinsamer Rahmen in `js/quiz.js`, genutzt von Grammatik-Übungen, Vokabeln (auch Karteikarten), Hören und Check-in.
+
+- Während einer Runde sind Kopfzeile und Leiste unten ausgeblendet (`body.focus`). Oben steht ein eigener Kopf: ✕ (zurück zur Übersicht), Titel mit Linien-Badge, Zähler, XP der Runde und ein **Fortschritt aus Einzelschritten** (grün richtig, gelb fast, rot falsch, dunkel aktuell).
+- **Aktionsleiste unten rechts** an immer derselben Stelle: vorher „Prüfen“ (+ „Weiß ich nicht“), danach „Weiter“ bzw. „Zum Ergebnis“. Der Hauptknopf steht immer ganz rechts.
+- Ist die Bildschirmtastatur offen (`body.typing`), rutscht die Aktionsleiste unter die Aufgabe, statt über der Tastatur zu hängen.
+- Ergebnisseiten verlassen den Fokus-Modus wieder (Leiste unten sichtbar).
+
+## Arbeitsanweisungen
+
+- Jede Anweisung (`task()` in `ui.js`) ist ein deutlicher Kasten mit Stift-Symbol: spanisch fett (1,1 rem), deutsch darunter in Tintenfarbe, nicht grau. Hinweise zum Format (`p.how`, Stufen-Tipps beim Hören, Platzhalter „Tippe die Wörter …“) ebenfalls in Tintenfarbe.
+
+## Erinnerung an „Guardar“
+
+- Auf der Startseite erscheint ein gelber Hinweis, sobald es etwas zu verlieren gibt (ab 50 XP) und noch nie gesichert wurde, seit dem letzten Sichern 150 XP dazukamen oder es 7 Tage her ist. Gesichert gilt, sobald Link, Code oder Datei erzeugt wurde (`state.saved`).

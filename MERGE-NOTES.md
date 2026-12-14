@@ -1,4 +1,15 @@
-# Merge-Notizen: Branch `design/metro-a-ipad` → `main`
+# Merge-Notizen
+
+Es gibt zwei aufeinander aufbauende Branches:
+
+1. `design/metro-a-ipad`: Startseite Variante A und iPad-Grundlagen (Abschnitt A unten).
+2. `design/uebungen-fokus`: baut auf 1. auf; Fokus-Modus für Übungen, deutlichere Arbeitsanweisungen, Erinnerung ans Sichern (Abschnitt B unten).
+
+Empfehlung: **nur `design/uebungen-fokus` nach `main` mergen** (enthält alle Commits von 1.). Wer schrittweise vorgehen will, merged zuerst 1., dann 2.
+
+---
+
+# A · Branch `design/metro-a-ipad` → `main`
 
 Diese Datei richtet sich an die Person oder das KI-System, das den Branch vor dem Merge prüft.
 Nach dem Merge kann sie gelöscht werden; die dauerhaften Regeln stehen in `DESIGN.md`.
@@ -63,3 +74,55 @@ Seiten: Start, `red`, Check-in, Hören-Liste und -Text, Vokabel-Menü und -Sitzu
 ## Mögliche Konflikte beim Merge
 
 Falls auf `main` inzwischen `css/style.css` geändert wurde: Die Hover-Regeln wurden aus ihren ursprünglichen Zeilen entfernt und am Dateiende gesammelt, und die Navigationsregeln (`.nav …`) wurden komplett ersetzt. Neue Hover-Regeln von `main` bitte ebenfalls in den Block `@media (hover: hover) and (pointer: fine)` verschieben.
+
+---
+
+# B · Branch `design/uebungen-fokus` (baut auf A auf)
+
+## Ziel
+
+1. Übungsrunden im Fokus-Modus: eigener Kopf mit ✕, Schritt-Fortschritt und XP; feste Aktionsleiste unten rechts.
+2. Arbeitsanweisungen werden nicht mehr übersehen (Rückmeldung aus dem Unterricht).
+3. Erinnerung, den Lernstand zu sichern (Safari kann `localStorage` nach längerer Nichtnutzung löschen; geteilte iPads).
+
+Lerninhalte und Punktelogik unverändert. Neues optionales Feld im Speicherstand: `saved: { day, xp }` (wird von `migrate()` für alte Stände automatisch mit `null` ergänzt).
+
+## Geänderte Dateien
+
+| Datei | Änderung |
+|---|---|
+| `js/quiz.js` (neu) | `enterFocus/exitFocus`, `quizHead()` (✕, Titel, Zähler, Schritte, XP), `actionBar()` (feste Leiste, `set(...)`), `liftActions(body)` (holt Prüfen/Weiß-ich-nicht aus `.row`- und `.typed`-Zeilen in die Leiste; Event-Handler bleiben erhalten, weil die Knoten nur verschoben werden), `nextButton()`. |
+| `js/views/practice.js` | Kopf statt Breadcrumb + Paso-Linie + Balken (die Paso-Linie bleibt auf der Ergebnisseite). Ergebnis je Aufgabe in `results[]`. „Weiter“ kommt in die Aktionsleiste statt in die Rückmeldung. Variable der Akzentleiste in `accents` umbenannt. Hinweis: In `finish()` gibt es eine lokale Konstante `head` (Text der Rückmeldung); der Rundenkopf heißt deshalb überall `qhead`. |
+| `js/views/vocab.js` | Wie oben für Erkennen/Schreiben/Wiederholung; Karteikarten („Conocer“) ebenfalls im Fokus-Modus mit Leiste „↻ Später nochmal / ✓ Weiß ich“. |
+| `js/views/hoeren.js` | Kopf mit drei Schritten = drei Stufen (Ergebnis je Stufe). „Prüfen“, „Weiter zu Stufe n“ und am Ende „Noch einmal üben / Nächster Text“ in der Aktionsleiste. Stufen-Tipp in Tintenfarbe (`.stage-tip`). |
+| `js/views/checkin.js` | Aufgabenteil im Fokus-Modus (✕ = Check-in abbrechen → Startseite); Selbsteinschätzung und Ergebnis wieder normal. |
+| `js/ui.js` | `task()` erzeugt jetzt `<div class="task">` mit Stift-Symbol und `<p>` (spanisch/deutsch je eigene Zeile). |
+| `js/main.js` | Jede Route entfernt `body.focus` vor dem Rendern. Tastatur-Erkennung verfeinert: `typing` nur, wenn das Feld wirklich angetippt wurde (auch wenn es schon automatisch fokussiert war). Ein programmatisches `focus()` öffnet auf dem iPad keine Tastatur und soll die Aktionsleiste nicht verschieben. |
+| `js/store.js` | `markSaved()`, `needsSave()`, Feld `saved`. |
+| `js/views/save.js` | Link, Code und Datei rufen `markSaved()` auf. |
+| `js/views/home.js` | Gelber Hinweis „Sichere deinen Lernstand“ (`.save-strip`), wenn `needsSave()`. |
+| `css/style.css` | Blöcke „Fokus-Modus“, „Hinweis zum Sichern“, „Arbeitsanweisungen deutlich“; alte `.task`-Regeln entfernt; Platzhalter beim Wörter-Ordnen in Tintenfarbe. Ab 900 px Breite im Fokus-Modus größere Aufgabe/Antworten. |
+| `DESIGN.md` | Abschnitte Fokus-Modus, Arbeitsanweisungen, Erinnerung an Guardar. |
+
+## Geprüft (Chromium mit Touch-Emulation; iPad hoch/quer, Handy)
+
+- Komplette Runden ohne Fehler: Grammatik Paso 1 (Auswahl, Zuordnen), Vokabeln Erkennen (ganze Runde), Hören (alle drei Stufen), Check-in (alle Aufgaben bis zur Selbsteinschätzung). Danach jeweils Fokus-Modus aus, Leiste unten wieder da.
+- Grammatik Paso 3, Vokabeln Schreiben, Karteikarten: Kopf, Schritte und Aktionsleiste korrekt.
+- Aktionsleiste liegt bündig am unteren Rand (Abstand 0 px); bei Auswahlaufgaben ist sie bis zur Antwort leer und unsichtbar, danach erscheint „Weiter“.
+- Feld antippen → `typing`, Aktionsleiste rutscht unter die Aufgabe; automatischer Fokus allein → keine Änderung.
+- Schritt-Fortschritt färbt sich nach jeder Antwort.
+- Speicher-Hinweis erscheint nach etwas Üben und verschwindet nach „Link erzeugen“.
+- Alle Tippflächen ≥ 44 px, kein waagerechtes Überlaufen, keine Konsolenfehler; die Prüfung von Branch A (alle Seiten) läuft weiterhin ohne Befund.
+
+**Bitte zusätzlich auf einem echten iPad (Safari):**
+
+1. Grammatik → Station → Paso 3: Feld antippen. Die Tastatur öffnet sich, „Prüfen“ steht direkt unter der Aufgabe und ist erreichbar. Tastatur schließen: Leiste wieder unten.
+2. Eine Auswahlaufgabe beantworten: „Weiter“ erscheint unten rechts, mit dem Daumen gut erreichbar.
+3. ✕ oben links führt zur Übersicht zurück; die Leiste unten ist wieder da.
+4. Hören: Während des Scrollens durch die Fragen bleibt „Prüfen“ unten sichtbar.
+
+## Bekannt / bewusst offen
+
+- Die Paso-Linie (Paso 1–4) ist während einer Runde nicht mehr sichtbar, nur auf der Ergebnisseite und der Stationsseite. Bewusst: weniger Ablenkung im Fokus-Modus.
+- Das XP-Feld zeigt zu Beginn „+0 XP“.
+- Schreibaufgaben (`#/schreiben/…`) sind keine Runde und bleiben ohne Fokus-Modus.

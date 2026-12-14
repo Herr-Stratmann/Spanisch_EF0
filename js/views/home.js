@@ -1,6 +1,6 @@
 // Startseite (Variante A, siehe DESIGN.md): Anzeigetafel, fällige Vokabeln, vier Linien-Karten.
 // Das vollständige Liniennetz mit allen Stationen und „kann ich“-Häkchen liegt unter #/red.
-import { state, topicLevel, dueCount, sectionStats } from '../store.js';
+import { state, topicLevel, dueCount, sectionStats, needsSave } from '../store.js';
 import { GRAMMAR } from '../data/topics.js';
 import { SECTIONS } from '../data/vocab.js';
 import { TEXTS } from '../data/hoeren.js';
@@ -56,6 +56,13 @@ export function render(app) {
       h('span', { class: 'due-num' }, due),
       h('span', {}, h('b', {}, due === 1 ? 'Vokabel ist heute fällig' : 'Vokabeln sind heute fällig'), h('small', {}, 'Jetzt wiederholen: +5 XP Bonus pro Wort')),
       h('span', { class: 'due-go' }, 'Wiederholen ›')));
+  }
+
+  if (needsSave()) {
+    app.append(h('a', { class: 'save-strip', href: '#/guardar' },
+      h('span', {}, h('b', {}, state.saved ? 'Zeit, deinen Stand wieder zu sichern' : 'Sichere deinen Lernstand'),
+        h('small', {}, 'Er liegt nur in diesem Browser. Safari kann ihn löschen, wenn du die Seite länger nicht öffnest, und auf geteilten iPads ist er weg.')),
+      h('span', { class: 'due-go' }, 'Guardar ›')));
   }
 
   app.append(

@@ -29,6 +29,7 @@ function fresh() {
     writing: {},   // aufgabeId → { text, days: ['JJJJ-MM-TT', …] }
     stats: { answers: 0, correct: 0, reviews: 0 },
     last: null,    // zuletzt besuchte Seite
+    saved: null,   // { day: 'JJJJ-MM-TT', xp } – wann zuletzt Link/Code/Datei erzeugt wurde
   };
 }
 
@@ -47,6 +48,22 @@ function loadLocal() {
 }
 
 export const state = loadLocal();
+
+/** Merkt sich, dass der Stand gerade gesichert (Link, Code oder Datei) wurde. */
+export function markSaved() { state.saved = { day: dayStr(), xp: state.xp }; save(); }
+
+/**
+ * Soll an „Guardar“ erinnert werden? Ja, sobald es etwas zu verlieren gibt (ab 50 XP) und
+ * noch nie gesichert wurde, seit dem letzten Sichern 150 XP dazugekommen sind
+ * oder es mindestens 7 Tage her ist (und seitdem geübt wurde).
+ */
+export function needsSave() {
+  if (state.xp < 50) return false;
+  const s = state.saved;
+  if (!s) return true;
+  const gained = state.xp - (s.xp || 0);
+  return gained >= 150 || (gained > 0 && dayNum() - dayNum(s.day) >= 7);
+}
 
 export function save() {
   // nur die letzten 60 Tage XP-Verlauf behalten, damit der Link kurz bleibt

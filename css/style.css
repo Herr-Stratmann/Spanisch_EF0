@@ -128,8 +128,6 @@ h1 .lb { margin-right: .3em; vertical-align: .1em; font-size: .7em; }
 .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
 
 /* Aufgaben */
-.task { font-size: .95rem; margin: .2em 0 .9em; }
-.task .es { font-weight: 700; } .task .sep, .task .de { color: var(--muted); }
 .question { font-size: 1.3rem; line-height: 1.45; }
 .question .hint { color: var(--muted); font-size: .85em; }
 .word { font-family: var(--sign); font-weight: 700; font-size: clamp(2.2rem, 8vw, 3rem); line-height: 1.05; text-align: center; margin: .3em 0 .7em; }
@@ -327,7 +325,7 @@ textarea.write:focus { outline: none; border-color: var(--T); }
 
 /* Wörter ordnen */
 .order-line { min-height: 62px; display: flex; flex-wrap: wrap; gap: 8px; align-content: flex-start; padding: 8px; border-bottom: 3px solid var(--G); margin-bottom: 12px; }
-.order-line:empty::before { content: 'Tippe die Wörter in der richtigen Reihenfolge an.'; color: var(--muted); font-size: .9rem; align-self: center; }
+.order-line:empty::before { content: 'Tippe die Wörter unten in der richtigen Reihenfolge an.'; color: var(--ink); font-size: 1rem; align-self: center; }
 .order-line.right { background: var(--ok-bg); border-color: var(--ok); } .order-line.wrong { background: var(--bad-bg); border-color: var(--bad); }
 .tiles { display: flex; flex-wrap: wrap; gap: 8px; min-height: 48px; }
 .tile { min-height: 44px; padding: 6px 14px; font: inherit; font-size: 1.05rem; border: 2px solid var(--ink); border-radius: 6px; background: #fff; color: var(--ink); cursor: pointer; box-shadow: 0 3px 0 var(--ink); }
@@ -440,3 +438,58 @@ body.typing .toasts { bottom: 16px; }
   .nav a { font-size: .7rem; }
   .board-go { width: 100%; }
 }
+
+/* ---------- Fokus-Modus für Übungsrunden (js/quiz.js) ---------- */
+body.focus { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+body.focus .nav, body.focus .top { display: none; }
+body.focus main { padding-top: 0; }
+.quiz-head { position: sticky; top: 0; z-index: 9; display: flex; align-items: center; gap: 14px; margin: 0 -14px 16px; padding: max(12px, env(safe-area-inset-top)) 14px 12px;
+  background: var(--platform); border-bottom: 1px solid var(--rail); }
+.quiz-close { display: grid; place-items: center; flex: none; width: 48px; height: 48px; border-radius: 50%; border: 2px solid var(--rail); background: var(--surface); color: var(--ink); }
+.quiz-close span { display: grid; place-items: center; }
+.quiz-meta { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.quiz-title { display: flex; align-items: center; gap: 8px; margin: 0; font-size: .95rem; min-width: 0; }
+.quiz-title b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.quiz-count { margin-left: auto; color: var(--muted); white-space: nowrap; }
+.steps { list-style: none; margin: 0; padding: 0; display: flex; gap: 4px; }
+.steps li { flex: 1; height: 10px; border-radius: 99px; background: #E3E7EE; }
+.steps li.ok { background: var(--T); }
+.steps li.hint { background: var(--signal); }
+.steps li.bad { background: var(--bad); }
+.steps li.now { background: var(--ink); }
+.quiz-xp { flex: none; padding: 8px 12px; border-radius: 999px; background: var(--hint-bg); color: var(--hint); font-weight: 700; font-size: .95rem; white-space: nowrap; }
+
+.actionbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; background: var(--surface); border-top: 1px solid var(--rail);
+  padding: 12px max(14px, calc((100vw - var(--maxw)) / 2), env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(14px, calc((100vw - var(--maxw)) / 2), env(safe-area-inset-left)); }
+.actionbar.empty { display: none; }
+.actionbar-in { display: flex; justify-content: flex-end; align-items: center; gap: 10px; }
+.actionbar .btn { min-height: 56px; padding: 8px 22px; }
+.actionbar .btn.primary { order: 2; min-width: 200px; font-size: 1.1rem; }
+/* offene Bildschirmtastatur: Aktionsleiste fließt unter den Inhalt statt über der Tastatur zu hängen */
+body.typing .actionbar { position: static; padding-left: 0; padding-right: 0; background: transparent; border: 0; margin-top: 8px; }
+body.focus.typing { padding-bottom: 16px; }
+@media (max-width: 520px) {
+  .actionbar .btn { flex: 1 1 0; padding: 8px 12px; }
+  .actionbar .btn.primary { min-width: 0; }
+  .quiz-xp { display: none; }
+}
+@media (min-width: 900px) {
+  body.focus .question { font-size: 1.5rem; }
+  body.focus .word { font-size: 3.4rem; }
+  body.focus .opt { min-height: 64px; font-size: 1.2rem; }
+}
+
+/* Hinweis zum Sichern */
+.save-strip { display: flex; align-items: center; gap: 14px; padding: 12px 16px; margin: 0 0 22px; background: var(--hint-bg); border: 2px solid var(--signal); border-radius: 14px; color: var(--ink); text-decoration: none; min-height: 44px; }
+.save-strip small { display: block; color: var(--hint); }
+.save-strip .due-go { color: var(--ink); }
+
+/* ---------- Arbeitsanweisungen deutlich (ui.js task) ---------- */
+.task { display: flex; align-items: flex-start; gap: 12px; margin: 0 0 16px; padding: 12px 16px; border-radius: 12px; background: #EAEEF5; color: var(--ink); }
+.task p { margin: 0; }
+.task-ico { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 50%; background: var(--ink); color: #fff; }
+.task .es { display: block; font-weight: 700; font-size: 1.1rem; line-height: 1.35; }
+.task .sep { display: none; }
+.task .de { display: block; color: var(--ink); font-size: 1rem; line-height: 1.4; }
+p.how { color: var(--ink); font-size: 1rem; }
+.stage-tip { color: var(--ink); font-size: 1rem; margin: 0 0 8px; }

@@ -4,6 +4,7 @@ import { TEXTS, textById } from '../data/hoeren.js';
 import { HOEREN_CAN } from '../data/topics.js';
 import { fill, h, task, shuffle, checkTyped } from '../ui.js';
 import { metroLine, lineBadge, legend } from '../lines.js';
+import { enterFocus, quizHead, actionBar, nextButton } from '../quiz.js';
 
 export function renderList(app) {
   app.append(
@@ -107,9 +108,18 @@ export function renderText(app, id) {
   const lvl = topicLevel(topic);
   const stagesBox = h('div');
   const transcript = h('div');
+  const bar = actionBar();
+  const stageResults = [null, null, null];
+  let stage = 0;
+  const makeHead = () => quizHead({
+    back: '#/hoeren', line: 'H', title: `${text.title} · Station ${idx + 1} von ${TEXTS.length}`,
+    counter: `Stufe ${Math.min(stage + 1, 3)} von 3`, results: stageResults, current: stageResults[stage] ? -1 : stage,
+  });
+  let qhead = makeHead();
+  enterFocus();
 
   app.append(
-    h('nav', { class: 'crumbs' }, h('a', { href: '#/hoeren' }, lineBadge('H', 'small'), 'Comprensión auditiva'), h('span', { class: 'muted' }, ` Station ${idx + 1} von ${TEXTS.length}`)),
+    qhead,
     h('header', { class: 'page-head' },
       h('h1', {}, text.title),
       h('p', {}, `${text.kind}: ${text.de}. Thema: ${text.theme}.`),
@@ -121,9 +131,9 @@ export function renderText(app, id) {
         h('dl', { class: 'notes' }, text.notes.map(([es, de]) => [h('dt', {}, es), h('dd', {}, de)]).flat()))),
     stagesBox,
     transcript,
+    bar.el,
   );
 
-  let stage = 0;
   const showStage = () => {
     const st = STAGES[stage];
     const items = text.q[st.key].map((it) => (it.t === 'mc' ? { ...it, shown: shuffle(it.o) } : it));
@@ -171,30 +181,34 @@ export function renderText(app, id) {
           if (ok) right++;
           recordAnswer({ topic, correct: ok });
         });
-        check.remove();
+        stageResults[stage] = right === items.length ? 'ok' : right ? 'hint' : 'bad';
+        qhead.replaceWith(qhead = makeHead());
         fb.className = 'feedback ' + (right === items.length ? 'ok' : right ? 'hint' : 'bad');
         fill(fb,
           h('p', {}, `${right} von ${items.length} richtig.`),
-          stage < 2
-            ? h('button', { class: 'btn primary', onclick: (e) => { e.currentTarget.remove(); stage++; showStage(); } }, `Weiter zu Stufe ${stage + 2}`)
-            : h('p', {}, '¡Muy bien! Jetzt kannst du dir das Transkript ansehen.'));
-        if (stage === 2) showTranscript();
+          stage === 2 ? h('p', {}, '¡Muy bien! Jetzt kannst du dir das Transkript ansehen.') : null);
+        if (stage < 2) {
+          const go = nextButton(`Weiter zu Stufe ${stage + 2}`, () => { stage++; qhead.replaceWith(qhead = makeHead()); showStage(); });
+          bar.set(go);
+          go.focus();
+        } else showTranscript();
       },
     }, 'Prüfen');
 
     stagesBox.append(h('section', { class: 'panel stage' },
       h('p', { class: 'stage-no' }, `Stufe ${stage + 1} von 3`),
       h('h2', {}, st.es, ' ', h('span', { class: 'de-sub' }, st.de)),
-      h('p', { class: 'muted' }, st.tip),
-      qs, h('div', { class: 'row' }, check), fb));
+      h('p', { class: 'stage-tip' }, st.tip),
+      qs, fb));
+    bar.set(check);
   };
 
   const showTranscript = () => {
     transcript.append(h('details', { class: 'panel' }, h('summary', {}, h('b', {}, 'Transkript anzeigen')),
-      h('div', { class: 'transcript' }, text.lines.map((l) => h('p', {}, text.lines.length > 1 ? h('b', {}, l.s + ': ') : null, l.t)))),
-      h('div', { class: 'row' },
-        h('button', { class: 'btn', onclick: () => { app.replaceChildren(); renderText(app, id); } }, 'Noch einmal üben'),
-        TEXTS[idx + 1] ? h('a', { class: 'btn primary', href: `#/hoeren/${TEXTS[idx + 1].id}` }, `Nächster Text: ${TEXTS[idx + 1].title}`) : h('a', { class: 'btn primary', href: '#/hoeren' }, 'Zur Übersicht')));
+      h('div', { class: 'transcript' }, text.lines.map((l) => h('p', {}, text.lines.length > 1 ? h('b', {}, l.s + ': ') : null, l.t)))));
+    bar.set(
+      h('button', { class: 'btn', onclick: () => { app.replaceChildren(); renderText(app, id); } }, 'Noch einmal üben'),
+      TEXTS[idx + 1] ? h('a', { class: 'btn primary', href: `#/hoeren/${TEXTS[idx + 1].id}` }, `Nächster Text: ${TEXTS[idx + 1].title}`) : h('a', { class: 'btn primary', href: '#/hoeren' }, 'Zur Übersicht'));
   };
 
   showStage();

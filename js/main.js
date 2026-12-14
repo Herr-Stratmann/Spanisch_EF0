@@ -65,6 +65,7 @@ function route() {
     const m = path.match(re);
     if (m) {
       app.replaceChildren();
+      document.body.classList.remove('focus'); // Fokus-Modus setzt die Übungsansicht selbst
       fn(app, ...m.slice(1));
       if (!path.startsWith('laden/') && !path.includes('/')) { state.last = path; save(); }
       setActiveNav(path);
@@ -89,7 +90,18 @@ window.addEventListener('hashchange', route);
 // iPad: Bei offener Bildschirmtastatur die feste Leiste unten ausblenden (siehe CSS body.typing).
 const coarse = window.matchMedia('(hover: none) and (pointer: coarse)');
 const isField = (el) => el && (el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && !/^(checkbox|radio|button|submit|file|range)$/.test(el.type)));
-document.addEventListener('focusin', (e) => { if (coarse.matches && isField(e.target)) document.body.classList.add('typing'); });
+// Nur wenn das Feld selbst angetippt wurde: Ein automatischer focus() öffnet auf dem iPad keine Tastatur.
+let lastDown = { el: null, t: 0 };
+document.addEventListener('pointerdown', (e) => {
+  lastDown = { el: e.target, t: Date.now() };
+  // Feld war schon (automatisch) fokussiert: Antippen öffnet jetzt die Tastatur, ohne neues focusin
+  if (coarse.matches && isField(e.target) && document.activeElement === e.target) document.body.classList.add('typing');
+}, true);
+document.addEventListener('focusin', (e) => {
+  if (!coarse.matches || !isField(e.target)) return;
+  const tapped = lastDown.el && (lastDown.el === e.target || e.target.contains(lastDown.el) || lastDown.el.closest?.('.accents')) && Date.now() - lastDown.t < 1500;
+  if (tapped || document.body.classList.contains('typing')) document.body.classList.add('typing');
+});
 document.addEventListener('focusout', () => setTimeout(() => { if (!isField(document.activeElement)) document.body.classList.remove('typing'); }, 50));
 // Tastatur: 1–4 wählt eine Antwort
 document.addEventListener('keydown', (e) => {

@@ -3,6 +3,9 @@ import { VOCAB, SECTIONS } from '../data/vocab.js';
 import { fill, h, task, shuffle, checkTyped, levelDots } from '../ui.js';
 import { accentBar } from './checkin.js';
 import { lineBadge } from '../lines.js';
+import { enterFocus, exitFocus, quizHead, actionBar, liftActions, nextButton } from '../quiz.js';
+
+const secTitle = (id) => (id === 'todo' ? 'alle' : SECTIONS.find((x) => x.id === id)?.title || id);
 
 const MODES = {
   kennen: { icon: '🃏', es: 'Conocer', de: 'Kennenlernen', info: 'Karteikarten umdrehen. Ohne Punkte, nur zum Einprägen.' },
@@ -84,6 +87,8 @@ export function renderSession(app, mode, secsStr) {
   const total = items.length;
   let firstRight = 0, xpSum = 0, n = 0;
   const missed = [];
+  const results = items.map(() => null);
+  enterFocus();
 
   const next = () => {
     app.replaceChildren();
@@ -93,12 +98,14 @@ export function renderSession(app, mode, secsStr) {
     const m = mode === 'repaso' ? ((state.vocab[v.id]?.[0] ?? 0) >= 2 && !v.mc ? 'schreiben' : 'erkennen') : mode;
     const fb = h('div', { class: 'feedback', 'aria-live': 'polite' });
     const body = h('div', { class: 'qbody' });
+    const bar = actionBar();
     let answered = false;
 
     const finish = (ok, hint, kindMsg) => {
       answered = true;
       body.querySelectorAll('button, input').forEach((b) => { b.disabled = true; });
       if (!retry) {
+        results[n] = ok ? (hint ? 'hint' : 'ok') : 'bad';
         n++;
         const review = vocabResult(v.id, ok);
         const xp = recordAnswer({ topic: null, correct: ok, hint, review });
@@ -111,9 +118,11 @@ export function renderSession(app, mode, secsStr) {
       fill(fb, 
         h('p', {}, ok ? (hint ? kindMsg : '¡Correcto!') : 'Richtig ist:', ' ', h('b', {}, v.es), ' = ', v.de),
         !ok ? h('p', { class: 'small muted' }, retry ? 'Merk es dir gut – morgen kommt es wieder.' : 'Das Wort kommt am Ende dieser Runde noch einmal.') : null,
-        h('button', { class: 'btn primary', onclick: next }, 'Weiter'),
       );
-      fb.querySelector('button').focus();
+      const go = nextButton(queue.length ? 'Weiter' : 'Zum Ergebnis', next);
+      bar.set(go);
+      go.focus();
+      qhead.replaceWith(qhead = makeHead());
     };
 
     if (m === 'erkennen') {
@@ -145,17 +154,24 @@ export function renderSession(app, mode, secsStr) {
       setTimeout(() => input.focus(), 30);
     }
 
-    const done = n;
-    app.append(h('section', { class: 'panel quiz' },
-      h('div', { class: 'progress' }, h('div', { class: 'bar', style: `width:${(done / total) * 100}%` })),
-      h('p', { class: 'muted small' }, `${retry ? 'Noch einmal' : `Wort ${Math.min(done + 1, total)} von ${total}`}${mode === 'repaso' ? ', Wiederholung' : ''}`),
+    bar.set(...liftActions(body));
+    const makeHead = () => quizHead({
+      back: '#/vocabulario', line: 'V',
+      title: mode === 'repaso' ? 'Repaso: fällige Vokabeln' : `${MODES[mode].es}: ${secs.map(secTitle).join(', ')}`,
+      counter: retry ? 'Noch einmal' : `Wort ${Math.min(n + 1, total)} von ${total}`,
+      results, current: retry || answered ? -1 : n, xp: xpSum,
+    });
+    let qhead = makeHead();
+    app.append(qhead, bar.el);
+    app.insertBefore(h('section', { class: 'panel quiz' },
       m === 'erkennen' ? task('¿Qué significa?', 'Was bedeutet das?') : task('Escribe en español.', 'Schreibe auf Spanisch.'),
       h('p', { class: 'word' }, m === 'erkennen' ? v.es : v.de),
       body, fb,
-    ));
+    ), bar.el);
   };
 
   const summary = () => {
+    exitFocus();
     const pct = n ? Math.round((firstRight / n) * 100) : 0;
     app.append(h('section', { class: 'panel' },
       h('h1', {}, pct >= 80 ? '¡Muy bien!' : pct >= 50 ? '¡Bien!' : '¡Sigue así!'),
@@ -174,9 +190,11 @@ export function renderSession(app, mode, secsStr) {
 
 function flashcards(app, items) {
   let i = 0;
+  enterFocus();
   const show = () => {
     app.replaceChildren();
     if (i >= items.length) {
+      exitFocus();
       app.append(h('section', { class: 'panel' }, h('h2', {}, '¡Listo! Fertig.'),
         h('p', {}, 'Jetzt teste dich: Beim Erkennen und Schreiben bekommst du Punkte und die Wörter wandern durch den Karteikasten.'),
         h('div', { class: 'row' },
@@ -187,14 +205,17 @@ function flashcards(app, items) {
     const v = items[i];
     const card = h('button', { class: 'flash', 'aria-live': 'polite', onclick: () => card.classList.toggle('flipped') },
       h('span', { class: 'front' }, v.es), h('span', { class: 'back' }, v.de));
-    app.append(h('section', { class: 'panel quiz' },
-      h('div', { class: 'progress' }, h('div', { class: 'bar', style: `width:${(i / items.length) * 100}%` })),
-      h('p', { class: 'muted small' }, `Karte ${i + 1} von ${items.length}. Tippe auf die Karte, um sie umzudrehen.`),
-      card,
-      h('div', { class: 'row' },
-        h('button', { class: 'btn', onclick: () => { items.push(v); i++; show(); } }, '↻ Noch nicht – später nochmal'),
-        h('button', { class: 'btn primary', onclick: () => { i++; show(); } }, '✓ Weiß ich')),
-    ));
+    const bar = actionBar();
+    bar.set(
+      h('button', { class: 'btn', onclick: () => { items.push(v); i++; show(); } }, '↻ Später nochmal'),
+      h('button', { class: 'btn primary', onclick: () => { i++; show(); } }, '✓ Weiß ich'));
+    app.append(
+      quizHead({ back: '#/vocabulario', line: 'V', title: 'Conocer: Karteikarten', counter: `Karte ${i + 1} von ${items.length}`,
+        results: items.map((_, k) => (k < i ? 'ok' : null)), current: i }),
+      h('section', { class: 'panel quiz' },
+        h('p', { class: 'muted small' }, 'Tippe auf die Karte, um sie umzudrehen.'),
+        card),
+      bar.el);
   };
   show();
 }

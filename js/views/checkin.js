@@ -4,6 +4,7 @@ import { GRAMMAR, grammarById } from '../data/topics.js';
 import { SECTIONS } from '../data/vocab.js';
 import { fill, h, task, shuffle, checkTyped, ref } from '../ui.js';
 import { recommendations } from '../reco.js';
+import { enterFocus, exitFocus, quizHead, actionBar, liftActions, nextButton } from '../quiz.js';
 
 export function render(app) {
   app.append(h('section', { class: 'panel' },
@@ -19,12 +20,16 @@ export function render(app) {
 function run(app) {
   const items = CHECKIN_ITEMS.map((it) => ({ ...it, options: it.options ? shuffle(it.options) : null }));
   const scores = {};
+  const results = items.map(() => null);
   let i = 0;
+  enterFocus();
 
   const next = () => {
-    if (i >= items.length) return selfAssess(app, scores);
+    if (i >= items.length) { exitFocus(); return selfAssess(app, scores); }
     const it = items[i];
+    const bar = actionBar();
     const done = (correct, hint, given) => {
+      results[i] = correct ? (hint ? 'hint' : 'ok') : 'bad';
       const sc = (scores[it.topic] ||= [0, 0]);
       sc[1] += 1;
       if (correct) sc[0] += 1;
@@ -34,9 +39,12 @@ function run(app) {
 
     const fb = h('div', { class: 'feedback', 'aria-live': 'polite' });
     const body = h('div', { class: 'qbody' });
+    const makeHead = () => quizHead({
+      back: '#/', backLabel: 'Check-in abbrechen', title: `Check-in: ${topicName(it.topic)}`,
+      counter: `Aufgabe ${i + 1} von ${items.length}`, results, current: answered ? -1 : i,
+    });
+    let qhead = null;
     const card = h('section', { class: 'panel quiz' },
-      h('div', { class: 'progress' }, h('div', { class: 'bar', style: `width:${(i / items.length) * 100}%` })),
-      h('p', { class: 'muted small' }, `Aufgabe ${i + 1} von ${items.length}: ${topicName(it.topic)}`),
       it.type === 'mc' ? task('Elige la respuesta correcta.', 'Wähle die richtige Antwort.') : task('Completa.', 'Ergänze.'),
       h('p', { class: 'question', html: it.q }),
       body, fb,
@@ -51,9 +59,11 @@ function run(app) {
       fill(fb, 
         h('p', {}, correct ? (hint ? `Fast! Achte auf Akzent bzw. Tilde: ${solution(it)}` : '¡Correcto! Richtig.') : `Richtig wäre: ${solution(it)}`),
         !correct && g ? h('p', { class: 'small' }, 'Nachschlagen: ', ref(g.ref)) : null,
-        h('button', { class: 'btn primary', onclick: () => { i++; app.replaceChildren(); next(); } }, i + 1 < items.length ? 'Weiter' : 'Zur Selbsteinschätzung'),
       );
-      fb.querySelector('button').focus();
+      const go = nextButton(i + 1 < items.length ? 'Weiter' : 'Zur Selbsteinschätzung', () => { i++; app.replaceChildren(); next(); });
+      bar.set(go);
+      go.focus();
+      qhead.replaceWith(qhead = makeHead());
     }
 
     if (it.type === 'mc') {
@@ -85,7 +95,9 @@ function run(app) {
         accentBar(input));
       setTimeout(() => input.focus(), 30);
     }
-    app.append(card);
+    bar.set(...liftActions(body));
+    qhead = makeHead();
+    app.append(qhead, card, bar.el);
   };
   app.replaceChildren();
   next();

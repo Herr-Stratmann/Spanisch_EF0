@@ -19,8 +19,14 @@ export function h(tag, attrs = {}, ...children) {
 
 export const html = (s) => { const t = document.createElement('template'); t.innerHTML = s; return t.content; };
 
-/** Arbeitsanweisung zweisprachig wie im Lehrwerk */
-export const task = (es, de) => h('p', { class: 'task' }, h('span', { class: 'es' }, es), h('span', { class: 'sep' }, ' | '), h('span', { class: 'de' }, de));
+/**
+ * Arbeitsanweisung zweisprachig wie im Lehrwerk. Als deutlicher Kasten mit Symbol gesetzt,
+ * damit sie über der Aufgabe nicht übersehen wird (spanisch fett, deutsch darunter, beide in Tintenfarbe).
+ */
+const TASK_ICON = '<svg viewBox="0 0 20 20" width="20" height="20"><path d="M4 14.5V16h1.5l8.2-8.2-1.5-1.5L4 14.5zm11.4-8.1a1 1 0 0 0 0-1.4l-1.4-1.4a1 1 0 0 0-1.4 0l-1 1 2.8 2.8 1-1z" fill="currentColor"/></svg>';
+export const task = (es, de) => h('div', { class: 'task' },
+  h('span', { class: 'task-ico', 'aria-hidden': 'true', html: TASK_ICON }),
+  h('p', {}, h('span', { class: 'es' }, es), h('span', { class: 'sep' }, ' | '), h('span', { class: 'de' }, de)));
 
 export const ref = (r) => h('span', { class: 'ref' }, `[→ ${r}]`);
 

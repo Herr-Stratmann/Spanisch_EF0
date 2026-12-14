@@ -1,4 +1,4 @@
-import { state, exportCode, exportLink, decodeCode, replaceState, resetState, checkBadges } from '../store.js';
+import { state, exportCode, exportLink, decodeCode, replaceState, resetState, checkBadges, markSaved } from '../store.js';
 import { h, toast } from '../ui.js';
 
 async function copy(text) {
@@ -25,6 +25,7 @@ export function render(app) {
         h('button', {
           class: 'btn primary', onclick: async () => {
             const link = await exportLink();
+            markSaved();
             out.replaceChildren(
               h('p', {}, h('b', {}, 'Dein persönlicher Link: '), 'Speichere ihn als Lesezeichen oder schick ihn dir selbst. Wer den Link öffnet, übernimmt diesen Stand.'),
               h('textarea', { rows: 3, readonly: true, class: 'mono', onclick: (e) => e.target.select() }, link),
@@ -36,6 +37,7 @@ export function render(app) {
         h('button', {
           class: 'btn', onclick: async () => {
             const code = await exportCode();
+            markSaved();
             out.replaceChildren(h('p', {}, h('b', {}, 'Dein Code:')), h('textarea', { rows: 4, readonly: true, class: 'mono', onclick: (e) => e.target.select() }, code),
               h('button', { class: 'btn', onclick: () => copy(code) }, '📋 Code kopieren'));
           },
@@ -45,6 +47,7 @@ export function render(app) {
             const blob = new Blob([JSON.stringify(state)], { type: 'application/json' });
             const a = h('a', { href: URL.createObjectURL(blob), download: `spanisch-unidad2-${state.xpDay ? new Date().toISOString().slice(0, 10) : ''}.json` });
             document.body.append(a); a.click(); a.remove();
+            markSaved();
           },
         }, '⬇️ Als Datei speichern'),
       ),

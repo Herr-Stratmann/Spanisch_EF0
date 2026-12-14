@@ -10,6 +10,7 @@ import { EX2, needRe } from '../data/exercises2.js';
 import { GRAMMAR, grammarById } from '../data/topics.js';
 import { fill, h, task, shuffle, checkTyped, clean, ref } from '../ui.js';
 import { lineBadge } from '../lines.js';
+import { enterFocus, exitFocus, quizHead, actionBar, liftActions, nextButton } from '../quiz.js';
 
 export const PASOS = [
   null,
@@ -87,7 +88,9 @@ export function renderPractice(app, topic, pasoStr) {
   const total = items.length;
   let n = 0, right = 0, xpSum = 0;
   const wrongTopics = new Set();
+  const results = items.map(() => null); // Ergebnis je Aufgabe beim ersten Versuch
   let lastInput = null;
+  enterFocus();
 
   const next = () => {
     app.replaceChildren();
@@ -97,6 +100,7 @@ export function renderPractice(app, topic, pasoStr) {
     const fb = h('div', { class: 'feedback', 'aria-live': 'polite' });
     const body = h('div', { class: 'qbody' });
     let answered = false;
+    const bar = actionBar();
     lastInput = null;
 
     /** ok: richtig; hint: richtig mit Akzent-Hinweis; sol: Lösung (Text oder Knoten); opts.label / opts.note */
@@ -105,6 +109,7 @@ export function renderPractice(app, topic, pasoStr) {
       answered = true;
       body.querySelectorAll('button:not(.keep), input, select, textarea').forEach((b) => { b.disabled = true; });
       if (!retry) {
+        results[n] = ok ? (hint ? 'hint' : 'ok') : 'bad';
         n++;
         xpSum += recordAnswer({ topic: it.topic, correct: ok, hint });
         if (ok) right++;
@@ -117,31 +122,40 @@ export function renderPractice(app, topic, pasoStr) {
         opts.note ? h('p', { class: 'small' }, opts.note) : null,
         it.e ? h('p', { class: 'small' }, it.e) : null,
         !ok ? h('p', { class: 'small' }, retry || NO_RETRY.has(it.t) ? 'Schau dir die Regel noch einmal an: ' : 'Die Aufgabe kommt am Ende der Runde noch einmal. Regel: ', ref(tg.ref)) : null,
-        h('button', { class: 'btn primary keep', onclick: next }, 'Weiter'),
       );
-      fb.querySelector('button').focus();
+      const go = nextButton(queue.length ? 'Weiter' : 'Zum Ergebnis', next);
+      bar.set(go);
+      go.focus();
+      qhead.replaceWith(qhead = makeHead());
     };
 
     const R = RENDER[it.t] || RENDER.mc;
     const { instr, question } = R({ it, body, finish, isAnswered: () => answered, track: (inp) => { inp.addEventListener('focus', () => { lastInput = inp; }); lastInput ||= inp; return inp; } });
     if (body.querySelector('input.answer, input.gap-in, textarea')) {
-      const bar = accentBarFor(() => lastInput);
+      const accents = accentBarFor(() => lastInput);
       const firstRow = [...body.children].find((c) => c.classList.contains('row'));
-      if (firstRow) body.insertBefore(bar, firstRow); else body.append(bar);
+      if (firstRow) body.insertBefore(accents, firstRow); else body.append(accents);
     }
+    bar.set(...liftActions(body));
 
+    const makeHead = () => quizHead({
+      back: mix ? '#/gramatica' : `#/gramatica/${topic}`,
+      line: 'G',
+      title: mix ? `Mezcla: ${tg.es}` : `${g.es} · Paso ${paso} ${PASOS[paso].es}`,
+      counter: retry ? 'Noch einmal' : `Aufgabe ${Math.min(n + 1, total)} von ${total}`,
+      results, current: retry || answered ? -1 : n, xp: xpSum,
+    });
+    let qhead = makeHead();
     app.append(
-      h('nav', { class: 'crumbs' }, h('a', { href: mix ? '#/gramatica' : `#/gramatica/${topic}` }, lineBadge('G', 'small'), mix ? 'Gramática' : g.es)),
-      mix ? null : pasoRail(topic, paso),
-      h('section', { class: `panel quiz t-${it.t}` },
-        h('div', { class: 'progress' }, h('div', { class: 'bar', style: `width:${(n / total) * 100}%` })),
-        h('p', { class: 'muted small' }, retry ? 'Noch einmal' : `Aufgabe ${n + 1} von ${total}`, mix ? `: ${tg.es}` : ''),
-        instr, question || null, body, fb));
+      qhead,
+      h('section', { class: `panel quiz t-${it.t}` }, instr, question || null, body, fb),
+      bar.el);
     const first = body.querySelector('input.answer:not([readonly]), textarea, select, .tile');
     if (first && it.t !== 'mc') setTimeout(() => first.focus(), 30);
   };
 
   const summary = () => {
+    exitFocus();
     const pct = n ? Math.round((right / n) * 100) : 0;
     const lvl = mix ? null : topicLevel(topic);
     if (!mix) {
