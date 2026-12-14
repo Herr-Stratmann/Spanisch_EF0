@@ -32,7 +32,7 @@ und dann `http://localhost:8000` öffnen. (Direktes Öffnen der `index.html` per
 | `js/data/checkin.js` | Aufgaben des Check-ins |
 | `js/data/exercises.js` | Grammatikübungen je Station (Lücken, Auswahl, Konjugationstabellen), Zahlengenerator |
 | `js/data/exercises2.js` | Weitere Aufgaben je Station, nach Paso geordnet: Zuordnen, Wörter ordnen, Sätze aus Bausteinen bilden, Satzbaukasten, Lückentexte (auch mit Wortkasten), Fehler verbessern, umformen, eigene Sätze schreiben |
-| `js/satzcheck.js` | Satzprüfung für eigene Sätze (Paso 4): Person/Verb, Angleichung, Infinitiv, ser/estar/hay, Regeln je Station, Prüffragen zum Vergleich |
+| `js/satzcheck.js` | Satzprüfung (Grammatik Paso 4 und Schreibaufgaben Schritt 4): Person und Bezug, Angleichung, Infinitiv, ser/estar/hay, Regeln je Station, Prüffragen zum Vergleich |
 | `js/data/hoeren.js` | Hörtexte, Wörterhilfe und Fragen (global, selektiv, detail) |
 | `js/data/schreiben.js` | Schreibaufgaben: Leitpunkte mit gestufter Hilfe, Textlupe zum Verbessern, Selbstcheck, typische Fehler |
 | `js/languagetool.js` | Sprachprüfung über LanguageTool (Adresse, Grenzen, deutsche Einordnung der Treffer) |

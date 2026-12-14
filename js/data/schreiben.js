@@ -5,6 +5,8 @@
 //   frame   optionale Redemittel für Anfang und Schluss (Brief, Nachricht).
 //   lupe    Textlupe zum Verbessern, passend zur Aufgabe: { label, find, need, tip, ex }.
 //   check   Selbstcheck „Sprache“ vor dem Abschließen.
+//   persons Erwartete Person für die Prüfung „Person und Bezug“ (js/satzcheck.js, checkPersons):
+//           { mode: 'third' } = Text über eine andere Person, { address: true } = Text spricht jemanden mit tú an.
 
 // ---------- Wortlisten für Textlupe und Inhaltsprüfung ----------
 // W(…) findet ganze Wörter auch mit Akzenten (ohne Lookbehind, damit ältere Safari-Versionen laufen).
@@ -79,7 +81,7 @@ export const TASKS = [
     check: ['Ich habe die Verben richtig konjugiert (me llamo, tengo, soy, vivo, hablo …).', 'Ich habe die Zahlen richtig ausgeschrieben.', 'Ich habe Sprachen klein geschrieben (alemán, inglés).'],
   },
   {
-    id: 'familia', can: 's2', title: 'Mi familia', de: 'Eine Nachricht an deine Austauschpartnerin oder deinen Austauschpartner', min: 45,
+    id: 'familia', can: 's2', persons: { address: true }, title: 'Mi familia', de: 'Eine Nachricht an deine Austauschpartnerin oder deinen Austauschpartner', min: 45,
     situation: 'Deine Austauschpartnerin Lucía aus Valencia kommt bald zu dir. Sie möchte wissen, wer in deiner Familie lebt. Schreib ihr eine Nachricht nur über deine Familie.',
     points: [
       { de: 'wer zu deiner Familie gehört', ok: (t) => /familia|padre|madre|padres|herman|abuel/i.test(t),
@@ -104,7 +106,7 @@ export const TASKS = [
     check: ['Die Adjektive passen zu den Personen (simpático/simpática, serios …).', 'Ich habe die Possessivbegleiter richtig benutzt (mi/mis, su/sus).', 'Ich habe tener richtig konjugiert (tengo, tiene, tenemos …).'],
   },
   {
-    id: 'ficha', can: 's2', title: 'Una persona inventada', de: 'Steckbrief einer erfundenen Person', min: 40,
+    id: 'ficha', can: 's2', persons: { mode: 'third' }, title: 'Una persona inventada', de: 'Steckbrief einer erfundenen Person', min: 40,
     situation: 'Für ein Spiel im Spanischkurs erfindet jede und jeder eine Person. Beschreib deine erfundene Person in ganzen Sätzen, damit die anderen sie erraten können.',
     points: [
       { de: 'Name, Alter und wo die Person wohnt', ok: (t) => /se llama|años/i.test(t) && /vive en|es de/i.test(t),
@@ -153,7 +155,7 @@ export const TASKS = [
     check: ['Ich habe ser, estar und hay richtig unterschieden.', 'Nach hay steht kein el/la/los/las.', 'mucho/poco passen zum Substantiv (muchas tiendas, poco tráfico).', 'Ich habe del und al richtig benutzt.'],
   },
   {
-    id: 'invitacion', can: 's4', title: 'Una invitación', de: 'Antwort auf eine Einladung mit Gegenvorschlag', min: 45,
+    id: 'invitacion', can: 's4', persons: { address: true }, title: 'Una invitación', de: 'Antwort auf eine Einladung mit Gegenvorschlag', min: 45,
     situation: 'Dein Freund Diego schreibt dir: „¿Vienes conmigo al concierto el sábado por la noche?“ Du kannst am Samstag nicht. Antworte ihm und schlag etwas anderes vor.',
     points: [
       { de: 'bedanke dich und sag, dass du nicht kannst', ok: (t) => /gracias/i.test(t) && /no puedo|lo siento|no tengo tiempo/i.test(t),
@@ -215,8 +217,8 @@ export function sameStarts(text) {
   return Object.entries(count).filter(([, n]) => n >= 3).map(([f]) => f);
 }
 
-// Typische Fehler aus dem Unterricht. Laufen offline bei der Sprachprüfung mit (Schritt 4),
-// zusätzlich zu LanguageTool und als Ersatz, wenn LanguageTool nicht erreichbar ist.
+// Typische Fehler aus dem Unterricht. Werden seit dem Branch personen-check nicht mehr direkt benutzt:
+// Schritt 4 prüft mit js/satzcheck.js (deckt diese Fälle ab). Bleibt als Nachschlageliste mit Fundstellen.
 export const FEHLER = [
   { re: /\bhay\s+(el|la|los|las)\b/i, msg: 'Nach hay steht kein bestimmter Artikel.', ref: 'Gramática, S. 218/12' },
   { re: /\ba\s+el\b/i, msg: 'a + el wird zu al.', ref: 'Gramática, S. 220/19' },

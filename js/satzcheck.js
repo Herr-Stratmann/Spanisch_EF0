@@ -9,6 +9,7 @@
 // Jeder Treffer: { at: 'Fundstelle', msg: 'Hinweis auf Deutsch' }.
 // Die Regeln sind bewusst vorsichtig: lieber einen Fehler übersehen als einen richtigen Satz anmeckern.
 import { EX } from './data/exercises.js';
+import { VOCAB } from './data/vocab.js';
 
 // ---------- Verbformen ----------
 // aus den Konjugationstabellen der Übungen, ergänzt um häufige Verben der Unidad
@@ -31,6 +32,20 @@ const TABLES = {
   bailar: ['bailo', 'bailas', 'baila', 'bailamos', 'bailáis', 'bailan'],
   tocar: ['toco', 'tocas', 'toca', 'tocamos', 'tocáis', 'tocan'],
   nadar: ['nado', 'nadas', 'nada', 'nadamos', 'nadáis', 'nadan'],
+  llamar: ['llamo', 'llamas', 'llama', 'llamamos', 'llamáis', 'llaman'],
+  ver: ['veo', 'ves', 've', 'vemos', 'veis', 'ven'],
+  dar: ['doy', 'das', 'da', 'damos', 'dais', 'dan'],
+  saber: ['sé', 'sabes', 'sabe', 'sabemos', 'sabéis', 'saben'],
+  decir: ['digo', 'dices', 'dice', 'decimos', 'decís', 'dicen'],
+  conocer: ['conozco', 'conoces', 'conoce', 'conocemos', 'conocéis', 'conocen'],
+  pensar: ['pienso', 'piensas', 'piensa', 'pensamos', 'pensáis', 'piensan'],
+  empezar: ['empiezo', 'empiezas', 'empieza', 'empezamos', 'empezáis', 'empiezan'],
+  dormir: ['duermo', 'duermes', 'duerme', 'dormimos', 'dormís', 'duermen'],
+  volver: ['vuelvo', 'vuelves', 'vuelve', 'volvemos', 'volvéis', 'vuelven'],
+  encontrar: ['encuentro', 'encuentras', 'encuentra', 'encontramos', 'encontráis', 'encuentran'],
+  entender: ['entiendo', 'entiendes', 'entiende', 'entendemos', 'entendéis', 'entienden'],
+  pedir: ['pido', 'pides', 'pide', 'pedimos', 'pedís', 'piden'],
+  creer: ['creo', 'crees', 'cree', 'creemos', 'creéis', 'creen'],
 };
 for (const list of Object.values(EX)) for (const it of list) if (it.t === 'tab' && it.a?.length === 6) TABLES[it.verb] = it.a;
 const ALL_FORMS = new Set(Object.values(TABLES).flat());
@@ -102,7 +117,7 @@ const isInf = (w) => /(ar|er|ir|ír)(se|me|te|nos|os|lo|la|le|los|las|les)?$/.te
 /**
  * Typische Fehler in einem Satz finden.
  * @param {string} text
- * @param {{topic?: string, bad?: Array<[string, string]>}} it  Aufgabe (topic = Station)
+ * @param {{topic?: string, bad?: Array<[string, string]>, persons?: object}} it  Aufgabe (topic = Station, persons = Optionen für checkPersons)
  * @param {(src: string) => RegExp} re  Regex-Bauer für Muster (z. B. needRe aus exercises2.js)
  * @returns {Array<{at: string, msg: string}>}
  */
@@ -246,6 +261,83 @@ export function checkSentence(text, it = {}, re = (s) => new RegExp(s, 'iu')) {
   for (const [src, msg] of [...(TOPIC_RULES[it.topic] || []), ...(it.bad || [])]) {
     const m = text.match(re(src));
     if (m) add(m[0].trim() || m[0], msg);
+  }
+  // Person und Bezug (tú/vosotros ohne Bezug); Pronomen + Verb prüft schon Regel 1a
+  for (const f of checkPersons(text, it.persons || { address: false })) add(f.at, f.msg);
+  return out;
+}
+
+// ---------- Person und Bezug (für ganze Texte und einzelne Sätze) ----------
+// Regelmäßige Verben aus dem Vokabelteil werden automatisch konjugiert (Präsens).
+const END = { ar: ['o', 'as', 'a', 'amos', 'áis', 'an'], er: ['o', 'es', 'e', 'emos', 'éis', 'en'], ir: ['o', 'es', 'e', 'imos', 'ís', 'en'] };
+const NOT_VERB_INF = new Set(['ayer', 'mejor', 'peor', 'mayor', 'menor', 'lugar', 'hogar', 'alrededor', 'por', 'mar', 'bar', 'señor', 'interior', 'exterior', 'super', 'cualquier', 'mujer', 'placer', 'deber']);
+const VERBS = { ...TABLES };
+for (const v of VOCAB) {
+  const inf = v.es.toLowerCase().split(/[\s,(/]/)[0].replace(/se$/, '');
+  const m = inf.match(/^(\p{L}+?)(ar|er|ir)$/u);
+  if (m && !VERBS[inf] && !NOT_VERB_INF.has(inf)) VERBS[inf] = END[m[2]].map((e) => m[1] + e);
+}
+// Wörter, die auch Nomen, Präpositionen o. Ä. sein können
+const NOT_FORM = new Set(['para', 'como', 'nada', 'bajo', 'solo', 'sobre', 'entre', 'canto', 'casa', 'casas', 'paso', 'pasa', 'cena', 'compra', 'visita', 'baile', 'cuento', 'vino', 'libro', 'gana', 'ganas', 'gusto', 'cambio', 'deporte', 'sé']);
+const plain = (x) => x.normalize('NFD').replace(/[̀-ͯ]/g, '');
+const PFORMS = new Map(); // Form → [{ verb, p }]
+const putForm = (f, verb, p) => (PFORMS.get(f) || PFORMS.set(f, []).get(f)).push({ verb, p });
+for (const [verb, a] of Object.entries(VERBS)) a.forEach((f, p) => {
+  if (NOT_FORM.has(f)) return;
+  putForm(f, verb, p);
+  if (p === 4 && plain(f) !== f) putForm(plain(f), verb, p); // paseais ohne Akzent
+});
+const NOUN_CTX = new Set(['el', 'la', 'los', 'las', 'un', 'una', 'unos', 'unas', 'mi', 'tu', 'su', 'mis', 'tus', 'sus', 'este', 'esta', 'estos', 'estas', 'nuestro', 'nuestra', 'nuestros', 'nuestras', 'de', 'del', 'al', 'a', 'en', 'con', 'para', 'por', 'sin', 'muy', 'mucho', 'mucha', 'muchos', 'muchas', 'poco', 'poca', 'pocos', 'pocas', 'otro', 'otra', 'cada', 'buen', 'gran']);
+const REFL = { me: 0, te: 1, nos: 3, os: 4, se: null };
+const SUBJ = /(^|[^\p{L}])(yo|tú|él|ella|usted|nosotr[oa]s|vosotr[oa]s|ellos|ellas|ustedes)(?=[^\p{L}]|$)/iu;
+
+/**
+ * Prüft, ob die Verben zur gemeinten Person passen (Bezug).
+ * @param {string} text
+ * @param {{mode?: 'third' | 'any', address?: boolean}} opt
+ *   mode 'third': Text beschreibt eine andere Person → Verben in der él/ella- oder ellos-Form erwartet
+ *   address: true, wenn der Text jemanden mit tú anspricht (Nachricht, Antwort an eine Person)
+ * Fragen (¿ … ?) und Sätze mit ausdrücklichem tú/vosotros/yo … werden nicht beanstandet.
+ * @returns {Array<{at: string, msg: string}>}
+ */
+export function checkPersons(text, opt = {}) {
+  const out = [];
+  const seen = new Set();
+  const sentences = text.replace(/[„“"«»][^„“"«»]*[„“"«»]/g, ' ').match(/[^.!?\n]+[.!?]*/g) || [];
+  for (const sent of sentences) {
+    if (/[¿?]/.test(sent)) continue;
+    const explicit = SUBJ.test(sent);
+    const toks = [...sent.matchAll(/\p{L}+/gu)].map((m) => ({ o: m[0], w: m[0].toLowerCase() }));
+    for (let i = 0; i < toks.length; i++) {
+      const { w } = toks[i];
+      const prev = toks[i - 1]?.w;
+      let refl = null;
+      if (prev in REFL) refl = prev;
+      else if (NOUN_CTX.has(prev)) continue;
+      const cand = PFORMS.get(w);
+      if (!cand) continue;
+      let persons = [...new Set(cand.map((c) => c.p))];
+      if (refl && REFL[refl] != null) persons = persons.filter((p) => p === REFL[refl]);
+      if (!persons.length) continue;
+      const verb = cand[0].verb, f = VERBS[verb];
+      const at = refl ? `${toks[i - 1].o} ${toks[i].o}` : toks[i].o;
+      const pre = refl ? 'se ' : '';
+      if (seen.has(at.toLowerCase())) continue;
+      if (opt.mode === 'third' && !explicit && persons.every((p) => [0, 1, 3, 4].includes(p))) {
+        const pl = persons.every((p) => p >= 3);
+        seen.add(at.toLowerCase());
+        out.push({ at, msg: `Du beschreibst eine andere Person. Verb in der él/ella-Form: ${pre}${f[2]}${pl ? ` (bei mehreren Personen: ${pre}${f[5]})` : ''}.` });
+        continue;
+      }
+      if (explicit) continue;
+      const vos = persons.every((p) => p === 4);
+      const tu = persons.every((p) => p === 1);
+      if (vos || (tu && !opt.address)) {
+        seen.add(at.toLowerCase());
+        const ref = refl ? (p) => `${['me', 'te', 'se', 'nos', 'os', 'se'][p]} ${f[p]}` : (p) => f[p];
+        out.push({ at, msg: `„${at}“ ist die ${vos ? 'vosotros-Form (ihr)' : 'tú-Form (du)'}. Wer ist gemeint? ich → ${ref(0)}, wir → ${ref(3)}, er/sie → ${ref(2)}.` });
+      }
+    }
   }
   return out;
 }

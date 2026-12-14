@@ -5,7 +5,8 @@
 //   4 Revisar   Inhalt (Leitpunkte), Sprache (LanguageTool + typische Fehler), Selbstcheck, abschließen
 // Daten: js/data/schreiben.js. LanguageTool: js/languagetool.js.
 import { state, save, topicLevel, LEVELS, saveDraft, finishWriting } from '../store.js';
-import { TASKS, taskById, FEHLER, sameStarts } from '../data/schreiben.js';
+import { TASKS, taskById, sameStarts } from '../data/schreiben.js';
+import { checkSentence } from '../satzcheck.js';
 import { SCHREIBEN_CAN } from '../data/topics.js';
 import { fill, h, task, ref, toast } from '../ui.js';
 import { metroLine, lineBadge, legend } from '../lines.js';
@@ -194,6 +195,8 @@ export function renderTask(app, id) {
   const contentOk = tk.points.map(() => false);
   const selfOk = tk.check.map(() => false);
   let lt = { text: null, matches: null, error: null, busy: false };
+  let localShown = false, ack = null; // ack: Text, bei dem die SuS die Hinweise der Seite bestätigt haben
+  const local = (t) => checkSentence(t, { persons: tk.persons || {} });
 
   function reviewStep() {
     // A Inhalt
@@ -211,16 +214,17 @@ export function renderTask(app, id) {
     const localBox = h('div', {});
     const consent = h('input', { type: 'checkbox', checked: ltConsent() || null });
     const ltBtn = h('button', { class: 'btn primary', type: 'button', onclick: runCheck }, 'Sprache prüfen');
+    // Prüfung der Seite (offline, js/satzcheck.js): Person und Bezug, Angleichung, typische Fehler
     const drawLocal = () => {
-      const hits = FEHLER.filter((r) => r.re.test(area.value));
-      const noQ = /\?/.test(area.value) && !/¿/.test(area.value);
-      const noEx = /!/.test(area.value) && !/¡/.test(area.value);
-      fill(localBox, lt.text === null && !lt.error ? null : (hits.length || noQ || noEx)
-        ? h('div', { class: 'local' }, h('h4', {}, 'Typische Fehler aus dem Unterricht'),
-          h('ul', {}, hits.map((r) => h('li', {}, r.msg, ' ', ref(r.ref))),
-            noQ ? h('li', {}, 'Fragen beginnen im Spanischen mit ¿.') : null,
-            noEx ? h('li', {}, 'Ausrufe beginnen im Spanischen mit ¡.') : null))
-        : null);
+      if (!localShown) return fill(localBox);
+      const hits = local(area.value);
+      fill(localBox, hits.length
+        ? h('div', { class: 'local' }, h('h4', {}, 'Hinweise der Seite: Person, Angleichung, typische Fehler'),
+          h('ul', {}, hits.map((x) => h('li', {}, h('b', { lang: 'es' }, `„${x.at}“`), ' ', x.msg))),
+          ack === area.value
+            ? h('p', { class: 'small' }, 'Du hast angegeben, dass diese Stellen so stimmen.')
+            : h('button', { class: 'btn small', type: 'button', onclick: () => { ack = area.value; drawLocal(); } }, 'Ich habe alles geprüft, es stimmt so'))
+        : h('p', { class: 'ok-note small' }, 'Die Seite hat keine typischen Fehler gefunden (Person, Angleichung, ser/estar/hay …).'));
     };
     const drawLT = () => {
       const stale = lt.text !== null && lt.text !== area.value;
@@ -238,6 +242,7 @@ export function renderTask(app, id) {
     };
     async function runCheck() {
       if (!area.value.trim()) return;
+      localShown = true;
       drawLocal();
       if (!consent.checked) { toast('Bitte erst unten zustimmen.'); consent.focus(); return; }
       setLtConsent(true);
@@ -267,7 +272,7 @@ export function renderTask(app, id) {
       if (c < tk.min) return hint(`Dein Text ist noch etwas kurz: ${c} von mindestens ${tk.min} Wörtern.`);
       if (!contentOk.every(Boolean)) return hint('A Inhalt: Hake erst alle Leitpunkte ab. Fehlt einer, ergänze ihn.');
       if (!ltDone) return hint('B Sprache: Prüf deinen Text mit „Sprache prüfen“, auch nach deinen letzten Änderungen.');
-      if (FEHLER.some((r) => r.re.test(t))) { drawLocal(); return hint('B Sprache: Bei den typischen Fehlern aus dem Unterricht ist noch etwas offen. Verbessere es zuerst.'); }
+      if (local(t).length && ack !== t) { localShown = true; drawLocal(); return hint('B Sprache: Die Seite hat noch Hinweise (Person, Angleichung oder typische Fehler). Verbessere sie oder bestätige, dass sie so stimmen.'); }
       if (!selfOk.every(Boolean)) return hint('C Selbstcheck: Geh die ganze Liste durch und verbessere, was noch nicht stimmt.');
       saveDraft(id, t);
       const xp = finishWriting(id);
