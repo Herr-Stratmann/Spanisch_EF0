@@ -3,6 +3,7 @@ import { state, topicLevel, dueCount } from './store.js';
 import { GRAMMAR } from './data/topics.js';
 import { SECTIONS } from './data/vocab.js';
 import { TEXTS } from './data/hoeren.js';
+import { TASKS } from './data/schreiben.js';
 
 export function recommendations(max = 4) {
   const out = [];
@@ -34,8 +35,10 @@ export function recommendations(max = 4) {
   }
   const nextText = TEXTS.find((t) => topicLevel('hoeren:' + t.id) < 2);
   if (nextText) out.push({ prio: 6 + (ci?.self ? (3 - ci.self.hoeren) * 10 : 0), icon: '🎧', label: nextText.title, sub: 'Hörverstehen', why: 'Ein Hörtext, den du noch nicht sicher verstanden hast.', href: `#/hoeren/${nextText.id}` });
+  const nextTask = TASKS.find((t) => topicLevel('schreiben:' + t.id) < 2);
+  if (nextTask) out.push({ prio: 5 + (ci?.self ? (3 - ci.self.schreiben) * 10 : 0), icon: '✍️', label: nextTask.title, sub: 'Textproduktion', why: 'Eine Schreibaufgabe, die du noch nicht abgeschlossen hast.', href: `#/schreiben/${nextTask.id}` });
   if (ci?.self) {
-    if (ci.self.schreiben < 3) out.push({ prio: 12 + (3 - ci.self.schreiben) * 8, icon: '✍️', label: 'Textproduktion', sub: 'Producción de textos', why: 'Du hast dich hier noch unsicher eingeschätzt.', href: '#/schreiben' });
+
   }
   return out.sort((a, b) => b.prio - a.prio).slice(0, max);
 }

@@ -25,6 +25,7 @@ function fresh() {
     can: {},       // Checklisten-Häkchen (Selbsteinschätzung)
     badges: {},    // abzeichenId → Datum
     checkin: null, // { date, scores: {thema: [r, n]}, self: {hoeren, schreiben} }
+    writing: {},   // aufgabeId → { text, days: ['JJJJ-MM-TT', …] }
     stats: { answers: 0, correct: 0, reviews: 0 },
     last: null,    // zuletzt besuchte Seite
   };
@@ -168,6 +169,24 @@ export function dueCount() {
   return Object.values(state.vocab).filter((c) => c[0] >= 1 && c[1] <= t).length;
 }
 
+// ---------- Schreiben ----------
+export function saveDraft(id, text) {
+  const w = (state.writing[id] ||= { text: '', days: [] });
+  w.text = text.slice(0, 2000);
+  save();
+}
+/** Schreibaufgabe abschließen: 30 XP, höchstens einmal pro Tag und Aufgabe */
+export function finishWriting(id) {
+  const w = (state.writing[id] ||= { text: '', days: [] });
+  const d = dayStr();
+  if (w.days.includes(d)) return 0;
+  w.days.push(d);
+  addXP(30);
+  checkBadges();
+  save();
+  return 30;
+}
+
 // ---------- Lernstufen ----------
 // 0 = noch nicht geübt · 1 = angefangen · 2 = einmal sicher (≥80 %, mind. 5 Aufgaben an einem Tag)
 // 3 = dominado: an zwei verschiedenen Tagen sicher
@@ -180,6 +199,11 @@ export const LEVELS = [
 
 export function topicLevel(id) {
   if (id.startsWith('vocab:')) return vocabLevel(id.slice(6));
+  if (id.startsWith('schreiben:')) {
+    const w = state.writing[id.slice(10)];
+    if (!w) return 0;
+    return Math.min(3, (w.days || []).length + 1);
+  }
   const t = state.topics[id];
   if (!t) return 0;
   const good = Object.values(t.d).filter(([c, n]) => n >= 5 && c / n >= 0.8).length;
@@ -208,6 +232,8 @@ export const BADGES = [
   { id: 'repaso100', icon: '🏋️', es: 'Memoria de hierro', de: '100 fällige Vokabeln wiederholt' },
   { id: 'palabras50', icon: '📚', es: '50 palabras', de: '50 Vokabeln im Fach 3 oder höher' },
   { id: 'palabras150', icon: '🗺️', es: '150 palabras', de: '150 Vokabeln im Fach 3 oder höher' },
+  { id: 'escritor', icon: '✍️', es: 'Pluma de oro', de: 'Drei Schreibaufgaben abgeschlossen' },
+  { id: 'oyente', icon: '🎧', es: 'Buen oído', de: 'Alle Hörtexte bearbeitet' },
   { id: 'dominado1', icon: '⭐', es: 'Primer tema dominado', de: 'Ein Grammatikthema an zwei Tagen sicher' },
   { id: 'dominado6', icon: '🌟', es: 'Seis temas', de: 'Sechs Grammatikthemen dominado' },
   { id: 'dominado-todo', icon: '🏆', es: '¡Todo dominado!', de: 'Alle Grammatikthemen dominado' },
@@ -231,6 +257,8 @@ export function checkBadges() {
   const solid = Object.values(state.vocab).filter((c) => c[0] >= 3).length;
   if (solid >= 50) award('palabras50');
   if (solid >= 150) award('palabras150');
+  if (Object.values(state.writing).filter((w) => w.days?.length).length >= 3) award('escritor');
+  if (['polideportivo', 'valencia', 'fotos', 'bar', 'encuesta'].every((t) => state.topics['hoeren:' + t])) award('oyente');
   const dom = GRAMMAR.filter((g) => topicLevel(g.id) === 3).length;
   if (dom >= 1) award('dominado1');
   if (dom >= 6) award('dominado6');

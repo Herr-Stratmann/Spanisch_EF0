@@ -276,3 +276,19 @@ textarea { width: 100%; font: inherit; padding: 10px; border-radius: 8px; border
 .hq .answer { max-width: 240px; }
 .transcript p { margin: 0 0 6px; max-width: 70ch; }
 details.panel > summary { cursor: pointer; }
+
+/* Schreiben */
+.writing-task { border-left: 8px solid var(--T); }
+.points li { margin-bottom: 4px; }
+.write-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 0 16px; align-items: start; }
+@media (max-width: 760px) { .write-grid { grid-template-columns: 1fr; } }
+textarea.write { margin: 0; min-height: 240px; font-size: 1.1rem; line-height: 1.6; resize: vertical; }
+textarea.write:focus { outline: none; border-color: var(--T); }
+.write-bar { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 6px; }
+.wc { font-weight: 700; color: var(--G); } .wc.ok { color: var(--T); }
+.phrases dl { margin: 0; } .phrases dt { font-weight: 700; margin-top: 8px; } .phrases dd { margin: 0; color: var(--muted); font-size: .9rem; }
+.lupe:empty { display: none; }
+.lupe { margin-top: 14px; padding: 12px 14px; border-radius: 8px; background: var(--platform); }
+.lupe h3 { margin-top: 0; font-size: 1.15rem; }
+.self { display: flex; gap: 10px; align-items: flex-start; padding: 6px 0; cursor: pointer; }
+.self input { width: 20px; height: 20px; accent-color: var(--T); flex: none; margin-top: 2px; }

@@ -31,6 +31,9 @@ und dann `http://localhost:8000` öffnen. (Direktes Öffnen der `index.html` per
 | `js/data/topics.js` | Grammatikthemen mit Kurzerklärung, Fundstelle und Ich-kann-Satz, Checkliste |
 | `js/data/checkin.js` | Aufgaben des Check-ins |
 | `js/data/exercises.js` | Grammatikübungen je Station (Lücken, Auswahl, Konjugationstabellen), Zahlengenerator |
+| `js/data/hoeren.js` | Hörtexte, Wörterhilfe und Fragen (global, selektiv, detail) |
+| `js/data/schreiben.js` | Schreibaufgaben, Redemittel, Selbstcheck, Textlupe |
+| `audio/` | MP3s der Hörtexte (siehe `audio/README.md`) |
 | `js/store.js` | Punkte, Racha, Karteikasten, Abzeichen, Export/Import |
 
 ## Gamification – Grundsätze

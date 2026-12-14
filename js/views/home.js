@@ -2,6 +2,7 @@ import { state, topicLevel, dueCount, sectionStats } from '../store.js';
 import { GRAMMAR, HOEREN_CAN, SCHREIBEN_CAN } from '../data/topics.js';
 import { SECTIONS } from '../data/vocab.js';
 import { TEXTS } from '../data/hoeren.js';
+import { TASKS } from '../data/schreiben.js';
 import { h } from '../ui.js';
 import { recommendations } from '../reco.js';
 import { metroLine, lineBadge, legend } from '../lines.js';
@@ -46,7 +47,7 @@ export function render(app) {
         return { label: s.title, sub: `${s.sub}. ${st.solid} von ${st.total} Wörtern sicher.`, level: topicLevel('vocab:' + s.id), href: `#/vocabulario/erkennen/${s.id}`, can: 'vocab-' + s.id };
       })),
       metroLine('G', GRAMMAR.map((g) => ({ label: g.es, sub: g.de, level: topicLevel(g.id), href: `#/gramatica/${g.id}`, can: g.id }))),
-      metroLine('T', SCHREIBEN_CAN.map((c) => ({ label: c.short, sub: c.text, href: '#/schreiben', can: c.id }))),
+      metroLine('T', TASKS.map((t) => ({ label: t.title, sub: t.de, level: topicLevel('schreiben:' + t.id), href: `#/schreiben/${t.id}`, can: 's-' + t.id }))),
     ),
   );
   if (state.checkin) app.append(h('p', { class: 'muted small center' }, `Letzter Check-in am ${state.checkin.date.split('-').reverse().join('.')}. `, h('a', { href: '#/checkin' }, 'Check-in wiederholen')));
