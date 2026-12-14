@@ -20,6 +20,29 @@ export function renderMenu(app) {
   selected ||= new Set(['vamos']);
   const due = dueCount();
   const modeBtns = h('div', { class: 'modes' });
+  const isU1 = (s) => s.id.startsWith('u1');
+  const secCard = (s) => {
+    const st = sectionStats(s.id);
+    const cb = h('input', {
+      type: 'checkbox', id: 'sec-' + s.id,
+      onchange: (e) => { e.target.checked ? selected.add(s.id) : selected.delete(s.id); refreshModes(); },
+    });
+    cb.checked = selected.has(s.id);
+    return h('label', { class: 'sec', for: 'sec-' + s.id }, cb,
+      h('span', { class: 'sec-body' },
+        h('b', {}, s.title.replace(/^U1 /, ''), ' ', levelDots(topicLevel('vocab:' + s.id))),
+        h('small', {}, `${s.sub}, ${s.page}`),
+        h('span', { class: 'meter' }, h('span', { class: 'mid', style: `width:${(st.solid / st.total) * 100}%` })),
+        h('small', {}, `${st.solid} von ${st.total} sicher${st.due ? `, ${st.due} fällig` : ''}`)));
+  };
+  const u1Secs = SECTIONS.filter(isU1);
+  const u1Stats = u1Secs.map((s) => sectionStats(s.id));
+  const u1Solid = u1Stats.reduce((n, x) => n + x.solid, 0), u1Total = u1Stats.reduce((n, x) => n + x.total, 0), u1Due = u1Stats.reduce((n, x) => n + (x.due || 0), 0);
+  const u1Box = h('details', { class: 'u1-box', open: u1Secs.some((s) => selected.has(s.id)) || u1Due > 0 || null },
+    h('summary', {}, h('span', { class: 'u1-title' }, 'Unidad 1 ', h('span', { class: 'de-sub' }, 'Wiederholen')),
+      h('small', {}, `${u1Solid} von ${u1Total} sicher${u1Due ? `, ${u1Due} fällig` : ''}`)),
+    h('p', { class: 'small muted u1-note' }, 'Das ist der Wortschatz aus Unidad 1. Er gehört nicht zum neuen Stoff, du brauchst ihn aber in Unidad 2 und in der Klausur. Öffne diesen Bereich, wenn du ihn wiederholen möchtest. Mit den Fächern fällige Wörter kommen von allein in der Wiederholung vor.'),
+    h('div', { class: 'sections' }, u1Secs.map(secCard)));
   const refreshModes = () => {
     const secs = [...selected].join(',');
     modeBtns.replaceChildren(...Object.entries(MODES).map(([k, m]) => h('a', {
@@ -37,20 +60,9 @@ export function renderMenu(app) {
     ),
     h('section', { class: 'panel' },
       h('h2', {}, '1. Elige las partes. ', h('span', { class: 'de-sub' }, 'Wähle die Teile.')),
-      h('div', { class: 'sections' }, SECTIONS.map((s) => {
-        const st = sectionStats(s.id);
-        const cb = h('input', {
-          type: 'checkbox', id: 'sec-' + s.id,
-          onchange: (e) => { e.target.checked ? selected.add(s.id) : selected.delete(s.id); refreshModes(); },
-        });
-        cb.checked = selected.has(s.id);
-        return h('label', { class: 'sec', for: 'sec-' + s.id }, cb,
-          h('span', { class: 'sec-body' },
-            h('b', {}, s.title, ' ', levelDots(topicLevel('vocab:' + s.id))),
-            h('small', {}, `${s.sub}, ${s.page}`),
-            h('span', { class: 'meter' }, h('span', { class: 'mid', style: `width:${(st.solid / st.total) * 100}%` })),
-            h('small', {}, `${st.solid} von ${st.total} sicher${st.due ? `, ${st.due} fällig` : ''}`)));
-      })),
+      h('h3', { class: 'unit-head' }, 'Unidad 2 ', h('span', { class: 'de-sub' }, 'Der Wortschatz für die Klausur')),
+      h('div', { class: 'sections' }, SECTIONS.filter((s) => !isU1(s)).map(secCard)),
+      u1Box,
       h('h2', {}, '2. Elige un modo. ', h('span', { class: 'de-sub' }, 'Wähle eine Übungsform.')),
       modeBtns,
       h('details', { class: 'how' }, h('summary', {}, 'Wie funktioniert der Karteikasten?'),

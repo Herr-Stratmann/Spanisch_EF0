@@ -609,3 +609,17 @@ p.how { color: var(--ink); font-size: 1rem; }
 /* Bildschirmtastatur offen: nicht anheften, sonst springt das Feld unter der Tastatur */
 body.typing .split-text { position: static; }
 body.typing .write-split textarea.write { height: auto; min-height: 200px; }
+
+/* Vokabeln: Unidad 2 und Unidad 1 getrennt */
+.unit-head { margin: 4px 0 8px; font-size: 1.3rem; }
+.u1-box { margin: 6px 0 18px; border-top: 3px solid var(--rail); padding-top: 12px; }
+.u1-box > summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; cursor: pointer; list-style: none; padding: 8px 4px; min-height: 44px; }
+.u1-box > summary::-webkit-details-marker { display: none; }
+.u1-box > summary::before { content: '▸'; color: var(--V); font-size: 1.1rem; transition: transform .15s; }
+.u1-box[open] > summary::before { transform: rotate(90deg); }
+.u1-title { font-family: var(--sign); font-weight: 700; font-size: 1.3rem; }
+.u1-box > summary small { color: var(--muted); }
+.u1-note { max-width: 62ch; margin: 2px 0 10px 4px; }
+.u1-box .sec { background: var(--platform); border-style: dashed; }
+.u1-box .sec:has(input:checked) { background: #EAF1FC; border-style: solid; }
+@media (prefers-reduced-motion: reduce) { .u1-box > summary::before { transition: none; } }
