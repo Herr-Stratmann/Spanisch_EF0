@@ -45,7 +45,7 @@ und dann `http://localhost:8000` öffnen. (Direktes Öffnen der `index.html` per
 
 ## Design
 
-Siehe `DESIGN.md` (Leitidee „Red de metro“). Schriften: Barlow Condensed und Atkinson Hyperlegible, beide SIL Open Font License, selbst gehostet in `fonts/`.
+Siehe `DESIGN.md` (Leitidee „Red de metro“, inkl. verbindlicher Touch- und iPad-Regeln). Schriften: Barlow Condensed und Atkinson Hyperlegible, beide SIL Open Font License, selbst gehostet in `fonts/`.
 
 ## Rechte
 

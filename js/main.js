@@ -13,6 +13,7 @@ import * as schreiben from './views/schreiben.js';
 
 const ROUTES = [
   [/^$/, home.render],
+  [/^red$/, home.renderNetwork],
   [/^checkin$/, checkin.render],
   [/^vocabulario$/, vocab.renderMenu],
   [/^vocabulario\/(\w+)\/([\w,]+)$/, vocab.renderSession],
@@ -46,8 +47,16 @@ function updateHeader() {
 
 function setActiveNav(path) {
   const top = path.split('/')[0];
-  const map = { ejercicios: 'gramatica', '': 'inicio', vocabulario: 'vocabulario', gramatica: 'gramatica', 'wortschatz-grammatik': 'gramatica', progreso: 'progreso', guardar: 'guardar' };
-  document.querySelectorAll('.nav a').forEach((a) => a.classList.toggle('active', a.dataset.nav === map[top]));
+  const map = {
+    '': 'inicio', red: 'inicio', checkin: 'inicio',
+    hoeren: 'hoeren', vocabulario: 'vocabulario', gramatica: 'gramatica', ejercicios: 'gramatica', 'wortschatz-grammatik': 'gramatica',
+    schreiben: 'schreiben', progreso: 'progreso', guardar: 'progreso', laden: 'progreso',
+  };
+  document.querySelectorAll('.nav a').forEach((a) => {
+    const on = a.dataset.nav === map[top];
+    a.classList.toggle('active', on);
+    if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+  });
 }
 
 function route() {
@@ -69,7 +78,7 @@ function route() {
 }
 
 on((ev) => {
-  if (ev.type === 'badge') toast(`${ev.badge.icon} Neues Abzeichen: ${ev.badge.es} – ${ev.badge.de}`, 'badge');
+  if (ev.type === 'badge') toast(`${ev.badge.icon} Neues Abzeichen: ${ev.badge.es} – ${ev.badge.de}`, 'got-badge');
   if (ev.type === 'goal') toast('🎯 ¡Meta del día cumplida! Tagesziel erreicht.', 'goal');
   if (ev.type === 'jokerEarned') toast('🃏 Du hast einen Joker verdient: Ein verpasster Tag unterbricht deine Racha nicht.', 'goal');
   if (ev.type === 'joker') toast('🃏 Ein Joker hat deine Racha gerettet.', 'goal');
@@ -77,6 +86,11 @@ on((ev) => {
 });
 
 window.addEventListener('hashchange', route);
+// iPad: Bei offener Bildschirmtastatur die feste Leiste unten ausblenden (siehe CSS body.typing).
+const coarse = window.matchMedia('(hover: none) and (pointer: coarse)');
+const isField = (el) => el && (el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && !/^(checkbox|radio|button|submit|file|range)$/.test(el.type)));
+document.addEventListener('focusin', (e) => { if (coarse.matches && isField(e.target)) document.body.classList.add('typing'); });
+document.addEventListener('focusout', () => setTimeout(() => { if (!isField(document.activeElement)) document.body.classList.remove('typing'); }, 50));
 // Tastatur: 1–4 wählt eine Antwort
 document.addEventListener('keydown', (e) => {
   if (e.altKey || e.ctrlKey || e.metaKey || /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;

@@ -1,6 +1,8 @@
 import { state, BADGES, topicLevel, xpToday, DAILY_GOAL, currentStreak, dayStr, dayNum, sectionStats, LEVELS } from '../store.js';
 import { GRAMMAR } from '../data/topics.js';
 import { SECTIONS } from '../data/vocab.js';
+import { TEXTS } from '../data/hoeren.js';
+import { TASKS } from '../data/schreiben.js';
 import { h, ring } from '../ui.js';
 import { metroLine, legend } from '../lines.js';
 
@@ -22,7 +24,7 @@ export function render(app) {
   }
 
   app.append(
-    h('header', { class: 'page-head' }, h('h1', {}, 'Mi progreso'), h('p', {}, 'Dein Fortschritt, gespeichert in diesem Browser.')),
+    h('header', { class: 'page-head section-head' }, h('div', {}, h('h1', {}, 'Mi progreso'), h('p', {}, 'Dein Fortschritt, gespeichert in diesem Browser.')), h('a', { class: 'btn', href: '#/guardar' }, 'Guardar: sichern oder mitnehmen')),
     h('section', { class: 'panel scoreboard' },
       h('div', { class: 'score' }, ring(xpToday(), DAILY_GOAL, 'Tagesziel', 64), h('div', {}, h('b', {}, `${Math.min(xpToday(), DAILY_GOAL)} von ${DAILY_GOAL}`), h('small', {}, 'Meta del día, XP heute'))),
       h('div', { class: 'score' }, h('span', { class: 'score-num' }, currentStreak()), h('div', {}, h('b', {}, currentStreak() === 1 ? 'Tag in Folge' : 'Tage in Folge'), h('small', {}, `Rekord ${state.streak.best}, Joker ${state.streak.jokers}`))),
@@ -44,8 +46,10 @@ export function render(app) {
     ),
     h('header', { class: 'page-head' }, h('h2', {}, 'Mi red'), h('p', {}, 'Wie weit du auf jeder Linie bist.'), legend()),
     h('div', { class: 'network' },
+      metroLine('H', TEXTS.map((t) => ({ label: t.title, level: topicLevel('hoeren:' + t.id), href: `#/hoeren/${t.id}` }))),
       metroLine('V', SECTIONS.map((x) => { const st = sectionStats(x.id); return { label: x.title, sub: `${st.solid} von ${st.total} Wörtern sicher`, level: topicLevel('vocab:' + x.id), href: '#/vocabulario' }; })),
-      metroLine('G', GRAMMAR.map((g) => ({ label: g.es, level: topicLevel(g.id), href: `#/gramatica/${g.id}` })))),
+      metroLine('G', GRAMMAR.map((g) => ({ label: g.es, level: topicLevel(g.id), href: `#/gramatica/${g.id}` }))),
+      metroLine('T', TASKS.map((t) => ({ label: t.title, level: topicLevel('schreiben:' + t.id), href: `#/schreiben/${t.id}` })))),
     h('section', { class: 'panel' },
       h('h2', {}, 'Insignias ', h('span', { class: 'de-sub' }, 'Abzeichen')),
       h('div', { class: 'badges' }, BADGES.map((b) => {
