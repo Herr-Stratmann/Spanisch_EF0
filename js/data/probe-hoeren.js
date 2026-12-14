@@ -6,7 +6,7 @@ export const PROBE_TEXT = {
   id: 'excursion', title: 'Excursión a Cádiz', theme: 'Schulausflug', kind: 'Ansage mit Rückfragen',
   lines: [
     { s: 'Profesora Moreno', v: 'carmen', t: 'Buenos días, chicos. Tengo buenas noticias: el viernes de la próxima semana hacemos una excursión a Cádiz. Cádiz está en el sur de España, cerca del mar. Salimos del instituto a las ocho de la mañana. El viaje en autobús dura dos horas.' },
-    { s: 'Profesora Moreno', v: 'carmen', t: 'La excursión cuesta dieciocho euros. En el precio hay el autobús, la entrada al museo y la comida.' },
+    { s: 'Profesora Moreno', v: 'carmen', t: 'La excursión cuesta dieciocho euros. Con el precio tenéis el autobús, la entrada al museo y la comida.' },
     { s: 'Nico', v: 'marc', t: '¿Cuántos alumnos vamos, profesora?' },
     { s: 'Profesora Moreno', v: 'carmen', t: 'Somos treinta y dos alumnos y tres profesores. Es un grupo grande, pero es una excursión muy divertida.' },
     { s: 'Nico', v: 'marc', t: '¿Y qué vamos a hacer allí?' },
