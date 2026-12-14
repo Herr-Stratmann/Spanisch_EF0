@@ -187,7 +187,7 @@ export function renderPractice(app, topic, pasoStr) {
     }
     const nextPaso = !mix && paso < 4 ? paso + 1 : null;
     app.append(
-      mix ? null : pasoRail(topic, paso),
+      ...(mix ? [] : [pasoRail(topic, paso)]),
       h('section', { class: 'panel' },
         h('h1', {}, !n ? 'Noch nichts geschrieben' : pct >= 80 ? '¡Muy bien!' : pct >= 60 ? 'Fast geschafft' : '¡Sigue así!'),
         n ? h('p', { class: 'big-num' }, `${right} / ${n}`, h('small', {}, ' beim ersten Versuch richtig')) : h('p', {}, 'Du hast nur Beispiele angeschaut. Das zählt nicht, es gibt keine Punkte und das Ergebnis dieses Schritts bleibt unverändert.'),
