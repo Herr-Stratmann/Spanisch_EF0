@@ -144,3 +144,7 @@ Lerninhalte und Punktelogik unverändert. Neues optionales Feld im Speicherstand
 | Zähler | Grammatik und Vokabeln zeigen „Aufgabe/Wort x“ bis zum Tippen auf „Weiter“ (vorher sprang die Zahl schon beim Beantworten weiter). |
 
 Geprüft nach dem Abgleich: alle Seiten auf iPad hoch/quer, iPad mini, Handy ohne Fehler, ohne Überlaufen, ohne Tippflächen unter 44 px; alle Runden komplett; Paso 4 mit „Beispiel zeigen“ (Schritt `peek`) und mit Prüfen → Vergleich → Fertig → Weiter; geführtes Schreiben lädt mit der neuen Aufgabenstellung.
+
+## Nachtrag: Enter übersprang die Rückmeldung (Befund aus dem Browsertest)
+
+Wer eine Freitext-Antwort mit Enter abschickte, sah keine Rückmeldung: `finish()` setzt den Fokus auf „Weiter“, und derselbe Enter-Tastendruck löste diesen Knopf sofort aus. Das wirkte wie ein „stummer Sprung“ (Browsertest: mucha/mucho, prefiero, cuarenta y sies, mundo ohne Artikel). Behoben in `nextButton()` (`js/quiz.js`): Tastatur-Klicks (`e.detail === 0`) zählen erst 400 ms nach dem Erscheinen. Geprüft: erstes Enter zeigt die Rückmeldung, zweites Enter geht weiter (Vokabeln Schreiben, Grammatik Paso 2).

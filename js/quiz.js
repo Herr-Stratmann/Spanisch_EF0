@@ -58,5 +58,12 @@ export function liftActions(body) {
   return out;
 }
 
-/** Knopf „Weiter“ für die Aktionsleiste */
-export const nextButton = (label, onclick) => h('button', { class: 'btn primary', type: 'button', onclick }, label);
+/**
+ * Knopf „Weiter“ für die Aktionsleiste.
+ * Er bekommt nach dem Prüfen den Fokus. Wurde mit Enter geprüft, würde derselbe Tastendruck ihn sofort
+ * auslösen und die Rückmeldung überspringen. Deshalb zählen Tastatur-Klicks (e.detail === 0) erst nach 400 ms.
+ */
+export function nextButton(label, onclick) {
+  const born = Date.now();
+  return h('button', { class: 'btn primary', type: 'button', onclick: (e) => { if (e.detail === 0 && Date.now() - born < 400) return; onclick(e); } }, label);
+}
