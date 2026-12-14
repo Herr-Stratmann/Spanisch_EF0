@@ -23,7 +23,7 @@ Schreibaufgaben laufen jetzt geführt in vier Schritten (Schrittleiste im Metro-
 | `js/languagetool.js` | neu | API-Aufruf, 8-s-Sperre zwischen Prüfungen, Fehlertexte, Zustimmung (`localStorage`-Schlüssel `ef-espanol-lt-ok`), deutsche Einordnung der Treffer. Eigene Instanz: `LT_URL` ändern. |
 | `js/views/schreiben.js` | ersetzt | `renderList` nur Text geändert, `renderTask` neu. Exporte gleich, `main.js` braucht keine Änderung. |
 | `js/data/schreiben.js` | umgebaut | `points` sind jetzt Objekte `{ de, ok, words, phrases }`; neu `frame`, `lupe`; `phrases` auf Aufgabenebene entfällt. `LUPE` heißt jetzt `FEHLER`, `CONNECTORS` entfällt, neu `distinct`, `sameStarts`. |
-| `css/style.css` | ergänzt | Nur ein neuer Block am Dateiende („Schreiben: geführter Ablauf“). Bestehende Regeln unverändert. |
+| `css/style.css` | ergänzt | Nur ein neuer Block am Dateiende („Schreiben: geführter Ablauf“). Bestehende Regeln unverändert. Die Textlupe nutzt die Klasse `.tl-list` (nicht `.lupe-list`, die auf `main` von der Grammatik benutzt wird). |
 | `README.md` | ergänzt | Abschnitt Datenschutz/LanguageTool, Tabellenzeile für `js/languagetool.js`. |
 
 Gespeicherte Daten: `state.writing[id]` bekommt zusätzlich `step`, `notes` (Array) und `help` (Objekt). Alte Spielstände laufen ohne Migration weiter.
@@ -38,7 +38,7 @@ git merge origin/schreiben-gefuehrt
 
 Mögliche Konflikte nur, wenn auf `main` inzwischen eine dieser Dateien geändert wurde:
 
-- `css/style.css`: beide Seiten behalten (neuer Block steht am Ende).
+- `css/style.css`: beide Seiten behalten (neuer Block steht am Ende). Auf `main` gibt es seit Commit `51291e4` einen Block am Ende, daher ist hier ein Konflikt wahrscheinlich: einfach beide Blöcke untereinander stehen lassen.
 - `README.md`: beide Seiten behalten.
 - `js/data/schreiben.js` oder `js/views/schreiben.js`: Version aus diesem Branch nehmen und die Änderungen von `main` von Hand nachtragen. Wer `LUPE` oder `CONNECTORS` an anderer Stelle importiert, muss auf `FEHLER` umstellen (Stand `1ed4ad8`: nirgends).
 

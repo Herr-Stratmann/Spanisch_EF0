@@ -320,12 +320,12 @@ textarea.write:focus { outline: none; border-color: var(--T); }
 .help { border-top: 1px solid var(--rail); padding: 10px 0 4px; }
 .help-q { font-weight: 700; margin: 0 0 6px; font-size: .95rem; }
 .help-words, .help-phrase { margin: 0 0 8px; padding: 6px 10px; border-left: 4px solid var(--T); background: var(--ok-bg); border-radius: 0 6px 6px 0; font-size: .95rem; }
-.lupe-list { list-style: none; margin: 0 0 10px; padding: 0; }
-.lupe-list li { display: flex; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--rail); }
-.lupe-list li:last-child { border-bottom: 0; }
-.lupe-list p { margin: 2px 0 0; }
+.tl-list { list-style: none; margin: 0 0 10px; padding: 0; }
+.tl-list li { display: flex; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--rail); }
+.tl-list li:last-child { border-bottom: 0; }
+.tl-list p { margin: 2px 0 0; }
 .lupe-icon { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--G); color: var(--G); font-weight: 700; }
-.lupe-list li.ok .lupe-icon { background: var(--T); border-color: var(--T); color: #fff; }
+.tl-list li.ok .lupe-icon { background: var(--T); border-color: var(--T); color: #fff; }
 .lupe-found { color: var(--T); font-size: .9rem; }
 .review h3 { font-size: 1.3rem; }
 .auto { display: block; font-size: .85rem; } .auto.yes { color: var(--T); } .auto.no { color: var(--hint); }

@@ -172,7 +172,7 @@ export function renderTask(app, id) {
       const done = items.filter((x) => x.ok).length;
       fill(lupe,
         h('h3', {}, 'Textlupe ', h('span', { class: 'de-sub' }, `${done} von ${items.length} schon drin`)),
-        h('ul', { class: 'lupe-list' }, items.map((x) => h('li', { class: x.ok ? 'ok' : 'todo' },
+        h('ul', { class: 'tl-list' }, items.map((x) => h('li', { class: x.ok ? 'ok' : 'todo' },
           h('span', { class: 'lupe-icon', 'aria-hidden': 'true' }, x.ok ? '✓' : '+'),
           h('div', {},
             h('b', {}, x.label), x.ok ? h('span', { class: 'sr' }, ' (erledigt)') : null,
