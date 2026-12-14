@@ -518,6 +518,7 @@ body.focus.typing { padding-bottom: 16px; }
 .task .de { display: block; color: var(--ink); font-size: 1rem; line-height: 1.4; }
 p.how { color: var(--ink); font-size: 1rem; }
 .stage-tip { color: var(--ink); font-size: 1rem; margin: 0 0 8px; }
+.stage-lock { background: #FFF3CC; border-left: 4px solid var(--signal); padding: 8px 12px; margin: 0 0 10px; color: var(--ink); font-weight: 600; }
 
 /* Schreiben: geführter Ablauf (Planear, Escribir, Mejorar, Revisar) */
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

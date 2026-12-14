@@ -76,7 +76,7 @@ function player(text) {
       btn.classList.add('playing');
       counter.n += 1;
       status.textContent = `Läuft … (${counter.n}. Mal gehört)`;
-      const done = () => { btn.classList.remove('playing'); status.textContent = `${counter.n}× gehört`; };
+      const done = () => { btn.classList.remove('playing'); status.textContent = `${counter.n}× gehört`; root.dispatchEvent(new CustomEvent('heard')); };
       const src = `audio/${text.id}${slow ? '-lento' : ''}.mp3`;
       if (await fileExists(src)) {
         current = new Audio(src);
@@ -91,7 +91,8 @@ function player(text) {
       }
     },
   }, slow ? '🐢 Langsam' : '▶ Normal');
-  return h('div', { class: 'player' }, h('div', { class: 'row' }, mk(false), mk(true), status), note);
+  const root = h('div', { class: 'player' }, h('div', { class: 'row' }, mk(false), mk(true), status), note);
+  return root;
 }
 
 const STAGES = [
@@ -110,6 +111,7 @@ export function renderText(app, id) {
   const transcript = h('div');
   const bar = actionBar();
   const stageResults = [null, null, null];
+  let heard = false;
   let stage = 0;
   const makeHead = () => quizHead({
     back: '#/hoeren', line: 'H', title: `${text.title} · Station ${idx + 1} von ${TEXTS.length}`,
@@ -217,11 +219,16 @@ export function renderText(app, id) {
       },
     }, 'Prüfen');
 
+    // Antworten erst freischalten, wenn der Text einmal ganz gehört wurde
+    const locks = () => [...qs.flatMap((b) => [...b.querySelectorAll('button.opt, input.answer')]), check];
+    const lockNote = h('p', { class: 'stage-lock', role: 'status' }, '🔒 Hör zuerst den Text einmal ganz an (▶ Normal oder 🐢 Langsam). Danach kannst du antworten.');
+    const unlock = () => { if (!heard) { heard = true; } locks().forEach((e) => { if (!e.closest('[data-done]')) e.disabled = false; }); lockNote.remove(); };
+    if (!heard) { locks().forEach((e) => { e.disabled = true; }); pl.addEventListener('heard', unlock, { once: true }); } else lockNote.remove();
     stagesBox.append(h('section', { class: 'panel stage' },
       h('p', { class: 'stage-no' }, `Stufe ${stage + 1} von 3`),
       h('h2', {}, st.es, ' ', h('span', { class: 'de-sub' }, st.de)),
       h('p', { class: 'stage-tip' }, st.tip),
-      qs, fb));
+      lockNote, qs, fb));
     bar.set(check);
   };
 
