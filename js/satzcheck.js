@@ -219,7 +219,8 @@ export function checkSentence(text, it = {}, re = (s) => new RegExp(s, 'iu')) {
 
     // 2b mucho/poco + Nomen
     const mp = w.match(/^(much|poc)(o|a|os|as)$/);
-    if (mp && W(k + 1) && !['más', 'menos', 'mejor', 'peor'].includes(W(k + 1))) {
+    // „mucho esta semana“, „poco este año“: Demonstrativ und Zeitangaben sind kein Nomen, das mucho/poco bestimmt
+    if (mp && W(k + 1) && !['más', 'menos', 'mejor', 'peor', 'este', 'esta', 'estos', 'estas', 'ese', 'esa', 'esos', 'esas', 'ahora', 'hoy'].includes(W(k + 1))) {
       const nn = noun(W(k + 1));
       if (nn && nn.g && !FORMS.has(W(k + 1)) && !isInf(W(k + 1)) && !adjInfo(W(k + 1))) {
         const right = mp[1] + (nn.g === 'm' ? 'o' : 'a') + (nn.pl ? 's' : '');

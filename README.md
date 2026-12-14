@@ -32,6 +32,8 @@ und dann `http://localhost:8000` öffnen. (Direktes Öffnen der `index.html` per
 | `js/data/checkin.js` | Aufgaben des Check-ins |
 | `js/data/exercises.js` | Grammatikübungen je Station (Lücken, Auswahl, Konjugationstabellen), Zahlengenerator |
 | `js/data/exercises2.js` | Weitere Aufgaben je Station, nach Paso geordnet: Zuordnen, Wörter ordnen, Sätze aus Bausteinen bilden, Satzbaukasten, Lückentexte (auch mit Wortkasten), Fehler verbessern, umformen, eigene Sätze schreiben |
+| `js/data/exercises3.js` | Erweiterter Aufgabenpool (Paso 1, 3 und 4 aller Stationen), wird am Ende von `exercises2.js` eingemischt. Gleiches Format wie dort; Musterlösungen der Schreibaufgaben müssen die eigene Prüfung bestehen |
+| `js/errors.js` | „Mis errores“: Fehlerspeicher, Abstände 1/3/7 Tage, Fehlerrunde mit neuen Aufgaben zur selben Regel |
 | `js/satzcheck.js` | Satzprüfung (Grammatik Paso 4 und Schreibaufgaben Schritt 4): Person und Bezug, Angleichung, Infinitiv, ser/estar/hay, Regeln je Station, Prüffragen zum Vergleich |
 | `js/data/hoeren.js` | Hörtexte, Wörterhilfe und Fragen (global, selektiv, detail) |
 | `js/data/schreiben.js` | Schreibaufgaben: Leitpunkte mit gestufter Hilfe, Textlupe zum Verbessern, Selbstcheck, typische Fehler |
@@ -46,6 +48,15 @@ Bei den Schreibaufgaben (Schritt 4 „Revisar“) können die SuS ihren Text mit
 - Der Text wird nur auf Knopfdruck und nach einer Zustimmung an `api.languagetool.org` geschickt. Die SuS werden gebeten, keine echten Namen, Adressen oder Telefonnummern zu schreiben.
 - Öffentliche API ohne Schlüssel: 20 Anfragen pro Minute und IP. Im Schulnetz teilen sich oft alle Geräte eine IP; bei Überlastung erscheint ein Hinweis, und die typischen Fehler aus dem Unterricht werden trotzdem geprüft.
 - Mit einer eigenen LanguageTool-Instanz `LT_URL` in `js/languagetool.js` ändern.
+
+## Mis errores
+
+Falsch beantwortete Grammatikaufgaben (Übungen, Mezcla, Check-in; nicht Lückentexte, Satzbaukasten und freies Schreiben) werden gemerkt und unter `#/errores` gezeigt.
+
+- Wiederholung nach 1, 3 und 7 Tagen. Wer es an drei verschiedenen Tagen richtig hat, hat den Fehler überwunden. Falsch setzt auf „morgen wieder“ zurück.
+- Eine Fehlerrunde (`#/ejercicios/errores`) besteht aus bis zu fünf fälligen Aufgaben und je einer neuen Aufgabe zur selben Regel („Neuer Satz, gleiche Regel“). Falsche Antworten dort werden ebenfalls gemerkt.
+- Vorzeitiges Üben („Trotzdem üben“) ändert die Abstände nicht. Fällige Fehler richtig wiederholt: 5 XP Bonus.
+- Gespeichert wird eine Kopie der Aufgabe in `state.errors` (höchstens 40), sie ist deshalb auch Teil von Link, Code und Datei beim Sichern.
 
 ## Gamification – Grundsätze
 
