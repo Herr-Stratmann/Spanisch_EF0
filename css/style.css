@@ -587,3 +587,24 @@ p.how { color: var(--ink); font-size: 1rem; }
 /* Hinweis: was die automatische Prüfung kann (Schreiben Schritt 4, Grammatik Paso 4) */
 .howcheck { margin: 0 0 12px; padding: 10px 14px; border-left: 6px solid var(--V); background: #EAF1FC; border-radius: 4px; font-size: .92rem; }
 .howcheck p { margin: 0 0 4px; } .howcheck ul { margin: 0; padding-left: 18px; } .howcheck li { margin-bottom: 3px; }
+
+/* ---------- Schreiben: eigener Text bleibt beim Verbessern und Überprüfen sichtbar ---------- */
+/* Breit (iPad): Text links angeheftet, rechts Anleitung + Textlupe/Checklisten. Schmal: Text oben angeheftet. */
+.write-split { --stick: 72px; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); grid-template-areas: "text head" "text side"; gap: 0 16px; align-items: start; }
+.split-head { grid-area: head; }
+.split-side { grid-area: side; }
+.split-text { grid-area: text; position: sticky; top: var(--stick); z-index: 5; margin-bottom: 16px; }
+.split-label { margin: 0 0 6px; font-family: var(--sign); font-weight: 700; font-size: 1.15rem; }
+.write-split textarea.write { min-height: 160px; height: calc(100dvh - var(--stick) - var(--nav-h) - 200px - env(safe-area-inset-bottom)); max-height: 640px; resize: none; }
+.write-split .next-row { margin: 0 0 16px; }
+@media (max-width: 760px) {
+  .write-split { grid-template-columns: 1fr; grid-template-areas: "head" "text" "side"; }
+  .split-text { padding: 10px 12px; box-shadow: 0 8px 18px rgba(22, 33, 62, .12); }
+  .write-split textarea.write { min-height: 120px; height: 26vh; height: 26dvh; font-size: 1rem; }
+  .split-text .accents { display: none; }
+  .split-text:focus-within .accents { display: flex; }
+  .split-text .write-bar .muted { display: none; }
+}
+/* Bildschirmtastatur offen: nicht anheften, sonst springt das Feld unter der Tastatur */
+body.typing .split-text { position: static; }
+body.typing .write-split textarea.write { height: auto; min-height: 200px; }

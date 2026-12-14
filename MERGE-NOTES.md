@@ -163,3 +163,11 @@ Wer eine Freitext-Antwort mit Enter abschickte, sah keine Rückmeldung: `finish(
 | 6, 8 stummer Sprung | Siehe Nachtrag „Enter übersprang die Rückmeldung“. |
 
 Geprüft: alle Testläufe (alle Seiten, alle Runden, Paso 4, Enter) ohne Befund; Nochmal hören startet und stoppt den Player; Hinweise verschwinden wie beschrieben.
+
+## Nachtrag: Schreiben – eigener Text bleibt beim Verbessern und Überprüfen sichtbar
+
+Rückmeldung aus dem Unterricht: In „Mejorar“ (Textlupe) und „Revisar“ (Checklisten A–C) war der eigene Text oben aus dem Bild, sobald man zu den Hinweisen scrollte.
+
+- `js/views/schreiben.js`: neue Hilfsfunktion `split(headPanel, sideNodes)`; Schritt 3 und 4 nutzen sie. Das gemeinsame Textfeld (`editor`) steht in `.split-text`, Anleitung (`stepHead`) in `.split-head`, Textlupe bzw. Checklisten in `.split-side`. Logik unverändert.
+- `css/style.css` (Block „Schreiben: eigener Text bleibt … sichtbar“): ab 761 px zwei Spalten, Text links `position: sticky` unter der Kopfzeile, Höhe passend zum Bildschirm (max. 640 px). Schmal: Text als kompaktes Feld (ca. ¼ Bildschirmhöhe) oben angeheftet, Akzentleiste erst beim Tippen. Bei offener Bildschirmtastatur (`body.typing`) wird nicht angeheftet.
+- Geprüft auf iPad hoch/quer und Handy: Text bleibt sichtbar, auch ganz unten bei „C Selbstcheck“; kein Überlaufen, keine Fehler. Auf echtem iPad bitte prüfen: Revisar öffnen, nach unten scrollen, Text bleibt links stehen; ins Textfeld tippen und mit Tastatur korrigieren.
