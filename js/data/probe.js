@@ -57,13 +57,6 @@ export const PROBE_WG = [
   },
   // --- Dialoge und Texte mit Verben ---
   {
-    id: 'bar', kind: 'cloze',
-    es: 'Completa el texto.', de: 'Ergänze den Text. In Klammern steht das Verb oder das Wort, das du anpassen musst.',
-    title: 'El bar de mi tía',
-    text: 'Mi tía Rosa {tiene|tener} un bar pequeño cerca {del|de + el} puerto. {Su|su} bar es muy {famoso|famoso, famosa} por los bocadillos. Cada día {hace|hacer} muchos bocadillos de queso y de jamón. Los bocadillos {cuestan|costar} solo cuatro euros. Mi tía {prefiere|preferir} trabajar por la mañana, porque por la tarde hay {mucho|mucho, mucha} tráfico y {poca|poco, poca} gente. Los turistas son siempre muy simpáticos, y {sus|su} hijos {vienen|venir} a trabajar los sábados.',
-    topics: ['e-ie', 'del-al', 'posesivos', 'adjetivos', 'hacer', 'o-ue', 'e-ie', 'mucho-poco', 'mucho-poco', 'posesivos', 'e-ie'],
-  },
-  {
     id: 'oficina', kind: 'cloze',
     es: 'Completa el diálogo.', de: 'Ergänze das Gespräch. In Klammern steht das Verb, das du anpassen musst, oder was du brauchst.',
     title: 'En la oficina de turismo',
@@ -103,49 +96,6 @@ export const PROBE_WG = [
       ['Los jardines ___ catedral son muy bonitos.', ['de la']],
     ],
   },
-  // --- Fehler, Sätze, Umformen, Frage und Antwort ---
-  {
-    id: 'fix', kind: 'fix',
-    es: 'Corrige el error.', de: 'In jedem Satz steckt ein Fehler. Schreibe den Satz richtig auf.',
-    items: [
-      ['Las plazas de mi barrio son muy bonitos.', ['Las plazas de mi barrio son muy bonitas.'], 'adjetivos'],
-      ['Nosotros estamos de Colombia.', ['Nosotros somos de Colombia.'], 'ser-estar-hay'],
-      ['Yo prefero un bocadillo de queso.', ['Yo prefiero un bocadillo de queso.'], 'e-ie'],
-      ['En la piscina hay muchas gente.', ['En la piscina hay mucha gente.'], 'mucho-poco'],
-      ['Mi madre hacen una tarta de queso.', ['Mi madre hace una tarta de queso.'], 'hacer'],
-      ['Quiero ir al cine con mi amigos.', ['Quiero ir al cine con mis amigos.'], 'posesivos'],
-    ],
-  },
-  {
-    id: 'forma', kind: 'forma',
-    es: 'Formula frases.', de: 'Bilde aus den Bausteinen einen Satz im Präsens. Passe Verben, Artikel und Adjektive an.',
-    items: [
-      ['mi tía / tener / dos / gato / muy simpático', ['Mi tía tiene dos gatos muy simpáticos.'], 'adjetivos'],
-      ['los jóvenes / poder / entrar / gratis / el domingo', ['Los jóvenes pueden entrar gratis el domingo.', 'Los jóvenes pueden entrar gratis los domingos.'], 'o-ue'],
-      ['yo / probar / los calamares / porque / tener hambre', ['Pruebo los calamares porque tengo hambre.', 'Yo pruebo los calamares porque tengo hambre.', 'Yo pruebo calamares porque tengo hambre.', 'Pruebo calamares porque tengo hambre.'], 'o-ue'],
-    ],
-  },
-  {
-    id: 'tr', kind: 'tr',
-    es: 'Transforma las frases.', de: 'Schreibe den ganzen Satz neu, wie angegeben.',
-    items: [
-      ['Mi hermano es simpático y tiene un perro grande.', 'Beginne mit „Mis hermanos …“ (Plural).', ['Mis hermanos son simpáticos y tienen un perro grande.', 'Mis hermanos son simpáticos y tienen unos perros grandes.'], 'ser-estar-hay'],
-      ['Yo pongo la mesa y hago los deberes.', 'Schreibe mit „nosotros“.', ['Nosotros ponemos la mesa y hacemos los deberes.', 'Ponemos la mesa y hacemos los deberes.'], 'hacer'],
-      ['El parque está lejos del centro.', 'Beginne mit „Los parques …“ (Plural).', ['Los parques están lejos del centro.'], 'estar'],
-    ],
-  },
-  {
-    id: 'qa', kind: 'sel',
-    es: 'Relaciona.', de: 'Welche Antwort passt zu welcher Frage?',
-    bank: ['Cuesta solo cuatro euros.', 'Es muy estricta, pero simpática.', 'Sí, hay uno al lado del museo.', 'Prefiero un refresco.', 'Vamos a la piscina.', 'Mis abuelos viven en Bilbao.'],
-    items: [
-      ['¿Cuánto cuesta la entrada?', 'Cuesta solo cuatro euros.', 'o-ue'],
-      ['¿Cómo es tu profesora?', 'Es muy estricta, pero simpática.', 'adjetivos'],
-      ['¿Hay un cine cerca de aquí?', 'Sí, hay uno al lado del museo.', 'ser-estar-hay'],
-      ['¿Qué prefieres, un refresco o un café?', 'Prefiero un refresco.', 'e-ie'],
-      ['¿Adónde vais después de clase?', 'Vamos a la piscina.', 'ir'],
-    ],
-  },
   // --- Wortschatz ---
   {
     id: 'familia', kind: 'gap', topic: 'voc', article: true,
@@ -164,36 +114,6 @@ export const PROBE_WG = [
     es: 'Relaciona palabras.', de: 'Welches Wort aus der Liste gehört zu welchem Wort? Ein Wort bleibt übrig.',
     bank: ['la exposición', 'la música', 'el bar', 'el libro', 'pasear', 'el jamón'],
     items: [['el museo', 'la exposición'], ['el concierto', 'la música'], ['la tapa', 'el bar'], ['la biblioteca', 'el libro'], ['el parque', 'pasear']],
-  },
-  {
-    id: 'ort', kind: 'sel', topic: 'voc',
-    es: 'Relaciona.', de: 'Wohin gehst du? Wähle für jeden Satz den passenden Ort.',
-    bank: ['la biblioteca', 'la piscina', 'la cafetería', 'el centro comercial', 'el estadio', 'el puerto'],
-    items: [
-      ['Aquí lees y haces los deberes.', 'la biblioteca'],
-      ['Aquí nadas con tus amigos.', 'la piscina'],
-      ['Aquí tomas un café o un refresco.', 'la cafetería'],
-      ['Aquí hay muchas tiendas.', 'el centro comercial'],
-      ['Aquí ves un partido con mucha gente.', 'el estadio'],
-    ],
-  },
-  {
-    id: 'contrario', kind: 'gap', topic: 'voc',
-    es: 'Escribe lo contrario.', de: 'Schreibe das Gegenteil.',
-    items: [
-      ['cerca de ≠ ___', ['lejos de', 'lejos']],
-      ['antiguo ≠ ___', ['moderno']],
-      ['aburrido ≠ ___', ['divertido']],
-    ],
-  },
-  {
-    id: 'traduce', kind: 'gap', topic: 'voc', article: true,
-    es: 'Traduce.', de: 'Übersetze ins Spanische (Nomen mit Artikel).',
-    items: [
-      ['das Konzert', ['el concierto']],
-      ['die Eintrittskarte', ['la entrada']],
-      ['kostenlos', ['gratis']],
-    ],
   },
 ];
 
