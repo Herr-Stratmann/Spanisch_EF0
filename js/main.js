@@ -10,6 +10,7 @@ import * as saveView from './views/save.js';
 import * as practice from './views/practice.js';
 import * as hoeren from './views/hoeren.js';
 import * as schreiben from './views/schreiben.js';
+import * as errores from './views/errores.js';
 
 const ROUTES = [
   [/^$/, home.render],
@@ -19,7 +20,8 @@ const ROUTES = [
   [/^vocabulario\/(\w+)\/([\w,]+)$/, vocab.renderSession],
   [/^gramatica$/, grammar.renderList],
   [/^gramatica\/([\w-]+)$/, grammar.renderTopic],
-  [/^ejercicios\/([\w-]+)(?:\/(\d))?$/, practice.renderPractice],
+  [/^ejercicios\/([\w-]+)(?:\/(\w+))?$/, practice.renderPractice],
+  [/^errores$/, errores.render],
   [/^wortschatz-grammatik$/, areas.renderWG],
   [/^hoeren$/, hoeren.renderList],
   [/^hoeren\/([\w-]+)$/, hoeren.renderText],
@@ -49,7 +51,7 @@ function setActiveNav(path) {
   const top = path.split('/')[0];
   const map = {
     '': 'inicio', red: 'inicio', checkin: 'inicio',
-    hoeren: 'hoeren', vocabulario: 'vocabulario', gramatica: 'gramatica', ejercicios: 'gramatica', 'wortschatz-grammatik': 'gramatica',
+    hoeren: 'hoeren', vocabulario: 'vocabulario', gramatica: 'gramatica', ejercicios: 'gramatica', errores: 'gramatica', 'wortschatz-grammatik': 'gramatica',
     schreiben: 'schreiben', progreso: 'progreso', guardar: 'progreso', laden: 'progreso',
   };
   document.querySelectorAll('.nav a').forEach((a) => {

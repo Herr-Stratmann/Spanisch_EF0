@@ -40,6 +40,7 @@ export function render(app) {
         h('ul', {},
           h('li', {}, 'Richtig beim ersten Versuch: 10 XP. Mit kleinem Akzent- oder Artikelfehler: 7 XP.'),
           h('li', {}, 'Fällige Vokabel wiederholt: 5 XP Bonus. Wiederholen lohnt sich am meisten.'),
+          h('li', {}, 'Fälligen Fehler aus „Mis errores“ richtig wiederholt: 5 XP Bonus.'),
           h('li', {}, 'Zweite Versuche und Karteikarten zum Kennenlernen geben keine Punkte.'),
           h('li', {}, 'Ein Tag zählt für die Racha ab 30 XP. Für je 7 Tage in Folge gibt es einen Joker (höchstens 2), der einen verpassten Tag überbrückt.'),
           h('li', {}, 'Eine Station ist dominado, wenn du an zwei verschiedenen Tagen mindestens 5 Aufgaben mit 80 % richtig gelöst hast.'),

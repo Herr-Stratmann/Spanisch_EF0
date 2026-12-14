@@ -12,6 +12,8 @@
 //   write: { t:'write', q:'Schreibauftrag', need:[[regex, 'Hinweis'], …], min:Wörter, model:'Beispiel' }
 //          (\\b in den Mustern wird als Wortgrenze mit Akzentbuchstaben gelesen, siehe needRe)
 
+import { EX3 } from './exercises3.js';
+
 export const EX2 = {
   numeros: [
     { p: 3, t: 'cloze', title: 'Números en frases', text: 'Tengo {dieciséis|16} años y mi hermano tiene {veintiuno|21}. Mi abuela tiene {ochenta y dos|82} años. En mi instituto hay {quinientos|500} alumnos. El bocadillo cuesta {cuatro|4} euros. Valencia está a {trescientos cincuenta|350} kilómetros de Madrid.' },
@@ -71,7 +73,6 @@ export const EX2 = {
     { p: 3, t: 'cloze', title: 'Los sábados', text: 'Los sábados voy {al|a + el} polideportivo con mi hermano. Después vamos {a la|a + la} piscina. El polideportivo está cerca {del|de + el} instituto y lejos {de la|de + la} plaza.' },
     { p: 3, t: 'fix', q: 'Voy a el cine con Diego.', a: ['Voy al cine con Diego.'] },
     { p: 3, t: 'fix', q: 'La biblioteca está cerca de el parque.', a: ['La biblioteca está cerca del parque.'] },
-    { p: 4, t: 'write', q: 'Wohin gehst du oft nach der Schule? Schreib einen Satz mit al oder a la.', need: [['\\b(al|a la)\\b', 'Benutze al oder a la.']], min: 4, model: 'Después de las clases voy al polideportivo.' },
   ],
   posesivos: [
     { p: 1, t: 'match', q: 'Was passt zusammen?', pairs: [['mein Bruder', 'mi hermano'], ['meine Brüder', 'mis hermanos'], ['unsere Stadt', 'nuestra ciudad'], ['eure Eltern', 'vuestros padres'], ['ihre Katze (von Ana)', 'su gata']] },
@@ -102,7 +103,7 @@ export const EX2 = {
     { p: 3, t: 'fix', q: 'Nosotros puedemos ir a la piscina.', a: ['Nosotros podemos ir a la piscina.'] },
     { p: 3, t: 'fix', q: '¿Cuánto costa el bocadillo?', a: ['¿Cuánto cuesta el bocadillo?'] },
     { p: 3, t: 'tr', q: 'Puedo bailar.', how: 'Schreib den Satz mit vosotros.', a: ['Podéis bailar.', 'Vosotros podéis bailar.'] },
-    { p: 4, t: 'write', q: 'Frag nach dem Preis von etwas, z. B. im Bar oder im Kino.', need: [['¿\\s*cu[aá]nto', 'Beginne mit ¿Cuánto …'], ['\\bcuestan?\\b', 'Benutze cuesta oder cuestan.']], min: 3, model: '¿Cuánto cuesta un refresco de limón?' },
+    { p: 4, t: 'write', q: 'Frag nach dem Preis von etwas, z. B. in der Bar oder im Kino.', need: [['¿\\s*cu[aá]nto', 'Beginne mit ¿Cuánto …'], ['\\bcuestan?\\b', 'Benutze cuesta oder cuestan.']], min: 3, model: '¿Cuánto cuesta un refresco de limón?' },
   ],
   modales: [
     { p: 1, t: 'match', q: 'Was bedeutet was?', pairs: [['Ich will …', 'Quiero …'], ['Ich kann …', 'Puedo …'], ['Ich muss …', 'Tengo que …']] },
@@ -140,7 +141,6 @@ export const EX2 = {
     { p: 3, t: 'cloze', title: 'c oder qu?', text: '{c|c/qu}ine – par{qu|c/qu}e – {qu|c/qu}eso – {c|c/qu}entro – {c|c/qu}asa – ¿{c|c/qu}uánto? – tran{qu|c/qu}ilo – {c|c/qu}oche' },
     { p: 3, t: 'fix', q: 'Mi barrio es muy tranqilo.', a: ['Mi barrio es muy tranquilo.'] },
     { p: 3, t: 'fix', q: 'Kiero un bocadillo de keso.', a: ['Quiero un bocadillo de queso.'] },
-    { p: 4, t: 'write', q: 'Schreib einen Satz mit mindestens zwei Wörtern mit qu (z. B. quiero, queso, parque, tranquilo).', need: [['qu.*qu', 'Benutze mindestens zwei Wörter mit qu.']], min: 4, model: 'Quiero un bocadillo de queso en el parque.' },
   ],
 };
 
@@ -252,7 +252,6 @@ const MORE = {
     { p: 4, t: 'write', q: 'Was gibt es in deiner Straße nicht? Schreib einen Satz mit no hay.', need: [['\\bno hay\\b', 'Benutze no hay.']], min: 4, model: 'En mi calle no hay tiendas.' },
   ],
   'mucho-poco': [
-    { p: 4, t: 'write', q: 'Was gibt es in deinem Ort viel und was wenig? Schreib einen Satz mit mucho und einen mit poco (angepasst).', need: [['\\bmuch[oa]s?\\b', 'Benutze mucho/mucha/muchos/muchas.'], ['\\bpoc[oa]s?\\b', 'Benutze poco/poca/pocos/pocas.']], min: 8, model: 'En mi ciudad hay muchos parques, pero hay pocas tiendas.' },
     { p: 4, t: 'write', q: 'Was machst du viel, was wenig? Schreib einen Satz mit mucho als Adverb (ohne Endung).', need: [['\\bmucho\\b', 'Benutze mucho.']], min: 4, model: 'Estudio mucho, pero leo poco.' },
   ],
   'del-al': [
@@ -274,7 +273,6 @@ const MORE = {
     { p: 4, t: 'write', q: 'Was kostet etwas in der Schulcafeteria? Schreib einen Satz mit cuesta oder cuestan.', need: [['\\bcuesta|cuestan\\b', 'Benutze cuesta oder cuestan.']], min: 4, model: 'Un zumo cuesta un euro y cincuenta.' },
   ],
   modales: [
-    { p: 4, t: 'write', q: 'Was musst du heute noch machen? Schreib einen Satz mit tengo que.', need: [['\\btengo que\\b', 'Benutze tengo que + Infinitiv.']], min: 4, model: 'Hoy tengo que ordenar mi habitación.' },
   ],
   ir: [
     { p: 1, t: 'match', q: 'Welche Form gehört zu welcher Person?', pairs: [['yo', 'voy'], ['tú', 'vas'], ['mi hermano', 'va'], ['vosotros', 'vais'], ['mis padres', 'van']] },
@@ -292,6 +290,7 @@ const MORE = {
   ],
 };
 for (const [k, list] of Object.entries(MORE)) (EX2[k] ||= []).push(...list);
+for (const [k, list] of Object.entries(EX3)) (EX2[k] ||= []).push(...list);
 
 const B = '(?:(?<![\\p{L}\\p{N}])(?=[\\p{L}\\p{N}])|(?<=[\\p{L}\\p{N}])(?![\\p{L}\\p{N}]))';
 /** Regex für write-Aufgaben: \\b berücksichtigt auch á, é, ñ … */

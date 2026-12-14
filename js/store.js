@@ -27,10 +27,11 @@ function fresh() {
     checkin: null, // { date, scores: {thema: [r, n]}, self: {hoeren, schreiben} }
     pasos: {},     // themaId → { paso: beste Quote in % }
     writing: {},   // aufgabeId → { text, days: ['JJJJ-MM-TT', …] }
-    stats: { answers: 0, correct: 0, reviews: 0 },
+    stats: { answers: 0, correct: 0, reviews: 0, fixed: 0 },
     last: null,    // zuletzt besuchte Seite
     xpKeys: null,  // { day, keys: [..] } – Aufgaben, für die heute schon XP vergeben wurden (nur Hören)
     saved: null,   // { day: 'JJJJ-MM-TT', xp } – wann zuletzt Link/Code/Datei erzeugt wurde
+    errors: {},    // „Mis errores“: schlüssel → { topic, it (Aufgabe), b (geschaffte Wiederholungen), due (Tagnummer), n (Fehlversuche) }
   };
 }
 
@@ -40,6 +41,7 @@ function migrate(s) {
   const out = Object.assign(f, s);
   out.streak = Object.assign(fresh().streak, s.streak || {});
   out.stats = Object.assign(fresh().stats, s.stats || {});
+  if (!out.errors || typeof out.errors !== 'object') out.errors = {};
   return out;
 }
 
@@ -131,7 +133,7 @@ function addXP(n) {
  * Punkte gibt es nur beim ersten Versuch; Wiederholungen fälliger Vokabeln bringen einen Bonus.
  * @returns vergebene XP
  */
-export function recordAnswer({ topic, correct, hint = false, review = false, retry = false, key = null }) {
+export function recordAnswer({ topic, correct, hint = false, review = false, retry = false, key = null, bonus = 0 }) {
   if (retry) return 0;
   const d = dayStr();
   state.stats.answers += 1;
@@ -150,6 +152,7 @@ export function recordAnswer({ topic, correct, hint = false, review = false, ret
       if (state.xpKeys.keys.includes(key)) xp = 0; else state.xpKeys.keys.push(key);
     }
     if (review) { xp += 5; state.stats.reviews += 1; }
+    if (bonus) xp += bonus;
   }
   addXP(xp);
   checkBadges();
@@ -255,6 +258,8 @@ export const BADGES = [
   { id: 'repaso100', icon: '🏋️', es: 'Memoria de hierro', de: '100 fällige Vokabeln wiederholt' },
   { id: 'palabras50', icon: '📚', es: '50 palabras', de: '50 Vokabeln im Fach 3 oder höher' },
   { id: 'palabras150', icon: '🗺️', es: '150 palabras', de: '150 Vokabeln im Fach 3 oder höher' },
+  { id: 'errores5', icon: '🩹', es: 'Aprendo de mis errores', de: '5 Fehler überwunden (3 Wiederholungen an verschiedenen Tagen richtig)' },
+  { id: 'errores20', icon: '🛡️', es: 'Cazador de errores', de: '20 Fehler überwunden' },
   { id: 'escritor', icon: '✍️', es: 'Pluma de oro', de: 'Drei Schreibaufgaben abgeschlossen' },
   { id: 'oyente', icon: '🎧', es: 'Buen oído', de: 'Alle Hörtexte bearbeitet' },
   { id: 'dominado1', icon: '⭐', es: 'Primer tema dominado', de: 'Ein Grammatikthema an zwei Tagen sicher' },
@@ -278,6 +283,8 @@ export function checkBadges() {
   if (state.stats.reviews >= 25) award('repaso25');
   if (state.stats.reviews >= 100) award('repaso100');
   const solid = Object.values(state.vocab).filter((c) => c[0] >= 3).length;
+  if (state.stats.fixed >= 5) award('errores5');
+  if (state.stats.fixed >= 20) award('errores20');
   if (solid >= 50) award('palabras50');
   if (solid >= 150) award('palabras150');
   if (Object.values(state.writing).filter((w) => w.days?.length).length >= 3) award('escritor');
