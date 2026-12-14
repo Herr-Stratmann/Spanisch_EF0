@@ -260,3 +260,19 @@ textarea { width: 100%; font: inherit; padding: 10px; border-radius: 8px; border
 .mix-strip b { font-family: var(--sign); font-size: 1.5rem; color: var(--G); }
 .mix-strip .due-go { color: var(--G); }
 .tag { display: inline-block; margin: 2px 6px 2px 0; padding: 1px 10px; border-radius: 999px; border: 1.5px solid var(--G); color: var(--G); text-decoration: none; font-weight: 700; font-size: .85rem; }
+
+/* Hören */
+.player { margin: 4px 0 8px; }
+.player .row { align-items: center; margin-top: 4px; }
+.btn.play { min-width: 130px; }
+.btn.play.playing { background: var(--H); border-color: var(--H); color: #fff; }
+.play-status { color: var(--muted); font-size: .9rem; }
+.panel.listen { border-left: 8px solid var(--H); }
+.notes { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; margin: 8px 0 0; }
+.notes dt { font-weight: 700; } .notes dd { margin: 0; color: var(--muted); }
+.stage-no { margin: 0; font-family: var(--sign); color: var(--H); font-size: 1.05rem; }
+.hq { padding: 12px 0; border-top: 1px solid var(--rail); }
+.hq-q { font-weight: 700; margin: 0 0 8px; }
+.hq .answer { max-width: 240px; }
+.transcript p { margin: 0 0 6px; max-width: 70ch; }
+details.panel > summary { cursor: pointer; }

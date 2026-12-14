@@ -1,6 +1,7 @@
 import { state, topicLevel, dueCount, sectionStats } from '../store.js';
 import { GRAMMAR, HOEREN_CAN, SCHREIBEN_CAN } from '../data/topics.js';
 import { SECTIONS } from '../data/vocab.js';
+import { TEXTS } from '../data/hoeren.js';
 import { h } from '../ui.js';
 import { recommendations } from '../reco.js';
 import { metroLine, lineBadge, legend } from '../lines.js';
@@ -39,7 +40,7 @@ export function render(app) {
       h('p', {}, 'Unidad 2, Mi mundo y yo. Jede Linie ist ein Bereich der Klausur, jede Station ein Thema. Hake ab, was du schon sicher kannst.'),
       legend()),
     h('div', { class: 'network' },
-      metroLine('H', HOEREN_CAN.map((c) => ({ label: c.short, sub: c.text, href: '#/hoeren', can: c.id }))),
+      metroLine('H', TEXTS.map((t) => ({ label: t.title, sub: `${t.kind}: ${t.de}`, level: topicLevel('hoeren:' + t.id), href: `#/hoeren/${t.id}`, can: 'h-' + t.id }))),
       metroLine('V', SECTIONS.map((s) => {
         const st = sectionStats(s.id);
         return { label: s.title, sub: `${s.sub}. ${st.solid} von ${st.total} Wörtern sicher.`, level: topicLevel('vocab:' + s.id), href: `#/vocabulario/erkennen/${s.id}`, can: 'vocab-' + s.id };

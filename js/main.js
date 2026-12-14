@@ -8,6 +8,7 @@ import * as areas from './views/areas.js';
 import * as progress from './views/progress.js';
 import * as saveView from './views/save.js';
 import * as practice from './views/practice.js';
+import * as hoeren from './views/hoeren.js';
 
 const ROUTES = [
   [/^$/, home.render],
@@ -18,7 +19,8 @@ const ROUTES = [
   [/^gramatica\/([\w-]+)$/, grammar.renderTopic],
   [/^ejercicios\/([\w-]+)$/, practice.renderPractice],
   [/^wortschatz-grammatik$/, areas.renderWG],
-  [/^hoeren$/, areas.renderHoeren],
+  [/^hoeren$/, hoeren.renderList],
+  [/^hoeren\/([\w-]+)$/, hoeren.renderText],
   [/^schreiben$/, areas.renderSchreiben],
   [/^progreso$/, progress.render],
   [/^guardar$/, saveView.render],

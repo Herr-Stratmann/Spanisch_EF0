@@ -1,0 +1,25 @@
+{
+  "info": "ElevenLabs-Flow 'Spanisch EF Unidad 2 – Hörtexte' (flow 8PTVR4uINwnKNE5MbipZ). Jede Spur enthält alle Sätze einer Person, getrennt durch 1,5 s Pause. tools/build_audio.py schneidet und setzt sie zusammen.",
+  "flow_id": "8PTVR4uINwnKNE5MbipZ",
+  "voices": { "marc": "GKcKJWzC5yNmN3IApXg4", "alvaro": "Fm7BveXW2pOo1gtPxYfM", "carmen": "9oWKy782oltLmeuOUdq7", "f-young": "LxO75vM6sSQdsw3QzLb3" },
+  "tracks": {
+    "polideportivo-ansage": "05dYJDIKDHznqFVMfZKx",
+    "valencia-guia": "eJJxHo8tRBJzTFwVhiqy",
+    "fotos-ainhoa": "nxPJBu5THXEStl58V9lU",
+    "fotos-marcos": "bjZekGo2WnOcXNl0FzYl",
+    "bar-camarero": "cPKzoSeiq2XZ0YjECX2B",
+    "bar-lucia": "YCaGAj6AOPaRLW6hUVuW",
+    "bar-diego": "Ra8s6csaViKfHKOezgSd",
+    "encuesta-reportera": "TSDUUKq3ylUlTV3RDeU5",
+    "encuesta-oscar": "r18YXvoiTLNCjpdusy19",
+    "encuesta-sara": "VLl8yFgckczSZTlE32C5",
+    "encuesta-pablo": "K40oyxclKc9lvDMksn1J"
+  },
+  "order": {
+    "polideportivo": ["ansage"],
+    "valencia": ["guia"],
+    "fotos": ["marcos", "ainhoa", "marcos", "ainhoa", "marcos", "ainhoa", "marcos", "ainhoa", "marcos", "ainhoa"],
+    "bar": ["camarero", "lucia", "diego", "camarero", "lucia", "diego", "camarero", "diego", "camarero"],
+    "encuesta": ["reportera", "oscar", "reportera", "sara", "reportera", "pablo"]
+  }
+}

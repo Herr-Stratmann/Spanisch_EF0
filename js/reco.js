@@ -2,6 +2,7 @@
 import { state, topicLevel, dueCount } from './store.js';
 import { GRAMMAR } from './data/topics.js';
 import { SECTIONS } from './data/vocab.js';
+import { TEXTS } from './data/hoeren.js';
 
 export function recommendations(max = 4) {
   const out = [];
@@ -31,8 +32,9 @@ export function recommendations(max = 4) {
     if (sc && sc[0] < sc[1]) { prio += 15; why = 'Im Check-in unsicher.'; }
     out.push({ prio, icon: '📚', label: `Vokabeln ${s.title}`, sub: s.sub, why, href: `#/vocabulario/erkennen/${s.id}` });
   }
+  const nextText = TEXTS.find((t) => topicLevel('hoeren:' + t.id) < 2);
+  if (nextText) out.push({ prio: 6 + (ci?.self ? (3 - ci.self.hoeren) * 10 : 0), icon: '🎧', label: nextText.title, sub: 'Hörverstehen', why: 'Ein Hörtext, den du noch nicht sicher verstanden hast.', href: `#/hoeren/${nextText.id}` });
   if (ci?.self) {
-    if (ci.self.hoeren < 3) out.push({ prio: 12 + (3 - ci.self.hoeren) * 8, icon: '🎧', label: 'Hörverstehen', sub: 'Comprensión auditiva', why: 'Du hast dich hier noch unsicher eingeschätzt.', href: '#/hoeren' });
     if (ci.self.schreiben < 3) out.push({ prio: 12 + (3 - ci.self.schreiben) * 8, icon: '✍️', label: 'Textproduktion', sub: 'Producción de textos', why: 'Du hast dich hier noch unsicher eingeschätzt.', href: '#/schreiben' });
   }
   return out.sort((a, b) => b.prio - a.prio).slice(0, max);
