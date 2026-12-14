@@ -87,8 +87,6 @@ export const EX3 = {
     { p: 3, t: 'tr', q: 'Hay mucho tráfico.', how: 'Ersetze tráfico durch coches.', a: ['Hay muchos coches.'] },
     { p: 3, t: 'tr', q: 'En mi pueblo hay muchas tiendas.', how: 'Sag das Gegenteil mit poco.', a: ['En mi pueblo hay pocas tiendas.'] },
     { p: 4, t: 'write', q: 'Was gibt es in deinem Instituto viel, was wenig? Schreib einen Satz mit mucho und poco.', need: [['\\bmuch[oa]s?\\b', 'Benutze mucho/-a/-os/-as.'], ['\\bpoc[oa]s?\\b', 'Benutze poco/-a/-os/-as.']], min: 7, model: 'En mi instituto hay muchos alumnos, pero pocos profesores jóvenes.' },
-    { p: 4, t: 'write', q: 'Was machst du in deiner Freizeit viel? Schreib einen Satz mit mucho als Adverb (ohne Endung).', need: [['\\bmucho\\b', 'Benutze mucho (ohne Endung).']], min: 5, model: 'Por la noche leo mucho y escucho música.' },
-    { p: 4, t: 'write', q: 'Beschreibe deine Stadt: Was gibt es viel, was wenig? Schreib einen Satz.', need: [['\\bmuch[oa]s?\\b', 'Benutze mucho/-a/-os/-as.'], ['\\bpoc[oa]s?\\b', 'Benutze poco/-a/-os/-as.']], min: 7, model: 'En mi ciudad hay mucho tráfico y pocos parques.' },
     { p: 4, t: 'write', q: 'Was gibt es bei dir zu Hause viel, was wenig (Musik, Zeit …)? Schreib einen Satz.', need: [['\\bmuch[oa]s?\\b', 'Benutze mucho/-a/-os/-as.'], ['\\bpoc[oa]s?\\b', 'Benutze poco/-a/-os/-as.']], min: 7, model: 'En mi casa hay mucha música, pero hay poco tiempo libre.' },
   ],
 
