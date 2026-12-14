@@ -1,7 +1,7 @@
 # ¡A practicar! – Lernseite Spanisch EF, Unidad 2
 
 Interaktive Lern-, Übungs- und Wiederholungsseite zu ¡A tope!, Unidad 2 „Mi mundo y yo“.
-Statische Seite (HTML, CSS, JavaScript), ohne Server, ohne Anmeldung, ohne externe Dienste oder Schriftarten.
+Statische Seite (HTML, CSS, JavaScript), ohne Server, ohne Anmeldung, ohne externe Schriftarten. Einziger externer Dienst ist die freiwillige Sprachprüfung mit LanguageTool bei den Schreibaufgaben (siehe unten).
 
 ## Veröffentlichen mit GitHub Pages
 
@@ -32,9 +32,18 @@ und dann `http://localhost:8000` öffnen. (Direktes Öffnen der `index.html` per
 | `js/data/checkin.js` | Aufgaben des Check-ins |
 | `js/data/exercises.js` | Grammatikübungen je Station (Lücken, Auswahl, Konjugationstabellen), Zahlengenerator |
 | `js/data/hoeren.js` | Hörtexte, Wörterhilfe und Fragen (global, selektiv, detail) |
-| `js/data/schreiben.js` | Schreibaufgaben, Redemittel, Selbstcheck, Textlupe |
+| `js/data/schreiben.js` | Schreibaufgaben: Leitpunkte mit gestufter Hilfe, Textlupe zum Verbessern, Selbstcheck, typische Fehler |
+| `js/languagetool.js` | Sprachprüfung über LanguageTool (Adresse, Grenzen, deutsche Einordnung der Treffer) |
 | `audio/` | MP3s der Hörtexte (siehe `audio/README.md`) |
 | `js/store.js` | Punkte, Racha, Karteikasten, Abzeichen, Export/Import |
+
+## Sprachprüfung mit LanguageTool
+
+Bei den Schreibaufgaben (Schritt 4 „Revisar“) können die SuS ihren Text mit LanguageTool prüfen.
+
+- Der Text wird nur auf Knopfdruck und nach einer Zustimmung an `api.languagetool.org` geschickt. Die SuS werden gebeten, keine echten Namen, Adressen oder Telefonnummern zu schreiben.
+- Öffentliche API ohne Schlüssel: 20 Anfragen pro Minute und IP. Im Schulnetz teilen sich oft alle Geräte eine IP; bei Überlastung erscheint ein Hinweis, und die typischen Fehler aus dem Unterricht werden trotzdem geprüft.
+- Mit einer eigenen LanguageTool-Instanz `LT_URL` in `js/languagetool.js` ändern.
 
 ## Gamification – Grundsätze
 
