@@ -16,18 +16,18 @@ export const exitFocus = () => document.body.classList.remove('focus');
  * @param {string} o.line      Linien-Kürzel H/V/G/T (Badge vor dem Titel)
  * @param {string} o.title     z. B. „Los adjetivos · Paso 2 Practicar“
  * @param {string} o.counter   z. B. „Aufgabe 4 von 8“ oder „Noch einmal“
- * @param {Array<'ok'|'hint'|'bad'|null>} o.results  Ergebnis je Schritt (erster Versuch), null = offen
+ * @param {Array<'ok'|'hint'|'bad'|'peek'|null>} o.results  Ergebnis je Schritt (erster Versuch), null = offen
  * @param {number} o.current   Index des aktuellen Schritts (-1 = keiner hervorgehoben)
  * @param {number} [o.xp]      in dieser Runde gesammelte XP (Anzeige rechts), weglassen = keine Anzeige
  */
 export function quizHead({ back, backLabel = 'Übung beenden', line, title, counter, results, current = -1, xp = null }) {
-  const LABEL = { ok: 'richtig', hint: 'fast richtig', bad: 'falsch' };
+  const LABEL = { ok: 'richtig', hint: 'fast richtig', bad: 'falsch', peek: 'Beispiel angesehen' };
   return h('header', { class: 'quiz-head' },
     h('a', { class: 'quiz-close', href: back, 'aria-label': backLabel, title: backLabel },
       h('span', { 'aria-hidden': 'true', html: '<svg viewBox="0 0 18 18" width="18" height="18"><path d="M3 3l12 12M15 3L3 15" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>' })),
     h('div', { class: 'quiz-meta' },
       h('p', { class: 'quiz-title' }, line ? lineBadge(line, 'small') : null, h('b', {}, title), h('span', { class: 'quiz-count' }, counter)),
-      h('ol', { class: 'steps', style: `--n:${results.length}`, 'aria-label': `Fortschritt: ${results.filter(Boolean).length} von ${results.length} erledigt` },
+      h('ol', { class: 'quiz-steps', style: `--n:${results.length}`, 'aria-label': `Fortschritt: ${results.filter(Boolean).length} von ${results.length} erledigt` },
         results.map((r, i) => h('li', { class: (r || '') + (i === current ? ' now' : ''), title: r ? LABEL[r] : '' },
           h('span', { class: 'visually-hidden' }, `Schritt ${i + 1}: ${r ? LABEL[r] : i === current ? 'aktuell' : 'offen'}`))))),
     xp != null ? h('span', { class: 'quiz-xp', 'aria-label': `${xp} XP in dieser Runde` }, `+${xp} XP`) : null,

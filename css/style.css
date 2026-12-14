@@ -283,8 +283,6 @@ details.panel > summary { cursor: pointer; }
 .points li { margin-bottom: 6px; padding-left: 4px; }
 .points li::marker { font-weight: 700; color: var(--T-ink); }
 .min-words { display: inline-block; margin: 0; padding: 6px 14px; border-radius: 999px; background: #E8F6EE; color: var(--T-ink); font-weight: 700; }
-.write-step { display: flex; align-items: center; gap: 10px; font-size: 1.4rem; margin: 0 0 10px; }
-.step-n { display: grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--T-ink); color: #fff; font-size: 1.05rem; }
 .step-tip { color: var(--ink); margin: 0 0 6px; }
 .write-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 0 16px; align-items: start; }
 @media (max-width: 760px) { .write-grid { grid-template-columns: 1fr; } }
@@ -394,6 +392,7 @@ textarea.write.short { min-height: 110px; width: 100%; }
   .mode:hover { background: var(--ink); color: #fff; } .mode:hover small, .mode:hover em { color: #D5DAE3; }
   .paso-stop:hover .paso-name { color: var(--ink); text-decoration: underline; }
   .paso-card a:hover { border-color: var(--ink); }
+  .step button:not(:disabled):hover .step-t b { text-decoration: underline; text-decoration-color: var(--T); text-decoration-thickness: 2px; }
 }
 
 /* ---------- Variante A: Startseite mit Linien-Karten ---------- */
@@ -458,12 +457,13 @@ body.focus main { padding-top: 0; }
 .quiz-title { display: flex; align-items: center; gap: 8px; margin: 0; font-size: .95rem; min-width: 0; }
 .quiz-title b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .quiz-count { margin-left: auto; color: var(--muted); white-space: nowrap; }
-.steps { list-style: none; margin: 0; padding: 0; display: flex; gap: 4px; }
-.steps li { flex: 1; height: 10px; border-radius: 99px; background: #E3E7EE; }
-.steps li.ok { background: var(--T); }
-.steps li.hint { background: var(--signal); }
-.steps li.bad { background: var(--bad); }
-.steps li.now { background: var(--ink); }
+.quiz-steps { list-style: none; margin: 0; padding: 0; display: flex; gap: 4px; }
+.quiz-steps li { flex: 1; height: 10px; border-radius: 99px; background: #E3E7EE; }
+.quiz-steps li.ok { background: var(--T); }
+.quiz-steps li.hint { background: var(--signal); }
+.quiz-steps li.bad { background: var(--bad); }
+.quiz-steps li.peek { background: #9AA3B5; }
+.quiz-steps li.now { background: var(--ink); }
 .quiz-xp { flex: none; padding: 8px 12px; border-radius: 999px; background: var(--hint-bg); color: var(--hint); font-weight: 700; font-size: .95rem; white-space: nowrap; }
 
 .actionbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; background: var(--surface); border-top: 1px solid var(--rail);
@@ -500,3 +500,72 @@ body.focus.typing { padding-bottom: 16px; }
 .task .de { display: block; color: var(--ink); font-size: 1rem; line-height: 1.4; }
 p.how { color: var(--ink); font-size: 1rem; }
 .stage-tip { color: var(--ink); font-size: 1rem; margin: 0 0 8px; }
+
+/* Schreiben: geführter Ablauf (Planear, Escribir, Mejorar, Revisar) */
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.steps { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; margin: 0 0 16px; padding: 0; scroll-margin-top: 70px; }
+.step { position: relative; }
+.step::before { content: ''; position: absolute; left: 0; right: 0; top: 21px; height: 6px; background: var(--rail); }
+.step:first-child::before { left: 50%; } .step:last-child::before { right: 50%; }
+.step.done::before, .step.now::before { background: var(--T); }
+.step.now::before { right: 50%; } .step.now:first-child::before { right: 50%; left: 50%; }
+.step button { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; width: 100%; padding: 6px 2px; border: 0; background: none; font: inherit; color: var(--ink); cursor: pointer; text-align: center; }
+.step button:disabled { cursor: default; color: var(--muted); }
+.step-n { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: #fff; border: 4px solid var(--rail); font-family: var(--sign); font-weight: 700; }
+.step.done .step-n { background: var(--T); border-color: var(--T); color: #fff; }
+.step.now .step-n { border-color: var(--T); box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--T); }
+.step-t b { display: block; font-family: var(--sign); font-size: 1.15rem; line-height: 1.1; }
+.step-t small { display: block; font-size: .78rem; color: var(--muted); line-height: 1.2; }
+.step-pill { display: inline-block; padding: 1px 10px; border-radius: 999px; background: var(--T); color: #fff; font-size: .8em; vertical-align: 2px; }
+.plan { display: grid; gap: 12px; margin-top: 10px; }
+.plan-item { display: grid; gap: 4px; } .plan-q { font-weight: 700; }
+.plan-in { font-size: 1.05rem; min-height: 46px; }
+.notes { background: var(--platform); border-radius: 8px; padding: 8px 12px; margin: 0 0 12px; font-size: .92rem; }
+.notes ul { margin: 4px 0 0; padding-left: 18px; }
+.next-row { align-items: center; } .next-note:empty { display: none; }
+.help-panel h3 { margin-bottom: 4px; }
+.help { border-top: 1px solid var(--rail); padding: 10px 0 4px; }
+.help-q { font-weight: 700; margin: 0 0 6px; font-size: .95rem; }
+.help-words, .help-phrase { margin: 0 0 8px; padding: 6px 10px; border-left: 4px solid var(--T); background: var(--ok-bg); border-radius: 0 6px 6px 0; font-size: .95rem; }
+.tl-list { list-style: none; margin: 0 0 10px; padding: 0; }
+.tl-list li { display: flex; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--rail); }
+.tl-list li:last-child { border-bottom: 0; }
+.tl-list p { margin: 2px 0 0; }
+.lupe-icon { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--G); color: var(--G); font-weight: 700; }
+.tl-list li.ok .lupe-icon { background: var(--T); border-color: var(--T); color: #fff; }
+.lupe-found { color: var(--T); font-size: .9rem; }
+.review h3 { font-size: 1.3rem; }
+.auto { display: block; font-size: .85rem; } .auto.yes { color: var(--T); } .auto.no { color: var(--hint); }
+.consent { background: var(--platform); border-radius: 8px; padding: 8px 10px; }
+.lt { margin-top: 12px; } .lt:empty { display: none; }
+.lt-text { white-space: pre-wrap; background: var(--platform); padding: 10px 12px; border-radius: 8px; line-height: 1.8; }
+.lt-text mark { background: var(--hint-bg); border-bottom: 3px solid var(--signal); padding: 0 1px; border-radius: 2px; color: inherit; }
+.lt-text sup { font-family: var(--sign); font-weight: 700; color: var(--hint); margin-left: 1px; }
+.lt-list { padding-left: 24px; }
+.lt-list li { padding: 8px 0; border-bottom: 1px solid var(--rail); }
+.lt-list li.optional { opacity: .8; }
+.lt-list p { margin: 2px 0; }
+.lt-head { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.lt-cat { font-size: .78rem; font-weight: 700; padding: 1px 8px; border-radius: 999px; background: var(--hint-bg); color: var(--hint); }
+.lt-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 4px; }
+.lt-sug { font-weight: 700; color: var(--T); }
+.local { margin-top: 12px; padding: 10px 12px; border-left: 6px solid var(--G); background: var(--hint-bg); border-radius: 4px; }
+.local h4 { margin: 0 0 4px; font-family: var(--sign); font-size: 1.1rem; }
+.local ul { margin: 0; padding-left: 18px; }
+@media (max-width: 520px) { .step-t small { display: none; } .step-t b { font-size: 1rem; } }
+/* Grammatik Paso 4: Satzprüfung (js/satzcheck.js) */
+.satz-fb:empty, .satz-compare:empty { display: none; }
+.satz-fb { margin-top: 10px; padding: 10px 14px; border-left: 6px solid var(--G); background: var(--hint-bg); border-radius: 4px; }
+.satz-head { margin: 0 0 4px; font-weight: 700; color: var(--hint); }
+.satz-list { margin: 0 0 6px; padding-left: 20px; }
+.satz-list li { margin-bottom: 4px; }
+.satz-compare { margin-top: 12px; padding: 12px 14px; border: 1px solid var(--rail); border-radius: 8px; background: var(--platform); }
+.satz-compare > p { margin: 0 0 8px; }
+.satz-model { margin: 0 0 10px; padding: 8px 12px; background: #fff; border-left: 4px solid var(--G); border-radius: 0 6px 6px 0; }
+.satz-note:empty { display: none; } .satz-note { color: var(--hint); font-weight: 700; }
+.satz-more { margin-top: 8px; } .satz-more summary { cursor: pointer; color: var(--V); font-weight: 700; font-size: .9rem; }
+.satz-lt { margin-top: 8px; }
+
+/* Hinweis: was die automatische Prüfung kann (Schreiben Schritt 4, Grammatik Paso 4) */
+.howcheck { margin: 0 0 12px; padding: 10px 14px; border-left: 6px solid var(--V); background: #EAF1FC; border-radius: 4px; font-size: .92rem; }
+.howcheck p { margin: 0 0 4px; } .howcheck ul { margin: 0; padding-left: 18px; } .howcheck li { margin-bottom: 3px; }

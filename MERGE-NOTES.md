@@ -7,6 +7,8 @@ Es gibt zwei aufeinander aufbauende Branches:
 
 Empfehlung: **nur `design/uebungen-fokus` nach `main` mergen** (enthält alle Commits von 1.). Wer schrittweise vorgehen will, merged zuerst 1., dann 2.
 
+**Stand von `main` ist bereits eingearbeitet** (bis Commit `375d7f4`, „Grammatik Paso 4: Beispiel zeigen zählt nicht mehr als Antwort“). Konflikte wurden im Branch gelöst, siehe Abschnitt C. Ein Merge nach `main` sollte daher ohne Konflikte gehen, solange `main` sich seitdem nicht geändert hat.
+
 ---
 
 # A · Branch `design/metro-a-ipad` → `main`
@@ -127,3 +129,18 @@ Lerninhalte und Punktelogik unverändert. Neues optionales Feld im Speicherstand
 - Die Paso-Linie (Paso 1–4) ist während einer Runde nicht mehr sichtbar, nur auf der Ergebnisseite und der Stationsseite. Bewusst: weniger Ablenkung im Fokus-Modus.
 - Das XP-Feld zeigt zu Beginn „+0 XP“.
 - Schreibaufgaben (`#/schreiben/…`) sind keine Runde und bleiben ohne Fokus-Modus, haben aber die deutlichere Aufgabenstellung (siehe Tabelle).
+
+---
+
+# C · Abgleich mit `main` (geführtes Schreiben, Satzprüfung Paso 4)
+
+`main` wurde in den Branch gemergt (Merge-Commit „Merge main …“). Gelöste Konflikte und Anpassungen:
+
+| Stelle | Lösung |
+|---|---|
+| `css/style.css` | Beide Seiten behalten (Blöcke wurden nur an dasselbe Dateiende angehängt). **Kollision:** Das geführte Schreiben von `main` nutzt `.steps`/`.step`; die Schritt-Anzeige des Fokus-Modus heißt deshalb jetzt `.quiz-steps` (auch in `js/quiz.js`). Die neue Hover-Regel `.step button:…:hover` von `main` steht jetzt im Block `@media (hover: hover) and (pointer: fine)`. Nicht mehr benutzte Klassen `.write-step`/`.step-n` entfernt. |
+| `js/views/practice.js` | `peeked` (Beispiel angesehen) von `main` übernommen und mit dem Schritt-Fortschritt verbunden: Schritt bekommt Zustand `peek` (grau, „Beispiel angesehen“), Zähler und aktueller Schritt zählen `n + peeked`. Paso 4 (`write`) setzt seine Knöpfe jetzt über `setActions` direkt in die Aktionsleiste: zuerst „Prüfen / Beispiel zeigen“, im Vergleichsschritt „Fertig“ (der Knopf „Fertig“ im Inhalt entfällt), bei erneuten Problemen wieder „Prüfen / Beispiel zeigen“. `btnRow` entfällt. Der Rundenablauf füllt die Leiste nur noch mit gehobenen Knöpfen, wenn es welche gibt. |
+| `js/views/schreiben.js` | Geführter Ablauf von `main` (Planear/Escribir/Mejorar/Revisar) vollständig übernommen; darüber die deutlichere Aufgabenstellung aus B (Situation im Anweisungskasten, „Das muss in deinem Text vorkommen:“ als nummerierte Liste mit `p.de`, „Mindestens n Wörter“). Erklärtext unter jeder Schritt-Überschrift (`stepHead`) jetzt `.step-tip` (Tintenfarbe) statt `small muted`. |
+| Zähler | Grammatik und Vokabeln zeigen „Aufgabe/Wort x“ bis zum Tippen auf „Weiter“ (vorher sprang die Zahl schon beim Beantworten weiter). |
+
+Geprüft nach dem Abgleich: alle Seiten auf iPad hoch/quer, iPad mini, Handy ohne Fehler, ohne Überlaufen, ohne Tippflächen unter 44 px; alle Runden komplett; Paso 4 mit „Beispiel zeigen“ (Schritt `peek`) und mit Prüfen → Vergleich → Fertig → Weiter; geführtes Schreiben lädt mit der neuen Aufgabenstellung.

@@ -158,7 +158,7 @@ export function renderSession(app, mode, secsStr) {
     const makeHead = () => quizHead({
       back: '#/vocabulario', line: 'V',
       title: mode === 'repaso' ? 'Repaso: fällige Vokabeln' : `${MODES[mode].es}: ${secs.map(secTitle).join(', ')}`,
-      counter: retry ? 'Noch einmal' : `Wort ${Math.min(n + 1, total)} von ${total}`,
+      counter: retry ? 'Noch einmal' : `Wort ${Math.min(n + (answered ? 0 : 1), total)} von ${total}`,
       results, current: retry || answered ? -1 : n, xp: xpSum,
     });
     let qhead = makeHead();

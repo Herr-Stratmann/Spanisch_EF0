@@ -7,6 +7,8 @@
 import { state, save, recordAnswer, topicLevel, LEVELS } from '../store.js';
 import { EX, PERSONS, numberItems } from '../data/exercises.js';
 import { EX2, needRe } from '../data/exercises2.js';
+import { checkSentence as findErrors, COMPARE, COMPARE_ALL } from '../satzcheck.js';
+import { checkSpanish, LT_MESSAGES, ltConsent, setLtConsent, explain } from '../languagetool.js';
 import { GRAMMAR, grammarById } from '../data/topics.js';
 import { fill, h, task, shuffle, checkTyped, clean, ref } from '../ui.js';
 import { lineBadge } from '../lines.js';
@@ -86,7 +88,7 @@ export function renderPractice(app, topic, pasoStr) {
   if (!items.length) { app.append(h('section', { class: 'panel' }, h('p', {}, 'Für diesen Schritt gibt es hier noch keine Aufgaben.'), h('a', { class: 'btn', href: `#/gramatica/${topic}` }, 'Zur Station'))); return; }
   const queue = items.map((it) => ({ it, retry: false }));
   const total = items.length;
-  let n = 0, right = 0, xpSum = 0;
+  let n = 0, right = 0, xpSum = 0, peeked = 0;
   const wrongTopics = new Set();
   const results = items.map(() => null); // Ergebnis je Aufgabe beim ersten Versuch
   let lastInput = null;
@@ -108,8 +110,12 @@ export function renderPractice(app, topic, pasoStr) {
       if (answered) return;
       answered = true;
       body.querySelectorAll('button:not(.keep), input, select, textarea').forEach((b) => { b.disabled = true; });
-      if (!retry) {
-        results[n] = ok ? (hint ? 'hint' : 'ok') : 'bad';
+      if (opts.peek) {
+        // Beispiel angeschaut, ohne zu antworten: zählt weder als richtig noch als Versuch
+        if (!retry) results[n + peeked] = 'peek';
+        peeked++; wrongTopics.add(it.topic);
+      } else if (!retry) {
+        results[n + peeked] = ok ? (hint ? 'hint' : 'ok') : 'bad';
         n++;
         xpSum += recordAnswer({ topic: it.topic, correct: ok, hint });
         if (ok) right++;
@@ -130,20 +136,21 @@ export function renderPractice(app, topic, pasoStr) {
     };
 
     const R = RENDER[it.t] || RENDER.mc;
-    const { instr, question } = R({ it, body, finish, isAnswered: () => answered, track: (inp) => { inp.addEventListener('focus', () => { lastInput = inp; }); lastInput ||= inp; return inp; } });
+    const { instr, question } = R({ it, body, finish, setActions: bar.set, isAnswered: () => answered, track: (inp) => { inp.addEventListener('focus', () => { lastInput = inp; }); lastInput ||= inp; return inp; } });
     if (body.querySelector('input.answer, input.gap-in, textarea')) {
       const accents = accentBarFor(() => lastInput);
       const firstRow = [...body.children].find((c) => c.classList.contains('row'));
       if (firstRow) body.insertBefore(accents, firstRow); else body.append(accents);
     }
-    bar.set(...liftActions(body));
+    const lifted = liftActions(body);
+    if (lifted.length) bar.set(...lifted); // Aufgaben mit setActions (Paso 4) füllen die Leiste selbst
 
     const makeHead = () => quizHead({
       back: mix ? '#/gramatica' : `#/gramatica/${topic}`,
       line: 'G',
       title: mix ? `Mezcla: ${tg.es}` : `${g.es} · Paso ${paso} ${PASOS[paso].es}`,
-      counter: retry ? 'Noch einmal' : `Aufgabe ${Math.min(n + 1, total)} von ${total}`,
-      results, current: retry || answered ? -1 : n, xp: xpSum,
+      counter: retry ? 'Noch einmal' : `Aufgabe ${Math.min(n + peeked + (answered ? 0 : 1), total)} von ${total}`,
+      results, current: retry || answered ? -1 : n + peeked, xp: xpSum,
     });
     let qhead = makeHead();
     app.append(
@@ -158,7 +165,7 @@ export function renderPractice(app, topic, pasoStr) {
     exitFocus();
     const pct = n ? Math.round((right / n) * 100) : 0;
     const lvl = mix ? null : topicLevel(topic);
-    if (!mix) {
+    if (!mix && n > 0) {
       state.pasos ||= {};
       const rec = (state.pasos[topic] ||= {});
       rec[paso] = Math.max(rec[paso] ?? 0, pct);
@@ -168,10 +175,10 @@ export function renderPractice(app, topic, pasoStr) {
     app.append(
       mix ? null : pasoRail(topic, paso),
       h('section', { class: 'panel' },
-        h('h1', {}, pct >= 80 ? '¡Muy bien!' : pct >= 50 ? '¡Bien!' : '¡Sigue así!'),
-        h('p', { class: 'big-num' }, `${right} / ${n}`, h('small', {}, ' beim ersten Versuch richtig')),
-        h('p', {}, `+${xpSum} XP`),
-        !mix ? h('p', { class: 'small' }, pct >= 80
+        h('h1', {}, !n ? 'Noch nichts geschrieben' : pct >= 80 ? '¡Muy bien!' : pct >= 50 ? '¡Bien!' : '¡Sigue así!'),
+        n ? h('p', { class: 'big-num' }, `${right} / ${n}`, h('small', {}, ' beim ersten Versuch richtig')) : h('p', {}, 'Du hast nur Beispiele angeschaut. Das zählt nicht, es gibt keine Punkte und das Ergebnis dieses Schritts bleibt unverändert.'),
+        n ? h('p', {}, `+${xpSum} XP`) : null,
+        !mix && n ? h('p', { class: 'small' }, pct >= 80
           ? (nextPaso ? `Paso ${paso} sitzt. Weiter geht es mit „${PASOS[nextPaso].es}“: ${PASOS[nextPaso].what}.` : 'Du kannst schon eigene Sätze schreiben. Wiederhole die Station in ein paar Tagen.')
           : `Für den nächsten Schritt solltest du hier etwa 80 % schaffen. Mach den Paso noch einmal, die Aufgaben werden neu gemischt.`) : null,
         lvl != null ? h('p', { class: 'level-line' }, h('span', { class: `dot d${lvl}`, style: '--lc:#C46200' }), `${LEVELS[lvl].es}: ${LEVELS[lvl].de}`) : null,
@@ -427,34 +434,105 @@ const RENDER = {
     return { instr: task(`Forma ${it.n || 4} frases.`, `Bilde ${it.n || 4} Sätze mit dem Satzbaukasten.`) };
   },
 
-  write({ it, body, finish, isAnswered }) {
+  // Eigene Sätze (Paso 4): 1. geübte Form vorhanden (need), 2. typische Fehler (js/satzcheck.js),
+  // 3. Vergleich mit dem Beispiel + Prüffragen der Station, optional LanguageTool. XP erst nach „Fertig“.
+  write({ it, body, finish, isAnswered, setActions }) {
     const ta = h('textarea', { class: 'write short', rows: 3, 'aria-label': 'Dein Text', spellcheck: 'false', autocapitalize: 'sentences' });
     const wc = h('span', { class: 'wc' }, '0 Wörter');
     const words = () => (ta.value.trim().match(/\S+/g) || []).length;
     ta.addEventListener('input', () => { wc.textContent = `${words()} ${words() === 1 ? 'Wort' : 'Wörter'}${it.min ? ` (mind. ${it.min})` : ''}`; });
     ta.dispatchEvent(new Event('input'));
-    const tips = h('ul', { class: 'lupe-list' });
-    let tries = 0;
-    const model = () => h('span', {}, h('b', {}, it.model), h('br'), h('span', { class: 'small muted' }, 'Vergleiche mit deinem Satz: Stimmen Verbformen, Endungen und Akzente?'));
+    const tips = h('div', { class: 'satz-fb', 'aria-live': 'polite' });
+    const stage = h('div', { class: 'satz-compare' });
+    let tries = 0, overridden = false, compared = null;
+
+    const problems = () => {
+      const text = ta.value.trim();
+      const list = [];
+      if (it.min && words() < it.min) list.push({ msg: `Schreib etwas mehr: mindestens ${it.min} Wörter.` });
+      for (const [re, msg] of it.need || []) if (!needRe(re).test(text)) list.push({ msg });
+      const errs = findErrors(text, it, needRe);
+      return { list, errs };
+    };
+    const showProblems = ({ list, errs }) => {
+      fill(tips,
+        h('p', { class: 'satz-head' }, errs.length ? 'Die Seite hat etwas gefunden. Prüf die Stelle, meist stimmt der Hinweis, aber nicht immer:' : 'Noch nicht ganz:'),
+        h('ul', { class: 'satz-list' },
+          list.map((p) => h('li', {}, p.msg)),
+          errs.map((e) => h('li', {}, h('b', { lang: 'es' }, `„${e.at}“`), ' ', e.msg))),
+        errs.length && !list.length ? h('button', { class: 'btn small', type: 'button', onclick: () => { overridden = true; tries++; compare(); } }, 'Ich glaube, mein Satz stimmt so') : null);
+      ta.focus();
+    };
     const submit = () => {
       if (isAnswered()) return;
-      const text = ta.value.trim();
-      const problems = [];
-      if (it.min && words() < it.min) problems.push(`Schreib etwas mehr: mindestens ${it.min} Wörter.`);
-      for (const [re, msg] of it.need || []) if (!needRe(re).test(text)) problems.push(msg);
-      if (problems.length) {
-        tries++;
-        fill(tips, ...problems.map((p) => h('li', {}, p)));
-        ta.focus();
-        return;
-      }
-      fill(tips);
-      finish(true, tries > 0, model(), { label: tries ? 'Jetzt passt es. Ein Beispiel zum Vergleich: ' : '¡Muy bien! Ein Beispiel zum Vergleich: ' });
+      const r = problems();
+      if (r.list.length || r.errs.length) { tries++; showProblems(r); return; }
+      compare();
     };
-    body.append(h('p', { class: 'question' }, it.q), ta, h('div', { class: 'row space' }, wc), tips,
-      h('div', { class: 'row' }, h('button', { class: 'btn primary', onclick: submit }, 'Prüfen'),
-        h('button', { class: 'btn', onclick: () => finish(false, false, model(), { label: 'Beispiel: ' }) }, 'Beispiel zeigen')));
-    return { instr: task('Escribe.', 'Schreib selbst. Die Seite prüft, ob die geübte Form vorkommt.') };
+
+    // Vergleichsschritt: Beispiel + Prüffragen + optional LanguageTool
+    function compare() {
+      compared = ta.value.trim();
+      fill(tips);
+      const qs = [...(COMPARE[it.topic] || []), COMPARE_ALL];
+      const note = h('p', { class: 'small satz-note' });
+      const boxes = qs.map((q) => h('label', { class: 'self' }, h('input', { type: 'checkbox', onchange: () => { note.textContent = ''; } }), h('span', {}, q)));
+      const ltOut = h('div', { class: 'satz-lt', 'aria-live': 'polite' });
+      const consent = h('input', { type: 'checkbox', checked: ltConsent() || null });
+      const runLT = async (e) => {
+        if (!consent.checked) { fill(ltOut, h('p', { class: 'small' }, 'Bitte erst zustimmen.')); return; }
+        setLtConsent(true);
+        const text = ta.value.trim();
+        e.target.disabled = true;
+        fill(ltOut, h('p', { class: 'small muted' }, 'LanguageTool prüft …'));
+        try {
+          const ms = await checkSpanish(text);
+          fill(ltOut, ms.length
+            ? h('ul', { class: 'satz-list' }, ms.map((m) => {
+              const ex = explain(m, text);
+              return h('li', {}, h('b', { lang: 'es' }, `„${text.substr(m.offset, m.length)}“`), ` ${ex.label}: ${ex.tip}`,
+                h('br'), h('span', { class: 'small muted', lang: 'es' }, 'LanguageTool: ', m.message));
+            }))
+            : h('p', { class: 'small' }, 'LanguageTool hat nichts gefunden. Das heißt nicht, dass alles richtig ist.'));
+        } catch (err) {
+          fill(ltOut, h('p', { class: 'small' }, LT_MESSAGES[err.kind] || LT_MESSAGES.server));
+        }
+        e.target.disabled = false;
+      };
+      const done = () => {
+        if (isAnswered()) return;
+        if (ta.value.trim() !== compared) {
+          const r = problems();
+          if (r.list.length || (r.errs.length && !overridden)) { tries++; setActions(...startActions()); fill(stage); showProblems(r); return; }
+          compared = ta.value.trim();
+        }
+        if (!boxes.every((b) => b.querySelector('input').checked)) {
+          note.textContent = 'Hake alles ab, was bei dir stimmt. Wenn etwas nicht stimmt, verbessere zuerst deinen Satz.';
+          return;
+        }
+        finish(true, tries > 0, null, { label: tries ? 'Gut verbessert! ' : '¡Muy bien! ' });
+      };
+      fill(stage,
+        h('p', { class: 'howcheck small', role: 'note' }, overridden
+          ? 'In Ordnung. Die Seite kann sich irren. Vergleiche besonders genau mit dem Beispiel.'
+          : [h('b', {}, 'Die Seite hat nichts gefunden. '), 'Das heißt nicht, dass alles richtig ist: Sie kennt nur typische Fehler. Vergleiche genau mit dem Beispiel.']),
+        h('div', { class: 'satz-model' }, h('span', { class: 'small muted' }, 'Beispiel: '), h('b', { lang: 'es' }, it.model)),
+        h('p', { class: 'small' }, 'Vergleiche mit deinem Satz und hake ab, was bei dir stimmt. Du kannst oben noch verbessern.'),
+        boxes, note,
+        h('details', { class: 'satz-more' },
+          h('summary', {}, 'Zusätzlich mit LanguageTool prüfen'),
+          h('label', { class: 'self small' }, consent, h('span', {}, 'Mein Satz wird an LanguageTool (languagetool.org) geschickt. Ich schreibe keine echten Namen oder Adressen.')),
+          h('button', { class: 'btn small', type: 'button', onclick: runLT }, 'Prüfen'),
+          ltOut));
+      // In der Aktionsleiste (js/quiz.js): jetzt „Fertig“ statt „Prüfen“
+      setActions(h('button', { class: 'btn primary', onclick: done }, 'Fertig'));
+    }
+
+    body.append(h('p', { class: 'question' }, it.q), ta, h('div', { class: 'row space' }, wc), tips, stage);
+    const startActions = () => [h('button', { class: 'btn primary', onclick: submit }, 'Prüfen'),
+      h('button', { class: 'btn', onclick: () => finish(false, false, h('b', {}, it.model), { label: 'Beispiel: ', peek: true, note: 'Diese Aufgabe zählt nicht. Schreib beim nächsten Mal einen eigenen Satz, dann bekommst du Punkte.' }) }, 'Beispiel zeigen')];
+    setActions(...startActions());
+    return { instr: task('Escribe.', 'Schreib selbst. Die Seite sucht typische Fehler, dann vergleichst du mit einem Beispiel.') };
   },
 };
 
