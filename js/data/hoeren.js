@@ -4,7 +4,7 @@
 
 export const TEXTS = [
   {
-    id: 'polideportivo', title: 'En el polideportivo', de: 'Eine Ansage im Sportzentrum', kind: 'Ansage', theme: 'Freizeit',
+    id: 'polideportivo', title: 'Texto 1', de: 'Hörtext', kind: 'Ansage', theme: 'Freizeit',
     lines: [
       { s: 'Ansage', v: 'marc', t: '¡Hola a todos! Bienvenidos al polideportivo San Isidro. Hoy hay muchas actividades para jóvenes. A las cinco hay una clase de baile en la sala dos. La clase cuesta tres euros. ¿Prefieres nadar? La piscina está abierta hasta las nueve de la noche. Y el gimnasio es nuevo: es muy grande y moderno. Los domingos, la entrada es gratis para jóvenes de catorce a dieciocho años. ¡Hasta luego!' },
     ],
@@ -24,7 +24,7 @@ export const TEXTS = [
     },
   },
   {
-    id: 'valencia', title: 'Una visita por Valencia', de: 'Ein Stadtführer erklärt Valencia', kind: 'Stadtführung', theme: 'Wohnort und Stadt',
+    id: 'valencia', title: 'Texto 2', de: 'Hörtext', kind: 'Stadtführung', theme: 'Wohnort und Stadt',
     lines: [
       { s: 'Guía', v: 'alvaro', t: 'Buenos días y bienvenidos a Valencia. Valencia está en el este de España, cerca del mar. Ahora estamos en el centro histórico. Aquí hay muchas calles pequeñas y muchos bares con terraza. A la derecha está la catedral. Es muy antigua y muy bonita. Cerca de la catedral hay un museo muy interesante. Después vamos al jardín botánico. Es muy tranquilo y perfecto para pasear. Y por la tarde vamos al puerto y al paseo marítimo. ¡Ojo! En el centro hay mucho tráfico, pero el paseo marítimo es muy tranquilo.' },
     ],
@@ -44,7 +44,7 @@ export const TEXTS = [
     },
   },
   {
-    id: 'fotos', title: 'Las fotos de Ainhoa', de: 'Zwei Freunde schauen Fotos an', kind: 'Gespräch', theme: 'Familie und Personen',
+    id: 'fotos', title: 'Texto 3', de: 'Hörtext', kind: 'Gespräch', theme: 'Familie und Personen',
     lines: [
       { s: 'Marcos', v: 'marc', t: 'Ainhoa, ¿quién es la chica de la foto?' },
       { s: 'Ainhoa', v: 'f-young', t: 'Es mi prima Nerea. Tiene dieciséis años y vive en Bilbao.' },
@@ -73,7 +73,7 @@ export const TEXTS = [
     },
   },
   {
-    id: 'bar', title: 'En el bar', de: 'Lucía und Diego bestellen', kind: 'Gespräch', theme: 'Essen und Trinken',
+    id: 'bar', title: 'Texto 4', de: 'Hörtext', kind: 'Gespräch', theme: 'Essen und Trinken',
     lines: [
       { s: 'Camarero', v: 'alvaro', t: '¡Hola, chicos! ¿Qué queréis tomar?' },
       { s: 'Lucía', v: 'f-young', t: 'Yo quiero un refresco de limón, por favor.' },
@@ -100,7 +100,7 @@ export const TEXTS = [
     },
   },
   {
-    id: 'encuesta', title: '¿Qué haces en tu tiempo libre?', de: 'Eine Umfrage im Schulradio', kind: 'Umfrage', theme: 'Freizeit',
+    id: 'encuesta', title: 'Texto 5', de: 'Hörtext', kind: 'Umfrage', theme: 'Freizeit',
     lines: [
       { s: 'Reportera', v: 'carmen', t: 'Hola, somos de Radio Instituto. Hoy preguntamos: ¿qué haces en tu tiempo libre? ¿Cómo te llamas?' },
       { s: 'Óscar', v: 'marc', t: 'Me llamo Óscar. Normalmente hago deporte. Voy al polideportivo tres veces por semana. ¡El baloncesto me mola mucho!' },

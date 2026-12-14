@@ -125,6 +125,7 @@ export function accentBar(input) {
 
 function selfAssess(app, scores) {
   const self = {};
+  const note = h('p', { class: 'small', role: 'alert' });
   app.replaceChildren(h('section', { class: 'panel' },
     h('h2', {}, '¿Qué tal? ', h('span', { class: 'de-sub' }, 'Wie sicher fühlst du dich?')),
     h('p', { class: 'muted' }, 'Hörverstehen und Schreiben lassen sich in einem kurzen Check-in schlecht testen. Schätze dich deshalb selbst ein.'),
@@ -141,9 +142,11 @@ function selfAssess(app, scores) {
         }, l)));
       return h('div', { class: 'self-q' }, h('p', {}, q.text), group);
     }),
+    note,
     h('button', {
       class: 'btn primary', onclick: () => {
-        state.checkin = { date: dayStr(), scores, self: { hoeren: self.hoeren || 2, schreiben: self.schreiben || 2 } };
+        if (!self.hoeren || !self.schreiben) { note.textContent = 'Wähle bei beiden Fragen eine Antwort.'; return; }
+        state.checkin = { date: dayStr(), scores, self: { hoeren: self.hoeren, schreiben: self.schreiben } };
         checkBadges();
         save();
         results(app, scores);
@@ -160,7 +163,7 @@ function results(app, scores) {
       h('span', { class: 'meter' }, h('span', { class: p === 1 ? 'full' : p >= 0.5 ? 'mid' : 'low', style: `width:${Math.max(6, p * 100)}%` })),
       h('span', { class: 'small' }, sc ? `${sc[0]}/${sc[1]}` : '–'));
   };
-  const recos = recommendations(5);
+  const recos = recommendations(7);
   app.replaceChildren(h('section', { class: 'panel' },
     h('h1', {}, 'Tu resultado ', h('span', { class: 'de-sub' }, 'Dein Ergebnis')),
     h('h3', {}, 'Empfehlungen für dich'),

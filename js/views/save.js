@@ -19,7 +19,7 @@ export function render(app) {
   app.append(
     h('section', { class: 'panel' },
       h('h1', {}, 'Guardar ', h('span', { class: 'de-sub' }, 'Fortschritt sichern')),
-      h('p', {}, 'Dein Fortschritt wird automatisch in diesem Browser gespeichert. Es gibt kein Konto und es werden keine Daten an einen Server geschickt.'),
+      h('p', {}, 'Dein Fortschritt wird automatisch in diesem Browser gespeichert. Es gibt kein Konto, und die Seite schickt deinen Lernstand an keinen Server. Nur wenn du ausdrücklich die LanguageTool-Prüfung für einen Satz benutzt, wird dieser eine Satz an languagetool.org geschickt.'),
       h('p', { class: 'muted' }, 'Wenn du auf einem anderen Gerät oder in einem anderen Browser weiterlernen willst, oder wenn du den Browserverlauf löschst, nimm deinen Stand mit:'),
       h('div', { class: 'row' },
         h('button', {
@@ -31,7 +31,7 @@ export function render(app) {
               h('textarea', { rows: 3, readonly: true, class: 'mono', onclick: (e) => e.target.select() }, link),
               h('div', { class: 'row' }, h('button', { class: 'btn', onclick: () => copy(link) }, '📋 Link kopieren'),
                 navigator.share ? h('button', { class: 'btn', onclick: () => navigator.share({ title: 'Mein Spanisch-Lernstand', url: link }).catch(() => {}) }, '📤 Teilen') : null),
-              h('p', { class: 'muted small' }, 'Der Link speichert den Stand von jetzt. Wenn du weiterlernst, erzeuge später einfach einen neuen.'));
+              h('p', { class: 'muted small' }, 'Der Link ist lang, das ist normal: Er enthält deinen ganzen Stand. Kopiere ihn, tippe ihn nicht ab (z. B. per Mail oder Messenger an dich selbst schicken). Der Link speichert den Stand von jetzt. Wenn du weiterlernst, erzeuge später einfach einen neuen.'));
           },
         }, '🔗 Link erzeugen'),
         h('button', {

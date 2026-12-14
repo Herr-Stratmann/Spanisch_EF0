@@ -30,7 +30,7 @@ export function recommendations(max = 4) {
     let prio = 9 - lvl * 3;
     let why = lvl ? 'Noch nicht alle Wörter sicher.' : 'Noch nicht geübt.';
     const sc = ci?.scores?.['vocab:' + s.id];
-    if (sc && sc[0] < sc[1]) { prio += 15; why = 'Im Check-in unsicher.'; }
+    if (sc && sc[0] < sc[1]) { prio += sc[1] >= 2 ? 15 : 5; why = sc[1] >= 2 ? `Im Check-in ${sc[1] - sc[0]} von ${sc[1]} Wörtern falsch.` : 'Im Check-in eine Frage falsch (nur ein Hinweis).'; }
     out.push({ prio, icon: '📚', label: `Vokabeln ${s.title}`, sub: s.sub, why, href: `#/vocabulario/erkennen/${s.id}` });
   }
   const nextText = TEXTS.find((t) => topicLevel('hoeren:' + t.id) < 2);

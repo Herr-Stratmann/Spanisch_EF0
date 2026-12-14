@@ -12,7 +12,7 @@ export function renderList(app) {
       h('h1', {}, lineBadge('H', 'big'), 'Comprensión auditiva'),
       h('p', {}, 'Hörverstehen. Jede Station ist ein kurzer Hörtext mit Aufgaben in drei Stufen: erst worum es geht, dann einzelne Informationen, dann Details.'),
       legend()),
-    metroLine('H', TEXTS.map((t) => ({ label: t.title, sub: `${t.kind}: ${t.de}`, level: topicLevel('hoeren:' + t.id), href: `#/hoeren/${t.id}`, can: 'h-' + t.id })), { title: false }),
+    metroLine('H', TEXTS.map((t) => ({ label: t.title, sub: `Thema: ${t.theme}`, level: topicLevel('hoeren:' + t.id), href: `#/hoeren/${t.id}`, can: 'h-' + t.id })), { title: false }),
     h('section', { class: 'panel' },
       h('h2', {}, 'So übst du'),
       h('ol', {},
@@ -140,7 +140,7 @@ export function renderText(app, id) {
     qhead,
     h('header', { class: 'page-head' },
       h('h1', {}, text.title),
-      h('p', {}, `${text.kind}: ${text.de}. Thema: ${text.theme}.`),
+      h('p', {}, `Thema: ${text.theme}. Hör zu und löse die Aufgaben.`),
       h('p', { class: 'level-line' }, h('span', { class: `dot d${lvl}`, style: '--lc:#C8236A' }), `${LEVELS[lvl].es}: ${LEVELS[lvl].de}`)),
     h('section', { class: 'panel listen' },
       task('Escucha.', 'Hör zu.'),
@@ -198,19 +198,22 @@ export function renderText(app, id) {
             if (!ok) box.append(h('p', { class: 'tab-fix' }, `Richtig: ${it.a[0]}`));
           }
           if (ok) right++;
-          recordAnswer({ topic, correct: ok });
+          recordAnswer({ topic, correct: ok, key: `${id}:${st.key}:${k}` });
         });
         stageResults[stage] = right === items.length ? 'ok' : right ? 'hint' : 'bad';
         qhead.replaceWith(qhead = makeHead());
         fb.className = 'feedback ' + (right === items.length ? 'ok' : right ? 'hint' : 'bad');
         fill(fb,
           h('p', {}, `${right} von ${items.length} richtig.`),
-          stage === 2 ? h('p', {}, '¡Muy bien! Jetzt kannst du dir das Transkript ansehen.') : null);
+          h('p', { class: 'small' }, right === items.length ? '¡Muy bien!' : right ? 'Fast. Hör noch einmal hin, bevor du weitermachst.' : 'Hör den Text noch einmal in Ruhe an und versuch die Stufe erneut.'),
+          stage === 2 ? h('p', {}, 'Jetzt kannst du dir das Transkript ansehen.') : null,
+          right < items.length ? h('p', { class: 'small' }, 'Für dieselbe Frage gibt es am selben Tag keine zweiten Punkte.') : null);
+        const again = right < items.length ? h('button', { class: 'btn', type: 'button', onclick: () => { stageResults[stage] = null; stagesBox.lastElementChild?.remove(); transcript.replaceChildren(); qhead.replaceWith(qhead = makeHead()); showStage(); } }, 'Stufe noch einmal versuchen') : null;
         if (stage < 2) {
           const go = nextButton(`Weiter zu Stufe ${stage + 2}`, () => { stage++; qhead.replaceWith(qhead = makeHead()); showStage(); });
-          bar.set(go);
+          bar.set(...[again, go].filter(Boolean));
           go.focus();
-        } else showTranscript();
+        } else showTranscript(again);
       },
     }, 'Prüfen');
 
@@ -222,10 +225,11 @@ export function renderText(app, id) {
     bar.set(check);
   };
 
-  const showTranscript = () => {
+  const showTranscript = (again) => {
     transcript.append(h('details', { class: 'panel' }, h('summary', {}, h('b', {}, 'Transkript anzeigen')),
       h('div', { class: 'transcript' }, text.lines.map((l) => h('p', {}, text.lines.length > 1 ? h('b', {}, l.s + ': ') : null, l.t)))));
     bar.set(
+      again || null,
       h('button', { class: 'btn', onclick: () => { app.replaceChildren(); renderText(app, id); } }, 'Noch einmal üben'),
       TEXTS[idx + 1] ? h('a', { class: 'btn primary', href: `#/hoeren/${TEXTS[idx + 1].id}` }, `Nächster Text: ${TEXTS[idx + 1].title}`) : h('a', { class: 'btn primary', href: '#/hoeren' }, 'Zur Übersicht'));
   };

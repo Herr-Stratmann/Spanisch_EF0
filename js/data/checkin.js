@@ -44,7 +44,7 @@ export const CHECKIN_ITEMS = [
   { topic: 'vocab:vamos', type: 'mc', q: '<i>la edad</i> = ?', options: ['das Alter', 'die Stadt', 'die Adresse', 'der Ort'], a: 'das Alter' },
   { topic: 'vocab:a', type: 'mc', q: '<i>ruidoso</i> = ?', options: ['laut', 'ruhig', 'hässlich', 'lustig'], a: 'laut' },
   { topic: 'vocab:b', type: 'mc', q: '<i>pesado</i> = ?', options: ['nervig', 'schwer verständlich', 'schüchtern', 'streng'], a: 'nervig' },
-  { topic: 'vocab:c', type: 'mc', q: '<i>la entrada</i> = ?', options: ['die Eintrittskarte', 'der Eingang zum Bad', 'das Getränk', 'das Turnier'], a: 'die Eintrittskarte' },
+  { topic: 'vocab:c', type: 'mc', q: '<i>la entrada</i> = ?', options: ['die Eintrittskarte', 'die Küche', 'das Getränk', 'das Turnier'], a: 'die Eintrittskarte' },
   { topic: 'vocab:u1', type: 'mc', q: '<i>el idioma</i> = ?', options: ['die Sprache', 'der Idiot', 'das Fach', 'die Schule'], a: 'die Sprache' },
 ];
 

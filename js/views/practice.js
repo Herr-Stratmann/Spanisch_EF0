@@ -7,7 +7,7 @@
 import { state, save, recordAnswer, topicLevel, LEVELS } from '../store.js';
 import { EX, PERSONS, numberItems } from '../data/exercises.js';
 import { EX2, needRe } from '../data/exercises2.js';
-import { checkSentence as findErrors, COMPARE, COMPARE_ALL } from '../satzcheck.js';
+import { checkSentence as findErrors, plausibility, hasNumberWord, COMPARE, COMPARE_ALL } from '../satzcheck.js';
 import { checkSpanish, LT_MESSAGES, ltConsent, setLtConsent, explain } from '../languagetool.js';
 import { GRAMMAR, grammarById } from '../data/topics.js';
 import { fill, h, task, shuffle, checkTyped, clean, ref, emptyHint } from '../ui.js';
@@ -175,12 +175,12 @@ export function renderPractice(app, topic, pasoStr) {
     app.append(
       mix ? null : pasoRail(topic, paso),
       h('section', { class: 'panel' },
-        h('h1', {}, !n ? 'Noch nichts geschrieben' : pct >= 80 ? '¡Muy bien!' : pct >= 50 ? '¡Bien!' : '¡Sigue así!'),
+        h('h1', {}, !n ? 'Noch nichts geschrieben' : pct >= 80 ? '¡Muy bien!' : pct >= 60 ? 'Fast geschafft' : '¡Sigue así!'),
         n ? h('p', { class: 'big-num' }, `${right} / ${n}`, h('small', {}, ' beim ersten Versuch richtig')) : h('p', {}, 'Du hast nur Beispiele angeschaut. Das zählt nicht, es gibt keine Punkte und das Ergebnis dieses Schritts bleibt unverändert.'),
         n ? h('p', {}, `+${xpSum} XP`) : null,
         !mix && n ? h('p', { class: 'small' }, pct >= 80
           ? (nextPaso ? `Paso ${paso} sitzt. Weiter geht es mit „${PASOS[nextPaso].es}“: ${PASOS[nextPaso].what}.` : 'Du kannst schon eigene Sätze schreiben. Wiederhole die Station in ein paar Tagen.')
-          : `Für den nächsten Schritt solltest du hier etwa 80 % schaffen. Mach den Paso noch einmal, die Aufgaben werden neu gemischt.`) : null,
+          : (nextPaso ? `Für den nächsten Schritt solltest du hier etwa 80 % schaffen. Mach den Paso noch einmal, die Aufgaben werden neu gemischt.` : `Ab 80 % zählt der Paso als geschafft. Versuch es noch einmal, die Aufgaben werden neu gemischt.`)) : null,
         lvl != null ? h('p', { class: 'level-line' }, h('span', { class: `dot d${lvl}`, style: '--lc:#C46200' }), `${LEVELS[lvl].es}: ${LEVELS[lvl].de}`) : null,
         wrongTopics.size ? h('p', { class: 'small' }, 'Schau dir diese Regeln noch einmal an: ',
           ...[...wrongTopics].map((t) => h('a', { href: `#/gramatica/${t}`, class: 'tag' }, grammarById(t).es))) : null,
@@ -440,7 +440,7 @@ const RENDER = {
     const ta = h('textarea', { class: 'write short', rows: 3, 'aria-label': 'Dein Text', spellcheck: 'false', autocapitalize: 'sentences' });
     const wc = h('span', { class: 'wc' }, '0 Wörter');
     const words = () => (ta.value.trim().match(/\S+/g) || []).length;
-    ta.addEventListener('input', () => { wc.textContent = `${words()} ${words() === 1 ? 'Wort' : 'Wörter'}${it.min ? ` (mind. ${it.min})` : ''}`; });
+    ta.addEventListener('input', () => { wc.textContent = `${words()} ${words() === 1 ? 'Wort' : 'Wörter'}${it.min ? ` (mindestens ${it.min} Wörter nötig)` : ''}`; });
     ta.dispatchEvent(new Event('input'));
     const tips = h('div', { class: 'satz-fb', 'aria-live': 'polite' });
     const stage = h('div', { class: 'satz-compare' });
@@ -451,6 +451,10 @@ const RENDER = {
       const list = [];
       if (it.min && words() < it.min) list.push({ msg: `Schreib etwas mehr: mindestens ${it.min} Wörter.` });
       for (const [re, msg] of it.need || []) if (!needRe(re).test(text)) list.push({ msg });
+      const wantsNum = (it.need || []).some(([re]) => re === '^[^0-9]*$');
+      if (wantsNum && /^[^0-9]*$/.test(text) && !hasNumberWord(text)) list.push({ msg: 'Es fehlt ein Zahlwort, z. B. doscientos oder cuarenta y cinco.' });
+      const pl = text ? plausibility(text) : null;
+      if (pl) list.push({ msg: pl });
       const errs = findErrors(text, it, needRe);
       return { list, errs };
     };
@@ -510,7 +514,7 @@ const RENDER = {
           note.textContent = 'Hake alles ab, was bei dir stimmt. Wenn etwas nicht stimmt, verbessere zuerst deinen Satz.';
           return;
         }
-        finish(true, tries > 0, null, { label: tries ? 'Gut verbessert! ' : '¡Muy bien! ' });
+        finish(true, tries > 0, null, { label: tries ? 'Gut verbessert. ' : 'Abgegeben. ' });
       };
       fill(stage,
         h('p', { class: 'howcheck small', role: 'note' }, overridden
@@ -532,7 +536,7 @@ const RENDER = {
     const startActions = () => [h('button', { class: 'btn primary', onclick: submit }, 'Prüfen'),
       h('button', { class: 'btn', onclick: () => finish(false, false, h('b', {}, it.model), { label: 'Beispiel: ', peek: true, note: 'Diese Aufgabe zählt nicht. Schreib beim nächsten Mal einen eigenen Satz, dann bekommst du Punkte.' }) }, 'Beispiel zeigen')];
     setActions(...startActions());
-    return { instr: task('Escribe.', 'Schreib selbst. Die Seite sucht typische Fehler, dann vergleichst du mit einem Beispiel.') };
+    return { instr: task('Escribe una frase completa en español.', 'Schreib einen ganzen Satz auf Spanisch, keine einzelnen Wörter. Die Seite sucht typische Fehler, danach vergleichst du mit einem Beispiel.') };
   },
 };
 

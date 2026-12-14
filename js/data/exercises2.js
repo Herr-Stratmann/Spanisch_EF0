@@ -17,7 +17,7 @@ export const EX2 = {
     { p: 3, t: 'cloze', title: 'Números en frases', text: 'Tengo {dieciséis|16} años y mi hermano tiene {veintiuno|21}. Mi abuela tiene {ochenta y dos|82} años. En mi instituto hay {quinientos|500} alumnos. El bocadillo cuesta {cuatro|4} euros. Valencia está a {trescientos cincuenta|350} kilómetros de Madrid.' },
     { p: 3, t: 'fix', q: 'Mi primo tiene veinte y dos años.', a: ['Mi primo tiene veintidós años.'], e: '21–29 schreibt man in einem Wort.' },
     { p: 3, t: 'fix', q: 'En mi calle hay ciento casas.', a: ['En mi calle hay cien casas.'], e: 'Genau 100 = cien.' },
-    { p: 4, t: 'write', q: 'Wie viele Schülerinnen und Schüler gibt es ungefähr an deiner Schule? Schreib die Zahl als Wort.', need: [['\\bhay\\b', 'Benutze hay.'], ['^[^0-9]*$', 'Schreib die Zahl als Wort, nicht als Ziffern.']], min: 6, model: 'En mi instituto hay ochocientos cincuenta alumnos.' },
+    { p: 4, t: 'write', q: 'Wie viele Schülerinnen und Schüler gibt es ungefähr an deiner Schule? Schreib die Zahl als Wort.', need: [['\\bhay\\b', 'Benutze hay.'], ['^[^0-9]*$', 'Schreib die Zahl als Wort (z. B. ochocientos), nicht als Ziffern.']], min: 6, model: 'En mi instituto hay ochocientos cincuenta alumnos.' },
   ],
   adjetivos: [
     { p: 1, t: 'match', q: 'Welche Form passt?', pairs: [['un parque', 'bonito'], ['una plaza', 'bonita'], ['dos museos', 'bonitos'], ['muchas calles', 'bonitas']] },
@@ -237,8 +237,8 @@ for (const [k, list] of Object.entries(CUADERNO)) (EX2[k] ||= []).push(...list);
 // zusätzliche Aufgaben für Paso 1 (Zuordnen) und Paso 4 (selbst formulieren)
 const MORE = {
   numeros: [
-    { p: 4, t: 'write', q: 'Was kostet etwas, das du gern isst oder trinkst? Schreib den Preis als Wort.', need: [['\\bcuesta|cuestan\\b', 'Benutze cuesta oder cuestan.'], ['^[^0-9]*$', 'Schreib die Zahl als Wort.']], min: 5, model: 'Un bocadillo de queso cuesta tres euros.' },
-    { p: 4, t: 'write', q: 'Wie weit ist deine Stadt von einer anderen Stadt entfernt? Schreib die Zahl als Wort.', need: [['\\bkilómetros?|kilometros?\\b', 'Schreib kilómetros.'], ['^[^0-9]*$', 'Schreib die Zahl als Wort.']], min: 6, model: 'Mi pueblo está a doscientos kilómetros de Berlín.' },
+    { p: 4, t: 'write', q: 'Was kostet etwas, das du gern isst oder trinkst? Schreib einen ganzen spanischen Satz mit cuesta/cuestan; den Preis schreibst du als Wort.', need: [['\\bcuesta|cuestan\\b', 'Benutze cuesta oder cuestan.'], ['^[^0-9]*$', 'Schreib die Zahl als Wort.']], min: 5, model: 'Un bocadillo de queso cuesta tres euros.' },
+    { p: 4, t: 'write', q: 'Wie weit ist deine Stadt von einer anderen Stadt entfernt? Schreib einen ganzen spanischen Satz mit kilómetros; die Zahl schreibst du als Wort.', need: [['\\bkilómetros?|kilometros?\\b', 'Benutze das Wort kilómetros in deinem Satz.'], ['^[^0-9]*$', 'Schreib die Zahl als Wort.']], min: 6, model: 'Mi pueblo está a doscientos kilómetros de Berlín.' },
   ],
   adjetivos: [
     { p: 4, t: 'write', q: 'Beschreib zwei Dinge in deinem Zimmer oder deiner Straße mit passenden Adjektiven (einmal Plural).', need: [['\\bson\\b', 'Benutze für den Plural son.']], min: 6, model: 'Mi calle es tranquila. Las casas son antiguas y bonitas.' },

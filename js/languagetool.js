@@ -54,8 +54,11 @@ export async function checkSpanish(text) {
 
 // Zustimmung zur Übertragung an LanguageTool (nur auf diesem Gerät gespeichert)
 const CONSENT = 'ef-espanol-lt-ok';
-export function ltConsent() { try { return localStorage.getItem(CONSENT) === '1'; } catch (e) { return false; } }
-export function setLtConsent(v) { try { v ? localStorage.setItem(CONSENT, '1') : localStorage.removeItem(CONSENT); } catch (e) { /* ignore */ } }
+// Einwilligung gilt nur, solange die Seite offen ist (kein gespeicherter Stand): jede Sitzung fragt neu.
+let consented = false;
+try { localStorage.removeItem(CONSENT); } catch (e) { /* ignore */ }
+export function ltConsent() { return consented; }
+export function setLtConsent(v) { consented = !!v; }
 
 const plain = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 

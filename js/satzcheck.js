@@ -10,6 +10,7 @@
 // Die Regeln sind bewusst vorsichtig: lieber einen Fehler übersehen als einen richtigen Satz anmeckern.
 import { EX } from './data/exercises.js';
 import { VOCAB } from './data/vocab.js';
+import { EX2 } from './data/exercises2.js';
 
 // ---------- Verbformen ----------
 // aus den Konjugationstabellen der Übungen, ergänzt um häufige Verben der Unidad
@@ -133,6 +134,13 @@ export function checkSentence(text, it = {}, re = (s) => new RegExp(s, 'iu')) {
     const w = W(k);
     if (!w) continue;
     const prev = W(k - 1);
+
+    // 0 Hunderter passen sich an das Nomen an (quinientas alumnos → quinientos alumnos)
+    if (/(cient|inient)(os|as)$/.test(w) && W(k + 1) && !FORMS.has(W(k + 1)) && !NUMW.includes(W(k + 1)) && !/^(mil|y)$/.test(W(k + 1))) {
+      const nn = noun(W(k + 1));
+      if (nn && nn.g === 'f' && w.endsWith('os')) add(span(k, k + 1), `${w.replace(/os$/, 'as')}: Vor einem weiblichen Nomen (${W(k + 1)}) steht die weibliche Form.`);
+      if (nn && nn.g === 'm' && w.endsWith('as')) add(span(k, k + 1), `${w.replace(/as$/, 'os')}: Vor einem männlichen Nomen (${W(k + 1)}) steht die männliche Form.`);
+    }
 
     // 1a Pronomen + Verb (yo está). „X y yo“ → nosotros
     if (w in PRON) {
@@ -380,3 +388,40 @@ export const COMPARE = {
   'c-qu': ['ca, co, cu – aber que, qui.', 'Akzente und Satzzeichen stimmen.'],
 };
 export const COMPARE_ALL = 'Akzente, ¿ … ? und ¡ … ! stimmen.';
+
+// ---------- Plausibilität: ist das überhaupt ein spanischer Satz mit bekannten Wörtern? ----------
+const FUNC = 'a al algo allí aquí así bien bastante cada casi con como cómo cuál cuándo cuánto cuánta cuántos cuántas cuando de del donde dónde el ella ellas ellos en entre es esa ese eso esta están estar este esto estos estas estoy estás fin hay hasta la las le les lo los más mas me mi mis mucho mucha muchos muchas muy ni no nos nosotros nosotras nuestro nuestra nuestros nuestras o os otro otra otros otras para pero poco poca pocos pocas por porque que qué se si sí sin sobre son soy su sus también tan tanto te tengo tiene tienen tienes tenemos todo toda todos todas tu tus un una unos unas va vamos van voy y yo tú él usted ustedes vosotros vosotras ya ahora hoy mañana siempre nunca normalmente a veces después antes luego entonces mejor peor mal menos mismo misma ser estoy cerca lejos lado delante detrás enfrente derecha izquierda sur norte este oeste centro'.split(' ');
+const NUMW = 'cero uno una un dos tres cuatro cinco seis siete ocho nueve diez once doce trece catorce quince dieciséis diecisiete dieciocho diecinueve veinte veintiuno veintiún veintiuna veintidós veintitrés veinticuatro veinticinco veintiséis veintisiete veintiocho veintinueve treinta cuarenta cincuenta sesenta setenta ochenta noventa cien ciento mil primero segundo tercero euro euros kilómetro kilómetros metro metros años año'.split(' ');
+const stem = (w) => plain(w.toLowerCase()).replace(/(es|s)$/, '').replace(/[aoe]$/, '');
+const KNOWN = new Set();
+const addKnown = (str) => { for (const m of String(str).matchAll(/\p{L}+/gu)) KNOWN.add(stem(m[0])); };
+FUNC.concat(NUMW).forEach(addKnown);
+for (const v of VOCAB) addKnown(v.es);
+for (const list of Object.values(EX)) for (const x of list) { if (x.model) addKnown(x.model); if (x.a) [].concat(x.a).forEach((y) => typeof y === 'string' && addKnown(y)); }
+for (const list of Object.values(EX2)) for (const x of list) { if (x.model) addKnown(x.model); if (x.t === 'cloze') addKnown(x.text.replace(/\{([^|}]*)\|[^}]*\}/g, '$1')); if (x.t === 'order') addKnown(x.a.join(' ')); }
+for (const f of ALL_FORMS) addKnown(f);
+for (const arr of Object.values(VERBS)) arr.forEach(addKnown);
+const COUNT_OK = new Set(['de', 'la', 'el', 'y', 'en', 'a', 'que', 'un', 'una', 'los', 'las', 'mucho', 'es', 'son', 'hay', 'muy', 'mi', 'mis', 'con', 'no', 'del', 'al']);
+
+/**
+ * Grobe Plausibilitätsprüfung: Mehr als die Hälfte unbekannter Wörter oder dasselbe Wort dreimal
+ * → kein sinnvoller spanischer Satz. Eigennamen (Großbuchstabe mitten im Satz) zählen nicht mit.
+ * @returns {string|null} Hinweis oder null
+ */
+export function plausibility(text) {
+  const T = tokens(text).filter((t) => t.word);
+  if (!T.length) return null;
+  const cnt = {};
+  for (const t of T) cnt[t.w] = (cnt[t.w] || 0) + 1;
+  const rep = Object.entries(cnt).find(([w, n]) => n >= 3 && !COUNT_OK.has(w));
+  if (rep) return `Das Wort „${rep[0]}“ steht dreimal. Schreib einen richtigen Satz mit verschiedenen Wörtern.`;
+  const words = T.filter((t, i) => !(i > 0 && /^\p{Lu}/u.test(t.o)));
+  const unknown = words.filter((t) => !KNOWN.has(stem(t.w)));
+  if (words.length && unknown.length / words.length > 0.5) {
+    return `Die Seite erkennt die meisten Wörter nicht (z. B. „${unknown[0].o}“). Schreib einen Satz auf Spanisch mit Wörtern aus Unidad 1 und 2.`;
+  }
+  return null;
+}
+
+/** Zahl als Wort enthalten? (Aufgaben, die „Schreib die Zahl als Wort“ verlangen) */
+export const hasNumberWord = (text) => tokens(text).some((t) => t.word && (NUMW.includes(t.w) || /(cient|inient)(os|as)$/.test(t.w) || /^(veinti|dieci)\p{L}+$/u.test(t.w)));

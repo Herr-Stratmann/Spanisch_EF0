@@ -29,6 +29,7 @@ function fresh() {
     writing: {},   // aufgabeId → { text, days: ['JJJJ-MM-TT', …] }
     stats: { answers: 0, correct: 0, reviews: 0 },
     last: null,    // zuletzt besuchte Seite
+    xpKeys: null,  // { day, keys: [..] } – Aufgaben, für die heute schon XP vergeben wurden (nur Hören)
     saved: null,   // { day: 'JJJJ-MM-TT', xp } – wann zuletzt Link/Code/Datei erzeugt wurde
   };
 }
@@ -130,7 +131,7 @@ function addXP(n) {
  * Punkte gibt es nur beim ersten Versuch; Wiederholungen fälliger Vokabeln bringen einen Bonus.
  * @returns vergebene XP
  */
-export function recordAnswer({ topic, correct, hint = false, review = false, retry = false }) {
+export function recordAnswer({ topic, correct, hint = false, review = false, retry = false, key = null }) {
   if (retry) return 0;
   const d = dayStr();
   state.stats.answers += 1;
@@ -144,6 +145,10 @@ export function recordAnswer({ topic, correct, hint = false, review = false, ret
   if (correct) {
     state.stats.correct += 1;
     xp = hint ? 7 : 10;
+    if (key) { // XP für dieselbe Aufgabe höchstens einmal pro Tag
+      if (!state.xpKeys || state.xpKeys.day !== d) state.xpKeys = { day: d, keys: [] };
+      if (state.xpKeys.keys.includes(key)) xp = 0; else state.xpKeys.keys.push(key);
+    }
     if (review) { xp += 5; state.stats.reviews += 1; }
   }
   addXP(xp);
@@ -266,7 +271,7 @@ function award(id) {
 
 export function checkBadges() {
   if (state.stats.correct >= 1) award('primer-paso');
-  if (state.checkin) award('checkin');
+  if (state.checkin?.self) award('checkin');
   if (xpToday() >= DAILY_GOAL) award('meta');
   if (state.streak.best >= 3) award('racha3');
   if (state.streak.best >= 7) award('racha7');

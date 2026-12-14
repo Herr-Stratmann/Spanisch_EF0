@@ -91,7 +91,7 @@ export function renderNetwork(app) {
       h('p', {}, 'Unidad 2, Mi mundo y yo. Jede Linie ist ein Bereich der Klausur, jede Station ein Thema. Hake ab, was du schon sicher kannst.'),
       legend()),
     h('div', { class: 'network' },
-      metroLine('H', TEXTS.map((t) => ({ label: t.title, sub: `${t.kind}: ${t.de}`, level: topicLevel('hoeren:' + t.id), href: `#/hoeren/${t.id}`, can: 'h-' + t.id }))),
+      metroLine('H', TEXTS.map((t) => ({ label: t.title, sub: `Thema: ${t.theme}`, level: topicLevel('hoeren:' + t.id), href: `#/hoeren/${t.id}`, can: 'h-' + t.id }))),
       metroLine('V', SECTIONS.map((s) => {
         const st = sectionStats(s.id);
         return { label: s.title, sub: `${s.sub}. ${st.solid} von ${st.total} Wörtern sicher.`, level: topicLevel('vocab:' + s.id), href: `#/vocabulario/erkennen/${s.id}`, can: 'vocab-' + s.id };

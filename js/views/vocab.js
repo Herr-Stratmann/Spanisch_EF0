@@ -174,7 +174,7 @@ export function renderSession(app, mode, secsStr) {
     exitFocus();
     const pct = n ? Math.round((firstRight / n) * 100) : 0;
     app.append(h('section', { class: 'panel' },
-      h('h1', {}, pct >= 80 ? '¡Muy bien!' : pct >= 50 ? '¡Bien!' : '¡Sigue así!'),
+      h('h1', {}, pct >= 80 ? '¡Muy bien!' : pct >= 60 ? 'Fast geschafft' : '¡Sigue así!'),
       h('p', { class: 'big-num' }, `${firstRight} / ${n}`, h('small', {}, ' beim ersten Versuch richtig')),
       h('p', {}, `+${xpSum} XP`),
       missed.length ? h('div', {}, h('h3', {}, 'Diese Wörter kommen morgen wieder:'),

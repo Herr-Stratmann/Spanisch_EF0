@@ -59,7 +59,20 @@ function setActiveNav(path) {
   });
 }
 
+let shownHash = location.hash;
+// Mitten in einer Übungsrunde (mindestens ein Schritt erledigt, nicht alle): vor dem Verlassen nachfragen
+function roundInProgress() {
+  if (!document.body.classList.contains('focus')) return false;
+  const li = [...document.querySelectorAll('.quiz-steps li')];
+  const done = li.filter((x) => /\b(ok|hint|bad|peek)\b/.test(x.className)).length;
+  return done > 0 && done < li.length;
+}
 function route() {
+  if (location.hash !== shownHash && roundInProgress() && !confirm('Runde abbrechen?\nDie bisherigen Antworten dieser Runde gehen dabei verloren (schon erhaltene Punkte bleiben).')) {
+    history.replaceState(null, '', shownHash || '#/'); // bei „Abbrechen“ zurück zur Runde
+    return;
+  }
+  shownHash = location.hash;
   const path = decodeURIComponent(location.hash.replace(/^#\/?/, ''));
   for (const [re, fn] of ROUTES) {
     const m = path.match(re);
