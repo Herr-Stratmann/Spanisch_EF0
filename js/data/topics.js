@@ -137,15 +137,15 @@ export const VOCAB_TOPIC = {
 };
 
 export const HOEREN_CAN = [
-  { id: 'h1', text: 'Nachrichten und Gespräche zu den Themen der Unidad 2 verstehen (Personen, Familie, Wohnort, Freizeitpläne).' },
-  { id: 'h2', text: 'Erst das Thema erfassen, dann gezielt Informationen und Details heraushören.' },
+  { id: 'h1', short: 'Worum geht es?', text: 'Nachrichten und Gespräche zu den Themen der Unidad 2 verstehen (Personen, Familie, Wohnort, Freizeitpläne).' },
+  { id: 'h2', short: 'Infos und Details heraushören', text: 'Erst das Thema erfassen, dann gezielt Informationen und Details heraushören.' },
 ];
 
 export const SCHREIBEN_CAN = [
-  { id: 's1', text: 'Mich vorstellen (Name, Alter, Herkunft, Sprachen, Schule oder Arbeit).' },
-  { id: 's2', text: 'Meine Familie vorstellen und Personen beschreiben.' },
-  { id: 's3', text: 'Meinen Wohnort beschreiben: wo er liegt, wie er ist und was es dort gibt.' },
-  { id: 's4', text: 'Von meinem Lieblingsort, meinen Freunden und Freizeitaktivitäten erzählen.' },
+  { id: 's1', short: 'Mich vorstellen', text: 'Mich vorstellen (Name, Alter, Herkunft, Sprachen, Schule oder Arbeit).' },
+  { id: 's2', short: 'Familie und Personen beschreiben', text: 'Meine Familie vorstellen und Personen beschreiben.' },
+  { id: 's3', short: 'Den Wohnort beschreiben', text: 'Meinen Wohnort beschreiben: wo er liegt, wie er ist und was es dort gibt.' },
+  { id: 's4', short: 'Lieblingsort, Freunde, Freizeit', text: 'Von meinem Lieblingsort, meinen Freunden und Freizeitaktivitäten erzählen.' },
 ];
 
 export const grammarById = (id) => GRAMMAR.find((g) => g.id === id);

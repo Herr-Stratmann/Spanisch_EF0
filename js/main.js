@@ -7,6 +7,7 @@ import * as grammar from './views/grammar.js';
 import * as areas from './views/areas.js';
 import * as progress from './views/progress.js';
 import * as saveView from './views/save.js';
+import * as practice from './views/practice.js';
 
 const ROUTES = [
   [/^$/, home.render],
@@ -15,6 +16,7 @@ const ROUTES = [
   [/^vocabulario\/(\w+)\/([\w,]+)$/, vocab.renderSession],
   [/^gramatica$/, grammar.renderList],
   [/^gramatica\/([\w-]+)$/, grammar.renderTopic],
+  [/^ejercicios\/([\w-]+)$/, practice.renderPractice],
   [/^wortschatz-grammatik$/, areas.renderWG],
   [/^hoeren$/, areas.renderHoeren],
   [/^schreiben$/, areas.renderSchreiben],
@@ -40,7 +42,7 @@ function updateHeader() {
 
 function setActiveNav(path) {
   const top = path.split('/')[0];
-  const map = { '': 'inicio', vocabulario: 'vocabulario', gramatica: 'gramatica', 'wortschatz-grammatik': 'gramatica', progreso: 'progreso', guardar: 'guardar' };
+  const map = { ejercicios: 'gramatica', '': 'inicio', vocabulario: 'vocabulario', gramatica: 'gramatica', 'wortschatz-grammatik': 'gramatica', progreso: 'progreso', guardar: 'guardar' };
   document.querySelectorAll('.nav a').forEach((a) => a.classList.toggle('active', a.dataset.nav === map[top]));
 }
 
@@ -71,5 +73,14 @@ on((ev) => {
 });
 
 window.addEventListener('hashchange', route);
+// Tastatur: 1–4 wählt eine Antwort
+document.addEventListener('keydown', (e) => {
+  if (e.altKey || e.ctrlKey || e.metaKey || /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
+  const n = Number(e.key);
+  if (n >= 1 && n <= 4) {
+    const opts = document.querySelectorAll('.options .opt:not(.idk):not(:disabled)');
+    if (opts[n - 1]) { e.preventDefault(); opts[n - 1].click(); }
+  }
+});
 checkBadges();
 route();

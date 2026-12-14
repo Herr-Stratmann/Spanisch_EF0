@@ -86,3 +86,6 @@ export function levelDots(level) {
   return h('span', { class: `level l${level}`, 'aria-label': `Stufe ${level} von 3` },
     [1, 2, 3].map((i) => h('i', { class: i <= level ? 'on' : '' })));
 }
+
+/** replaceChildren ohne „null“-Texte */
+export const fill = (el, ...kids) => el.replaceChildren(...kids.flat().filter((k) => k != null && k !== false));

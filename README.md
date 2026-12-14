@@ -30,6 +30,7 @@ und dann `http://localhost:8000` öffnen. (Direktes Öffnen der `index.html` per
 | `js/data/vocab.js` | Vokabeln je Abschnitt (¡Vamos!, Texto A–C, Unidad 1) |
 | `js/data/topics.js` | Grammatikthemen mit Kurzerklärung, Fundstelle und Ich-kann-Satz, Checkliste |
 | `js/data/checkin.js` | Aufgaben des Check-ins |
+| `js/data/exercises.js` | Grammatikübungen je Station (Lücken, Auswahl, Konjugationstabellen), Zahlengenerator |
 | `js/store.js` | Punkte, Racha, Karteikasten, Abzeichen, Export/Import |
 
 ## Gamification – Grundsätze
@@ -37,6 +38,10 @@ und dann `http://localhost:8000` öffnen. (Direktes Öffnen der `index.html` per
 - XP nur für richtige Antworten beim ersten Versuch, Bonus für fällige Wiederholungen. Zweite Versuche und Karteikarten geben keine Punkte.
 - „dominado“ erst, wenn ein Thema an zwei verschiedenen Tagen sicher saß (mind. 5 Aufgaben, 80 %).
 - Racha (Tage in Folge, ab 30 XP) mit Joker, Tagesziel, Abzeichen. Keine Rangliste, kein Zeitdruck.
+
+## Design
+
+Siehe `DESIGN.md` (Leitidee „Red de metro“). Schriften: Barlow Condensed und Atkinson Hyperlegible, beide SIL Open Font License, selbst gehostet in `fonts/`.
 
 ## Rechte
 

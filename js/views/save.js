@@ -17,8 +17,8 @@ export function render(app) {
   const field = h('textarea', { rows: 3, placeholder: 'Link oder Code hier einfügen', 'aria-label': 'Link oder Code' });
 
   app.append(
-    h('section', { class: 'card' },
-      h('h1', {}, '💾 Guardar ', h('span', { class: 'de-sub' }, 'Fortschritt sichern')),
+    h('section', { class: 'panel' },
+      h('h1', {}, 'Guardar ', h('span', { class: 'de-sub' }, 'Fortschritt sichern')),
       h('p', {}, 'Dein Fortschritt wird automatisch in diesem Browser gespeichert. Es gibt kein Konto und es werden keine Daten an einen Server geschickt.'),
       h('p', { class: 'muted' }, 'Wenn du auf einem anderen Gerät oder in einem anderen Browser weiterlernen willst, oder wenn du den Browserverlauf löschst, nimm deinen Stand mit:'),
       h('div', { class: 'row' },
@@ -50,8 +50,8 @@ export function render(app) {
       ),
       out,
     ),
-    h('section', { class: 'card' },
-      h('h2', {}, '📥 Cargar ', h('span', { class: 'de-sub' }, 'Stand laden')),
+    h('section', { class: 'panel' },
+      h('h2', {}, 'Cargar ', h('span', { class: 'de-sub' }, 'Stand laden')),
       h('p', { class: 'muted' }, 'Füge deinen Link oder Code ein oder wähle deine gespeicherte Datei.'),
       field,
       h('div', { class: 'row' },
@@ -66,7 +66,7 @@ export function render(app) {
       ),
       importMsg,
     ),
-    h('section', { class: 'card' },
+    h('section', { class: 'panel' },
       h('details', {}, h('summary', {}, '🗑️ Neu anfangen'),
         h('p', {}, 'Löscht deinen Fortschritt in diesem Browser. Sichere ihn vorher, falls du ihn noch brauchst.'),
         h('button', { class: 'btn danger', onclick: (e) => {
@@ -89,7 +89,7 @@ function preview(box, data) {
 
 export async function renderLoad(app, code) {
   const box = h('div');
-  app.append(h('section', { class: 'card' }, h('h1', {}, '📥 Lernstand laden'), box));
+  app.append(h('section', { class: 'panel' }, h('h1', {}, 'Lernstand laden'), box));
   try {
     const data = await decodeCode(code);
     preview(box, data);

@@ -1,7 +1,8 @@
 import { state, save, recordAnswer, vocabResult, sectionStats, dayNum, dueCount, topicLevel } from '../store.js';
 import { VOCAB, SECTIONS } from '../data/vocab.js';
-import { h, task, shuffle, checkTyped, levelDots } from '../ui.js';
+import { fill, h, task, shuffle, checkTyped, levelDots } from '../ui.js';
 import { accentBar } from './checkin.js';
+import { lineBadge } from '../lines.js';
 
 const MODES = {
   kennen: { icon: '🃏', es: 'Conocer', de: 'Kennenlernen', info: 'Karteikarten umdrehen. Ohne Punkte, nur zum Einprägen.' },
@@ -25,13 +26,13 @@ export function renderMenu(app) {
   };
 
   app.append(
-    h('section', { class: 'card' },
-      h('h1', {}, '📚 Vocabulario ', h('span', { class: 'de-sub' }, 'Vokabeln')),
+    h('section', { class: 'panel' },
+      h('h1', {}, lineBadge('V', 'big'), 'Vocabulario ', h('span', { class: 'de-sub' }, 'Vokabeln')),
       h('p', { class: 'muted' }, 'Lehrbuch S. 285–295 (¡Vamos! bis Texto C). ¡Ojo! Wiederhole auch die Vokabeln aus Unidad 1.'),
       due ? h('a', { class: 'btn primary block', href: '#/vocabulario/repaso/todo' }, `🔁 ${due} fällige Vokabel${due === 1 ? '' : 'n'} wiederholen (+5 XP Bonus pro Wort)`) :
         h('p', { class: 'ok-note' }, '✓ Heute ist nichts zur Wiederholung fällig.'),
     ),
-    h('section', { class: 'card' },
+    h('section', { class: 'panel' },
       h('h2', {}, '1. Elige las partes. ', h('span', { class: 'de-sub' }, 'Wähle die Teile.')),
       h('div', { class: 'sections' }, SECTIONS.map((s) => {
         const st = sectionStats(s.id);
@@ -43,9 +44,9 @@ export function renderMenu(app) {
         return h('label', { class: 'sec', for: 'sec-' + s.id }, cb,
           h('span', { class: 'sec-body' },
             h('b', {}, s.title, ' ', levelDots(topicLevel('vocab:' + s.id))),
-            h('small', {}, `${s.sub} · ${s.page}`),
+            h('small', {}, `${s.sub}, ${s.page}`),
             h('span', { class: 'meter' }, h('span', { class: 'mid', style: `width:${(st.solid / st.total) * 100}%` })),
-            h('small', {}, `${st.solid} von ${st.total} sicher${st.due ? ` · ${st.due} fällig` : ''}`)));
+            h('small', {}, `${st.solid} von ${st.total} sicher${st.due ? `, ${st.due} fällig` : ''}`)));
       })),
       h('h2', {}, '2. Elige un modo. ', h('span', { class: 'de-sub' }, 'Wähle eine Übungsform.')),
       modeBtns,
@@ -74,7 +75,7 @@ export function renderSession(app, mode, secsStr) {
   if (!MODES[mode] && mode !== 'repaso') { location.hash = '#/vocabulario'; return; }
   const items = pick(mode, secs);
   if (!items.length) {
-    app.append(h('section', { class: 'card' }, h('p', {}, 'Hier gibt es gerade nichts zu üben. 🎉'), h('a', { class: 'btn', href: '#/vocabulario' }, 'Zurück')));
+    app.append(h('section', { class: 'panel' }, h('p', {}, 'Hier gibt es gerade nichts zu üben. 🎉'), h('a', { class: 'btn', href: '#/vocabulario' }, 'Zurück')));
     return;
   }
   if (mode === 'kennen') return flashcards(app, items);
@@ -107,7 +108,7 @@ export function renderSession(app, mode, secsStr) {
       if (!ok && !retry) queue.push({ v, retry: true });
       save();
       fb.className = 'feedback ' + (ok ? (hint ? 'hint' : 'ok') : 'bad');
-      fb.replaceChildren(
+      fill(fb, 
         h('p', {}, ok ? (hint ? kindMsg : '¡Correcto!') : 'Richtig ist:', ' ', h('b', {}, v.es), ' = ', v.de),
         !ok ? h('p', { class: 'small muted' }, retry ? 'Merk es dir gut – morgen kommt es wieder.' : 'Das Wort kommt am Ende dieser Runde noch einmal.') : null,
         h('button', { class: 'btn primary', onclick: next }, 'Weiter'),
@@ -145,9 +146,9 @@ export function renderSession(app, mode, secsStr) {
     }
 
     const done = n;
-    app.append(h('section', { class: 'card quiz' },
+    app.append(h('section', { class: 'panel quiz' },
       h('div', { class: 'progress' }, h('div', { class: 'bar', style: `width:${(done / total) * 100}%` })),
-      h('p', { class: 'muted small' }, `${MODES[m].es} · ${retry ? 'Noch einmal' : `Wort ${Math.min(done + 1, total)} von ${total}`}${mode === 'repaso' ? ' · Wiederholung' : ''}`),
+      h('p', { class: 'muted small' }, `${retry ? 'Noch einmal' : `Wort ${Math.min(done + 1, total)} von ${total}`}${mode === 'repaso' ? ', Wiederholung' : ''}`),
       m === 'erkennen' ? task('¿Qué significa?', 'Was bedeutet das?') : task('Escribe en español.', 'Schreibe auf Spanisch.'),
       h('p', { class: 'word' }, m === 'erkennen' ? v.es : v.de),
       body, fb,
@@ -156,8 +157,8 @@ export function renderSession(app, mode, secsStr) {
 
   const summary = () => {
     const pct = n ? Math.round((firstRight / n) * 100) : 0;
-    app.append(h('section', { class: 'card' },
-      h('h1', {}, pct >= 80 ? '¡Muy bien! 🎉' : pct >= 50 ? '¡Bien! 💪' : '¡Sigue así! 🌱'),
+    app.append(h('section', { class: 'panel' },
+      h('h1', {}, pct >= 80 ? '¡Muy bien!' : pct >= 50 ? '¡Bien!' : '¡Sigue así!'),
       h('p', { class: 'big-num' }, `${firstRight} / ${n}`, h('small', {}, ' beim ersten Versuch richtig')),
       h('p', {}, `+${xpSum} XP`),
       missed.length ? h('div', {}, h('h3', {}, 'Diese Wörter kommen morgen wieder:'),
@@ -176,7 +177,7 @@ function flashcards(app, items) {
   const show = () => {
     app.replaceChildren();
     if (i >= items.length) {
-      app.append(h('section', { class: 'card' }, h('h2', {}, '¡Listo! Fertig.'),
+      app.append(h('section', { class: 'panel' }, h('h2', {}, '¡Listo! Fertig.'),
         h('p', {}, 'Jetzt teste dich: Beim Erkennen und Schreiben bekommst du Punkte und die Wörter wandern durch den Karteikasten.'),
         h('div', { class: 'row' },
           h('a', { class: 'btn primary', href: location.hash.replace('/kennen/', '/erkennen/') }, '👀 Erkennen'),
@@ -186,9 +187,9 @@ function flashcards(app, items) {
     const v = items[i];
     const card = h('button', { class: 'flash', 'aria-live': 'polite', onclick: () => card.classList.toggle('flipped') },
       h('span', { class: 'front' }, v.es), h('span', { class: 'back' }, v.de));
-    app.append(h('section', { class: 'card quiz' },
+    app.append(h('section', { class: 'panel quiz' },
       h('div', { class: 'progress' }, h('div', { class: 'bar', style: `width:${(i / items.length) * 100}%` })),
-      h('p', { class: 'muted small' }, `Karte ${i + 1} von ${items.length} · Tippe auf die Karte zum Umdrehen`),
+      h('p', { class: 'muted small' }, `Karte ${i + 1} von ${items.length}. Tippe auf die Karte, um sie umzudrehen.`),
       card,
       h('div', { class: 'row' },
         h('button', { class: 'btn', onclick: () => { items.push(v); i++; show(); } }, '↻ Noch nicht – später nochmal'),

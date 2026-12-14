@@ -2,12 +2,12 @@ import { state, save, recordAnswer, checkBadges, dayStr } from '../store.js';
 import { CHECKIN_ITEMS, CHECKIN_SELF } from '../data/checkin.js';
 import { GRAMMAR, grammarById } from '../data/topics.js';
 import { SECTIONS } from '../data/vocab.js';
-import { h, task, shuffle, checkTyped, ref } from '../ui.js';
+import { fill, h, task, shuffle, checkTyped, ref } from '../ui.js';
 import { recommendations } from '../reco.js';
 
 export function render(app) {
-  app.append(h('section', { class: 'card' },
-    h('h1', {}, '🧭 Check-in ', h('span', { class: 'de-sub' }, 'Wo stehst du?')),
+  app.append(h('section', { class: 'panel' },
+    h('h1', {}, 'Check-in ', h('span', { class: 'de-sub' }, 'Wo stehst du?')),
     h('p', {}, `${CHECKIN_ITEMS.length} kurze Aufgaben quer durch Wortschatz und Grammatik, danach zwei Fragen zur Selbsteinschätzung. Das dauert etwa 10 Minuten.`),
     h('p', { class: 'muted' }, 'Es ist kein Test: Wenn du etwas nicht weißt, rate nicht lange, sondern wähle „Weiß ich nicht“. Dann sind die Empfehlungen genauer.'),
     h('div', { class: 'row' },
@@ -34,9 +34,9 @@ function run(app) {
 
     const fb = h('div', { class: 'feedback', 'aria-live': 'polite' });
     const body = h('div', { class: 'qbody' });
-    const card = h('section', { class: 'card quiz' },
+    const card = h('section', { class: 'panel quiz' },
       h('div', { class: 'progress' }, h('div', { class: 'bar', style: `width:${(i / items.length) * 100}%` })),
-      h('p', { class: 'muted small' }, `Aufgabe ${i + 1} von ${items.length} · ${topicName(it.topic)}`),
+      h('p', { class: 'muted small' }, `Aufgabe ${i + 1} von ${items.length}: ${topicName(it.topic)}`),
       it.type === 'mc' ? task('Elige la respuesta correcta.', 'Wähle die richtige Antwort.') : task('Completa.', 'Ergänze.'),
       h('p', { class: 'question', html: it.q }),
       body, fb,
@@ -48,7 +48,7 @@ function run(app) {
       body.querySelectorAll('button, input').forEach((b) => { b.disabled = true; });
       const g = grammarById(it.topic);
       fb.className = 'feedback ' + (correct ? (hint ? 'hint' : 'ok') : 'bad');
-      fb.replaceChildren(
+      fill(fb, 
         h('p', {}, correct ? (hint ? `Fast! Achte auf Akzent bzw. Tilde: ${solution(it)}` : '¡Correcto! Richtig.') : `Richtig wäre: ${solution(it)}`),
         !correct && g ? h('p', { class: 'small' }, 'Nachschlagen: ', ref(g.ref)) : null,
         h('button', { class: 'btn primary', onclick: () => { i++; app.replaceChildren(); next(); } }, i + 1 < items.length ? 'Weiter' : 'Zur Selbsteinschätzung'),
@@ -113,7 +113,7 @@ export function accentBar(input) {
 
 function selfAssess(app, scores) {
   const self = {};
-  app.replaceChildren(h('section', { class: 'card' },
+  app.replaceChildren(h('section', { class: 'panel' },
     h('h2', {}, '¿Qué tal? ', h('span', { class: 'de-sub' }, 'Wie sicher fühlst du dich?')),
     h('p', { class: 'muted' }, 'Hörverstehen und Schreiben lassen sich in einem kurzen Check-in schlecht testen. Schätze dich deshalb selbst ein.'),
     CHECKIN_SELF.map((q) => {
@@ -149,8 +149,8 @@ function results(app, scores) {
       h('span', { class: 'small' }, sc ? `${sc[0]}/${sc[1]}` : '–'));
   };
   const recos = recommendations(5);
-  app.replaceChildren(h('section', { class: 'card' },
-    h('h1', {}, '🧭 Tu resultado ', h('span', { class: 'de-sub' }, 'Dein Ergebnis')),
+  app.replaceChildren(h('section', { class: 'panel' },
+    h('h1', {}, 'Tu resultado ', h('span', { class: 'de-sub' }, 'Dein Ergebnis')),
     h('h3', {}, 'Empfehlungen für dich'),
     h('ul', { class: 'reco' }, recos.map((r) => h('li', {},
       h('a', { href: r.href }, h('span', { class: 'reco-icon' }, r.icon),
