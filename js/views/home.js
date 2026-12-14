@@ -7,9 +7,10 @@ import { TEXTS } from '../data/hoeren.js';
 import { TASKS } from '../data/schreiben.js';
 import { h } from '../ui.js';
 import { recommendations } from '../reco.js';
+import { errorCounts } from '../errors.js';
 import { metroLine, lineBadge, legend, LINES } from '../lines.js';
 
-const ICON_TO_LINE = { '🔁': 'V', '📚': 'V', '🧩': 'G', '🎧': 'H', '✍️': 'T' };
+const ICON_TO_LINE = { '🔁': 'V', '📚': 'V', '🧩': 'G', '🩹': 'G', '🎧': 'H', '✍️': 'T' };
 
 /** Kennzahlen je Linie für die Karten auf der Startseite */
 function lineSummaries() {
@@ -56,6 +57,14 @@ export function render(app) {
       h('span', { class: 'due-num' }, due),
       h('span', {}, h('b', {}, due === 1 ? 'Vokabel ist heute fällig' : 'Vokabeln sind heute fällig'), h('small', {}, 'Jetzt wiederholen: +5 XP Bonus pro Wort')),
       h('span', { class: 'due-go' }, 'Wiederholen ›')));
+  }
+
+  const errs = errorCounts();
+  if (errs.due) {
+    app.append(h('a', { class: 'due-strip err', href: '#/errores' },
+      h('span', { class: 'due-num' }, errs.due),
+      h('span', {}, h('b', {}, errs.due === 1 ? 'Fehler zum Wiederholen' : 'Fehler zum Wiederholen'), h('small', {}, 'Mis errores: kurz üben, dann sitzt es. +5 XP Bonus je Aufgabe')),
+      h('span', { class: 'due-go' }, 'Üben ›')));
   }
 
   if (needsSave()) {

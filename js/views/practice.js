@@ -10,7 +10,8 @@ import { EX2, needRe } from '../data/exercises2.js';
 import { checkSentence as findErrors, plausibility, hasNumberWord, COMPARE, COMPARE_ALL } from '../satzcheck.js';
 import { checkSpanish, LT_MESSAGES, ltConsent, setLtConsent, explain } from '../languagetool.js';
 import { GRAMMAR, grammarById } from '../data/topics.js';
-import { fill, h, task, shuffle, checkTyped, clean, ref, emptyHint } from '../ui.js';
+import { fill, h, task, shuffle, checkTyped, clean, ref, emptyHint, toast } from '../ui.js';
+import { noteResult, isDue, buildRound, errorCounts } from '../errors.js';
 import { lineBadge } from '../lines.js';
 import { enterFocus, exitFocus, quizHead, actionBar, liftActions, nextButton } from '../quiz.js';
 
@@ -78,18 +79,23 @@ function checkSentence(value, answers) { return checkTyped(value, answers); }
 
 /** Stationsweiche: #/ejercicios/<thema> → empfohlener Paso */
 export function renderPractice(app, topic, pasoStr) {
-  const mix = topic === 'mezcla';
+  const err = topic === 'errores';          // „Mis errores“: Fehler wiederholen
+  const mix = topic === 'mezcla' || err;    // beide mischen Aufgaben aus mehreren Stationen
   const g = mix ? null : grammarById(topic);
   if (!mix && !g) { location.hash = '#/gramatica'; return; }
   if (!mix && !pasoStr) { location.replace(`#/ejercicios/${topic}/${recommendedPaso(topic)}`); return; }
   const paso = mix ? null : Math.min(4, Math.max(1, Number(pasoStr) || 1));
 
-  const items = (mix ? mixItems() : roundItems(topic, paso)).map((it) => (it.t === 'mc' ? { ...it, shown: shuffle(it.o) } : it));
-  if (!items.length) { app.append(h('section', { class: 'panel' }, h('p', {}, 'Für diesen Schritt gibt es hier noch keine Aufgaben.'), h('a', { class: 'btn', href: `#/gramatica/${topic}` }, 'Zur Station'))); return; }
+  const items = (err ? buildRound({ force: pasoStr === 'alle' }) : mix ? mixItems() : roundItems(topic, paso)).map((it) => (it.t === 'mc' ? { ...it, shown: shuffle(it.o) } : it));
+  if (!items.length) {
+    app.append(h('section', { class: 'panel' }, h('p', {}, err ? 'Im Moment ist kein Fehler zum Wiederholen fällig. Gut so!' : 'Für diesen Schritt gibt es hier noch keine Aufgaben.'), h('a', { class: 'btn', href: err ? '#/errores' : `#/gramatica/${topic}` }, err ? 'Zu Mis errores' : 'Zur Station')));
+    return;
+  }
   const queue = items.map((it) => ({ it, retry: false }));
   const total = items.length;
   let n = 0, right = 0, xpSum = 0, peeked = 0;
   const wrongTopics = new Set();
+  const evs = { solved: 0, again: 0, fresh: 0, advanced: 0 }; // Fehler-Ereignisse dieser Runde
   const results = items.map(() => null); // Ergebnis je Aufgabe beim ersten Versuch
   let lastInput = null;
   enterFocus();
@@ -117,7 +123,13 @@ export function renderPractice(app, topic, pasoStr) {
       } else if (!retry) {
         results[n + peeked] = ok ? (hint ? 'hint' : 'ok') : 'bad';
         n++;
-        xpSum += recordAnswer({ topic: it.topic, correct: ok, hint });
+        const wasDue = isDue(it.topic, it);
+        const ev = noteResult(it.topic, it, ok);
+        if (ev === 'solved') { evs.solved++; toast('¡Error superado! Dreimal richtig an verschiedenen Tagen.', 'ok'); }
+        else if (ev === 'advanced') evs.advanced++;
+        else if (ev === 'again') evs.again++;
+        else if (ev === 'new') evs.fresh++;
+        xpSum += recordAnswer({ topic: it.topic, correct: ok, hint, bonus: ok && wasDue ? 5 : 0 });
         if (ok) right++;
         else { wrongTopics.add(it.topic); if (!NO_RETRY.has(it.t)) queue.push({ it, retry: true }); }
       }
@@ -146,16 +158,18 @@ export function renderPractice(app, topic, pasoStr) {
     if (lifted.length) bar.set(...lifted); // Aufgaben mit setActions (Paso 4) füllen die Leiste selbst
 
     const makeHead = () => quizHead({
-      back: mix ? '#/gramatica' : `#/gramatica/${topic}`,
+      back: err ? '#/errores' : mix ? '#/gramatica' : `#/gramatica/${topic}`,
       line: 'G',
-      title: mix ? `Mezcla: ${tg.es}` : `${g.es} · Paso ${paso} ${PASOS[paso].es}`,
+      title: err ? `Mis errores: ${tg.es}` : mix ? `Mezcla: ${tg.es}` : `${g.es} · Paso ${paso} ${PASOS[paso].es}`,
       counter: retry ? 'Noch einmal' : `Aufgabe ${Math.min(n + peeked + (answered ? 0 : 1), total)} von ${total}`,
       results, current: retry || answered ? -1 : n + peeked, xp: xpSum,
     });
     let qhead = makeHead();
     app.append(
       qhead,
-      h('section', { class: `panel quiz t-${it.t}` }, instr, question || null, body, fb),
+      h('section', { class: `panel quiz t-${it.t}` },
+        err ? h('p', { class: 'err-tag' + (it.transfer ? ' fresh' : '') }, it.transfer ? 'Neuer Satz, gleiche Regel' : 'Aus deinen Fehlern') : null,
+        instr, question || null, body, fb),
       bar.el);
     const first = body.querySelector('input.answer:not([readonly]), textarea, select, .tile');
     if (first && it.t !== 'mc') setTimeout(() => first.focus(), 30);
@@ -178,6 +192,10 @@ export function renderPractice(app, topic, pasoStr) {
         h('h1', {}, !n ? 'Noch nichts geschrieben' : pct >= 80 ? '¡Muy bien!' : pct >= 60 ? 'Fast geschafft' : '¡Sigue así!'),
         n ? h('p', { class: 'big-num' }, `${right} / ${n}`, h('small', {}, ' beim ersten Versuch richtig')) : h('p', {}, 'Du hast nur Beispiele angeschaut. Das zählt nicht, es gibt keine Punkte und das Ergebnis dieses Schritts bleibt unverändert.'),
         n ? h('p', {}, `+${xpSum} XP`) : null,
+        err && n ? h('div', { class: 'err-sum' },
+          evs.solved ? h('p', {}, h('b', {}, `${evs.solved} Fehler überwunden.`), ' Die Aufgabe kommt nicht mehr.') : null,
+          evs.advanced ? h('p', {}, `${evs.advanced} richtig: Sie kommen später noch einmal, mit größerem Abstand.`) : null,
+          evs.again || evs.fresh ? h('p', {}, `${evs.again + evs.fresh} falsch: Sie kommen morgen wieder. Genau dafür ist Mis errores da.`) : null) : null,
         !mix && n ? h('p', { class: 'small' }, pct >= 80
           ? (nextPaso ? `Paso ${paso} sitzt. Weiter geht es mit „${PASOS[nextPaso].es}“: ${PASOS[nextPaso].what}.` : 'Du kannst schon eigene Sätze schreiben. Wiederhole die Station in ein paar Tagen.')
           : (nextPaso ? `Für den nächsten Schritt solltest du hier etwa 80 % schaffen. Mach den Paso noch einmal, die Aufgaben werden neu gemischt.` : `Ab 80 % zählt der Paso als geschafft. Versuch es noch einmal, die Aufgaben werden neu gemischt.`)) : null,
@@ -186,8 +204,8 @@ export function renderPractice(app, topic, pasoStr) {
           ...[...wrongTopics].map((t) => h('a', { href: `#/gramatica/${t}`, class: 'tag' }, grammarById(t).es))) : null,
         h('div', { class: 'row' },
           nextPaso && pct >= 80 ? h('a', { class: 'btn primary', href: `#/ejercicios/${topic}/${nextPaso}` }, `Paso ${nextPaso}: ${PASOS[nextPaso].es}`) : null,
-          h('button', { class: 'btn' + (nextPaso && pct >= 80 ? '' : ' primary'), onclick: () => { app.replaceChildren(); renderPractice(app, topic, mix ? null : String(paso)); } }, mix ? 'Noch eine Runde' : `Paso ${paso} noch einmal`),
-          h('a', { class: 'btn', href: mix ? '#/gramatica' : `#/gramatica/${topic}` }, mix ? 'Zur Übersicht' : 'Zur Station')),
+          !err || errorCounts().due > 0 ? h('button', { class: 'btn' + (nextPaso && pct >= 80 ? '' : ' primary'), onclick: () => { app.replaceChildren(); renderPractice(app, topic, mix ? null : String(paso)); } }, mix ? 'Noch eine Runde' : `Paso ${paso} noch einmal`) : null,
+          h('a', { class: 'btn' + (err && !errorCounts().due ? ' primary' : ''), href: err ? '#/errores' : mix ? '#/gramatica' : `#/gramatica/${topic}` }, err ? 'Zu Mis errores' : mix ? 'Zur Übersicht' : 'Zur Station')),
       ));
   };
 

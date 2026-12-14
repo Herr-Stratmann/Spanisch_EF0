@@ -4,11 +4,15 @@ import { GRAMMAR } from './data/topics.js';
 import { SECTIONS } from './data/vocab.js';
 import { TEXTS } from './data/hoeren.js';
 import { TASKS } from './data/schreiben.js';
+import { errorCounts } from './errors.js';
 
 export function recommendations(max = 4) {
   const out = [];
   const due = dueCount();
   if (due > 0) out.push({ prio: 100, icon: '🔁', label: `${due} Vokabel${due === 1 ? '' : 'n'} wiederholen`, why: 'Heute fällig: Jetzt wiederholen bringt am meisten.', href: '#/vocabulario/repaso/todo' });
+
+  const ec = errorCounts();
+  if (ec.due > 0) out.push({ prio: 95, icon: '🩹', label: `${ec.due} Fehler wiederholen`, sub: 'Mis errores', why: 'Heute fällig: kurz üben, dann sitzt es.', href: '#/errores' });
 
   const ci = state.checkin;
   for (const g of GRAMMAR) {

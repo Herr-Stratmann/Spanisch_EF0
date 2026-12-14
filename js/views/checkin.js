@@ -1,4 +1,5 @@
 import { state, save, recordAnswer, checkBadges, dayStr } from '../store.js';
+import { noteResult } from '../errors.js';
 import { CHECKIN_ITEMS, CHECKIN_SELF } from '../data/checkin.js';
 import { GRAMMAR, grammarById } from '../data/topics.js';
 import { SECTIONS } from '../data/vocab.js';
@@ -33,6 +34,8 @@ function run(app) {
       const sc = (scores[it.topic] ||= [0, 0]);
       sc[1] += 1;
       if (correct) sc[0] += 1;
+      // falsche Grammatikaufgaben kommen in „Mis errores“
+      noteResult(it.topic, it.type === 'mc' ? { t: 'mc', q: it.q, o: [it.a, ...it.options.filter((o) => o !== it.a)] } : { t: 'gap', q: it.q.replace(/<span class="hint">\(([^)]*)\)<\/span>/, '').trim(), h: (it.q.match(/class="hint">\(([^)]*)\)/) || [])[1], a: it.a }, correct);
       recordAnswer({ topic: it.topic, correct, hint });
       showFeedback(correct, hint, given);
     };
