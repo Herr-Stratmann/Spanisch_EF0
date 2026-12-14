@@ -100,6 +100,7 @@ Lerninhalte und Punktelogik unverändert. Neues optionales Feld im Speicherstand
 | `js/main.js` | Jede Route entfernt `body.focus` vor dem Rendern. Tastatur-Erkennung verfeinert: `typing` nur, wenn das Feld wirklich angetippt wurde (auch wenn es schon automatisch fokussiert war). Ein programmatisches `focus()` öffnet auf dem iPad keine Tastatur und soll die Aktionsleiste nicht verschieben. |
 | `js/store.js` | `markSaved()`, `needsSave()`, Feld `saved`. |
 | `js/views/save.js` | Link, Code und Datei rufen `markSaved()` auf. |
+| `js/views/schreiben.js` | Aufgabenstellung deutlich: Situation steht im Anweisungskasten, darunter „Das muss in deinem Text vorkommen:“ als nummerierte Liste (statt grauem Kleintext), Mindestwortzahl als Markierung. Zwei nummerierte Schritte: „1 Schreib deinen Text“ und „2 Selbstcheck und abschließen“ (mit Anleitung in Tintenfarbe statt grau). Kein Fokus-Modus. |
 | `js/views/home.js` | Gelber Hinweis „Sichere deinen Lernstand“ (`.save-strip`), wenn `needsSave()`. |
 | `css/style.css` | Blöcke „Fokus-Modus“, „Hinweis zum Sichern“, „Arbeitsanweisungen deutlich“; alte `.task`-Regeln entfernt; Platzhalter beim Wörter-Ordnen in Tintenfarbe. Ab 900 px Breite im Fokus-Modus größere Aufgabe/Antworten. |
 | `DESIGN.md` | Abschnitte Fokus-Modus, Arbeitsanweisungen, Erinnerung an Guardar. |
@@ -125,4 +126,4 @@ Lerninhalte und Punktelogik unverändert. Neues optionales Feld im Speicherstand
 
 - Die Paso-Linie (Paso 1–4) ist während einer Runde nicht mehr sichtbar, nur auf der Ergebnisseite und der Stationsseite. Bewusst: weniger Ablenkung im Fokus-Modus.
 - Das XP-Feld zeigt zu Beginn „+0 XP“.
-- Schreibaufgaben (`#/schreiben/…`) sind keine Runde und bleiben ohne Fokus-Modus.
+- Schreibaufgaben (`#/schreiben/…`) sind keine Runde und bleiben ohne Fokus-Modus, haben aber die deutlichere Aufgabenstellung (siehe Tabelle).

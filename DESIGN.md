@@ -41,6 +41,7 @@ Gemeinsamer Rahmen in `js/quiz.js`, genutzt von Grammatik-Übungen, Vokabeln (au
 ## Arbeitsanweisungen
 
 - Jede Anweisung (`task()` in `ui.js`) ist ein deutlicher Kasten mit Stift-Symbol: spanisch fett (1,1 rem), deutsch darunter in Tintenfarbe, nicht grau. Hinweise zum Format (`p.how`, Stufen-Tipps beim Hören, Platzhalter „Tippe die Wörter …“) ebenfalls in Tintenfarbe.
+- Schreibaufgaben: Situation im Anweisungskasten, Pflichtpunkte als nummerierte Liste „Das muss in deinem Text vorkommen“, Mindestwortzahl als grüne Markierung, Ablauf in zwei nummerierten Schritten.
 
 ## Erinnerung an „Guardar“
 

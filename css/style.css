@@ -278,7 +278,14 @@ details.panel > summary { cursor: pointer; }
 
 /* Schreiben */
 .writing-task { border-left: 8px solid var(--T); }
-.points li { margin-bottom: 4px; }
+.points-head { margin: 4px 0 6px; font-weight: 700; color: var(--ink); }
+.points { margin: 0 0 12px; padding-left: 1.6em; font-size: 1.05rem; }
+.points li { margin-bottom: 6px; padding-left: 4px; }
+.points li::marker { font-weight: 700; color: var(--T-ink); }
+.min-words { display: inline-block; margin: 0; padding: 6px 14px; border-radius: 999px; background: #E8F6EE; color: var(--T-ink); font-weight: 700; }
+.write-step { display: flex; align-items: center; gap: 10px; font-size: 1.4rem; margin: 0 0 10px; }
+.step-n { display: grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--T-ink); color: #fff; font-size: 1.05rem; }
+.step-tip { color: var(--ink); margin: 0 0 6px; }
 .write-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 0 16px; align-items: start; }
 @media (max-width: 760px) { .write-grid { grid-template-columns: 1fr; } }
 textarea.write { margin: 0; min-height: 240px; font-size: 1.1rem; line-height: 1.6; resize: vertical; }
