@@ -1,0 +1,75 @@
+import { state, save, on, xpToday, DAILY_GOAL, currentStreak, checkBadges } from './store.js';
+import { h, toast, ring } from './ui.js';
+import * as home from './views/home.js';
+import * as checkin from './views/checkin.js';
+import * as vocab from './views/vocab.js';
+import * as grammar from './views/grammar.js';
+import * as areas from './views/areas.js';
+import * as progress from './views/progress.js';
+import * as saveView from './views/save.js';
+
+const ROUTES = [
+  [/^$/, home.render],
+  [/^checkin$/, checkin.render],
+  [/^vocabulario$/, vocab.renderMenu],
+  [/^vocabulario\/(\w+)\/([\w,]+)$/, vocab.renderSession],
+  [/^gramatica$/, grammar.renderList],
+  [/^gramatica\/([\w-]+)$/, grammar.renderTopic],
+  [/^wortschatz-grammatik$/, areas.renderWG],
+  [/^hoeren$/, areas.renderHoeren],
+  [/^schreiben$/, areas.renderSchreiben],
+  [/^progreso$/, progress.render],
+  [/^guardar$/, saveView.render],
+  [/^laden\/(.+)$/, saveView.renderLoad],
+];
+
+const app = document.getElementById('app');
+
+function updateHeader() {
+  const box = document.getElementById('hud');
+  box.replaceChildren(
+    h('a', { href: '#/progreso', class: 'hud-item', title: 'Meta del día | Tagesziel' },
+      ring(xpToday(), DAILY_GOAL, `Tagesziel: ${xpToday()} von ${DAILY_GOAL} XP`, 34),
+      h('span', {}, h('b', {}, Math.min(xpToday(), DAILY_GOAL)), `/${DAILY_GOAL}`)),
+    h('a', { href: '#/progreso', class: 'hud-item', title: 'Racha | Tage in Folge' },
+      h('span', { class: 'flame', 'aria-hidden': 'true' }, '🔥'), h('b', {}, currentStreak())),
+    h('a', { href: '#/progreso', class: 'hud-item', title: 'Puntos | Punkte gesamt' },
+      h('span', { 'aria-hidden': 'true' }, '✦'), h('b', {}, state.xp), ' XP'),
+  );
+}
+
+function setActiveNav(path) {
+  const top = path.split('/')[0];
+  const map = { '': 'inicio', vocabulario: 'vocabulario', gramatica: 'gramatica', 'wortschatz-grammatik': 'gramatica', progreso: 'progreso', guardar: 'guardar' };
+  document.querySelectorAll('.nav a').forEach((a) => a.classList.toggle('active', a.dataset.nav === map[top]));
+}
+
+function route() {
+  const path = decodeURIComponent(location.hash.replace(/^#\/?/, ''));
+  for (const [re, fn] of ROUTES) {
+    const m = path.match(re);
+    if (m) {
+      app.replaceChildren();
+      fn(app, ...m.slice(1));
+      if (!path.startsWith('laden/') && !path.includes('/')) { state.last = path; save(); }
+      setActiveNav(path);
+      updateHeader();
+      window.scrollTo(0, 0);
+      app.focus({ preventScroll: true });
+      return;
+    }
+  }
+  location.hash = '#/';
+}
+
+on((ev) => {
+  if (ev.type === 'badge') toast(`${ev.badge.icon} Neues Abzeichen: ${ev.badge.es} – ${ev.badge.de}`, 'badge');
+  if (ev.type === 'goal') toast('🎯 ¡Meta del día cumplida! Tagesziel erreicht.', 'goal');
+  if (ev.type === 'jokerEarned') toast('🃏 Du hast einen Joker verdient: Ein verpasster Tag unterbricht deine Racha nicht.', 'goal');
+  if (ev.type === 'joker') toast('🃏 Ein Joker hat deine Racha gerettet.', 'goal');
+  updateHeader();
+});
+
+window.addEventListener('hashchange', route);
+checkBadges();
+route();

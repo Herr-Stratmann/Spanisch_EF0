@@ -1,0 +1,43 @@
+# ¡A practicar! – Lernseite Spanisch EF, Unidad 2
+
+Interaktive Lern-, Übungs- und Wiederholungsseite zu ¡A tope!, Unidad 2 „Mi mundo y yo“.
+Statische Seite (HTML, CSS, JavaScript), ohne Server, ohne Anmeldung, ohne externe Dienste oder Schriftarten.
+
+## Veröffentlichen mit GitHub Pages
+
+1. Im Repository: **Settings → Pages**
+2. *Source*: „Deploy from a branch“, Branch `main`, Ordner `/ (root)` → **Save**
+3. Nach ein bis zwei Minuten ist die Seite unter `https://herr-stratmann.github.io/Spanisch_EF0/` erreichbar.
+
+Alternativ in Netlify das Repository verbinden (kein Build-Befehl, Publish-Verzeichnis `/`).
+
+## Lokal ansehen
+
+```
+python3 -m http.server
+```
+und dann `http://localhost:8000` öffnen. (Direktes Öffnen der `index.html` per Doppelklick funktioniert wegen der JavaScript-Module nicht.)
+
+## Speichern ohne Konto
+
+- Der Lernstand liegt automatisch im `localStorage` des Browsers.
+- Unter **Guardar** erzeugen die SuS einen persönlichen Link (oder Code bzw. eine Datei), der den kompletten Stand enthält. Damit lernen sie auf einem anderen Gerät weiter. Der Stand steht im Teil hinter `#` und wird deshalb nicht an den Server übertragen.
+
+## Inhalte bearbeiten
+
+| Datei | Inhalt |
+| --- | --- |
+| `js/data/vocab.js` | Vokabeln je Abschnitt (¡Vamos!, Texto A–C, Unidad 1) |
+| `js/data/topics.js` | Grammatikthemen mit Kurzerklärung, Fundstelle und Ich-kann-Satz, Checkliste |
+| `js/data/checkin.js` | Aufgaben des Check-ins |
+| `js/store.js` | Punkte, Racha, Karteikasten, Abzeichen, Export/Import |
+
+## Gamification – Grundsätze
+
+- XP nur für richtige Antworten beim ersten Versuch, Bonus für fällige Wiederholungen. Zweite Versuche und Karteikarten geben keine Punkte.
+- „dominado“ erst, wenn ein Thema an zwei verschiedenen Tagen sicher saß (mind. 5 Aufgaben, 80 %).
+- Racha (Tage in Folge, ab 30 XP) mit Joker, Tagesziel, Abzeichen. Keine Rangliste, kein Zeitdruck.
+
+## Rechte
+
+Alle Übungstexte sind eigene Texte. Lehrwerksseiten und -PDFs gehören nicht in dieses Repository.

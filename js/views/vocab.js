@@ -1,0 +1,199 @@
+import { state, save, recordAnswer, vocabResult, sectionStats, dayNum, dueCount, topicLevel } from '../store.js';
+import { VOCAB, SECTIONS } from '../data/vocab.js';
+import { h, task, shuffle, checkTyped, levelDots } from '../ui.js';
+import { accentBar } from './checkin.js';
+
+const MODES = {
+  kennen: { icon: '🃏', es: 'Conocer', de: 'Kennenlernen', info: 'Karteikarten umdrehen. Ohne Punkte, nur zum Einprägen.' },
+  erkennen: { icon: '👀', es: 'Reconocer', de: 'Erkennen (ES → DE)', info: 'Spanisches Wort sehen, deutsche Bedeutung auswählen.' },
+  schreiben: { icon: '⌨️', es: 'Escribir', de: 'Schreiben (DE → ES)', info: 'Deutsches Wort sehen, spanisch eintippen – mit Artikel und Akzenten.' },
+};
+const SESSION_LEN = 10;
+
+let selected = null;
+
+export function renderMenu(app) {
+  selected ||= new Set(['vamos']);
+  const due = dueCount();
+  const modeBtns = h('div', { class: 'modes' });
+  const refreshModes = () => {
+    const secs = [...selected].join(',');
+    modeBtns.replaceChildren(...Object.entries(MODES).map(([k, m]) => h('a', {
+      class: 'mode' + (selected.size ? '' : ' disabled'), href: selected.size ? `#/vocabulario/${k}/${secs}` : null,
+      'aria-disabled': selected.size ? null : 'true',
+    }, h('span', { class: 'mode-icon' }, m.icon), h('b', {}, m.es), h('small', {}, m.de), h('em', {}, m.info))));
+  };
+
+  app.append(
+    h('section', { class: 'card' },
+      h('h1', {}, '📚 Vocabulario ', h('span', { class: 'de-sub' }, 'Vokabeln')),
+      h('p', { class: 'muted' }, 'Lehrbuch S. 285–295 (¡Vamos! bis Texto C). ¡Ojo! Wiederhole auch die Vokabeln aus Unidad 1.'),
+      due ? h('a', { class: 'btn primary block', href: '#/vocabulario/repaso/todo' }, `🔁 ${due} fällige Vokabel${due === 1 ? '' : 'n'} wiederholen (+5 XP Bonus pro Wort)`) :
+        h('p', { class: 'ok-note' }, '✓ Heute ist nichts zur Wiederholung fällig.'),
+    ),
+    h('section', { class: 'card' },
+      h('h2', {}, '1. Elige las partes. ', h('span', { class: 'de-sub' }, 'Wähle die Teile.')),
+      h('div', { class: 'sections' }, SECTIONS.map((s) => {
+        const st = sectionStats(s.id);
+        const cb = h('input', {
+          type: 'checkbox', id: 'sec-' + s.id,
+          onchange: (e) => { e.target.checked ? selected.add(s.id) : selected.delete(s.id); refreshModes(); },
+        });
+        cb.checked = selected.has(s.id);
+        return h('label', { class: 'sec', for: 'sec-' + s.id }, cb,
+          h('span', { class: 'sec-body' },
+            h('b', {}, s.title, ' ', levelDots(topicLevel('vocab:' + s.id))),
+            h('small', {}, `${s.sub} · ${s.page}`),
+            h('span', { class: 'meter' }, h('span', { class: 'mid', style: `width:${(st.solid / st.total) * 100}%` })),
+            h('small', {}, `${st.solid} von ${st.total} sicher${st.due ? ` · ${st.due} fällig` : ''}`)));
+      })),
+      h('h2', {}, '2. Elige un modo. ', h('span', { class: 'de-sub' }, 'Wähle eine Übungsform.')),
+      modeBtns,
+      h('details', { class: 'how' }, h('summary', {}, 'Wie funktioniert der Karteikasten?'),
+        h('p', {}, 'Jedes Wort wandert durch fünf Fächer. Weißt du es, kommt es ins nächste Fach und erst später wieder dran (nach 1, 2, 4, 7, dann 14 Tagen). Weißt du es nicht, kommt es zurück in Fach 1 und morgen wieder. Ab Fach 3 gilt ein Wort als „sicher“. So übst du vor allem, was du noch nicht kannst.')),
+    ),
+  );
+  refreshModes();
+}
+
+function pick(mode, secs) {
+  const t = dayNum();
+  let pool = VOCAB.filter((v) => secs.includes('todo') || secs.includes(v.sec));
+  if (mode === 'schreiben') pool = pool.filter((v) => !v.mc);
+  const due = pool.filter((v) => { const c = state.vocab[v.id]; return c && c[0] >= 1 && c[1] <= t; });
+  if (mode === 'repaso') return shuffle(due).slice(0, 15);
+  const fresh = pool.filter((v) => !state.vocab[v.id]);
+  const rest = shuffle(pool.filter((v) => state.vocab[v.id] && !due.includes(v))).sort((a, b) => state.vocab[a.id][0] - state.vocab[b.id][0]);
+  return shuffle([...shuffle(due), ...fresh, ...rest].slice(0, SESSION_LEN));
+}
+
+const answersFor = (v) => v.a || [v.es, ...v.es.split(/\s*,\s*/)];
+
+export function renderSession(app, mode, secsStr) {
+  const secs = secsStr.split(',');
+  if (!MODES[mode] && mode !== 'repaso') { location.hash = '#/vocabulario'; return; }
+  const items = pick(mode, secs);
+  if (!items.length) {
+    app.append(h('section', { class: 'card' }, h('p', {}, 'Hier gibt es gerade nichts zu üben. 🎉'), h('a', { class: 'btn', href: '#/vocabulario' }, 'Zurück')));
+    return;
+  }
+  if (mode === 'kennen') return flashcards(app, items);
+
+  const queue = items.map((v) => ({ v, retry: false }));
+  const total = items.length;
+  let firstRight = 0, xpSum = 0, n = 0;
+  const missed = [];
+
+  const next = () => {
+    app.replaceChildren();
+    if (!queue.length) return summary();
+    const { v, retry } = queue.shift();
+    // Bei Wiederholung: sichere Wörter (ab Fach 2) tippen, sonst auswählen
+    const m = mode === 'repaso' ? ((state.vocab[v.id]?.[0] ?? 0) >= 2 && !v.mc ? 'schreiben' : 'erkennen') : mode;
+    const fb = h('div', { class: 'feedback', 'aria-live': 'polite' });
+    const body = h('div', { class: 'qbody' });
+    let answered = false;
+
+    const finish = (ok, hint, kindMsg) => {
+      answered = true;
+      body.querySelectorAll('button, input').forEach((b) => { b.disabled = true; });
+      if (!retry) {
+        n++;
+        const review = vocabResult(v.id, ok);
+        const xp = recordAnswer({ topic: null, correct: ok, hint, review });
+        xpSum += xp;
+        if (ok) firstRight++; else missed.push(v);
+      }
+      if (!ok && !retry) queue.push({ v, retry: true });
+      save();
+      fb.className = 'feedback ' + (ok ? (hint ? 'hint' : 'ok') : 'bad');
+      fb.replaceChildren(
+        h('p', {}, ok ? (hint ? kindMsg : '¡Correcto!') : 'Richtig ist:', ' ', h('b', {}, v.es), ' = ', v.de),
+        !ok ? h('p', { class: 'small muted' }, retry ? 'Merk es dir gut – morgen kommt es wieder.' : 'Das Wort kommt am Ende dieser Runde noch einmal.') : null,
+        h('button', { class: 'btn primary', onclick: next }, 'Weiter'),
+      );
+      fb.querySelector('button').focus();
+    };
+
+    if (m === 'erkennen') {
+      const pool = VOCAB.filter((x) => x.sec === v.sec && x.id !== v.id && x.de !== v.de);
+      const opts = shuffle([v.de, ...shuffle(pool).slice(0, 3).map((x) => x.de)]);
+      body.append(h('div', { class: 'options' }, opts.map((o) => h('button', {
+        class: 'opt', onclick: (e) => {
+          if (answered) return;
+          const ok = o === v.de;
+          e.currentTarget.classList.add(ok ? 'right' : 'wrong');
+          if (!ok) [...body.querySelectorAll('.opt')].find((b) => b.textContent === v.de)?.classList.add('right');
+          finish(ok, false);
+        },
+      }, o))));
+    } else {
+      const input = h('input', { type: 'text', class: 'answer', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'aria-label': 'Spanisches Wort' });
+      const submit = () => {
+        if (answered) return;
+        const r = checkTyped(input.value, answersFor(v), { needArticle: true });
+        if (r.empty) { input.focus(); return; }
+        input.classList.add(r.ok ? 'right' : 'wrong');
+        finish(r.ok, r.hint, r.kind === 'article' ? 'Fast! Lerne Substantive immer mit Artikel:' : 'Fast! Achte auf Akzente und ñ:');
+      };
+      input.addEventListener('keydown', (e) => { if (e.key === 'Enter') submit(); });
+      body.append(h('div', { class: 'typed' }, input,
+        h('button', { class: 'btn primary', onclick: submit }, 'Prüfen'),
+        h('button', { class: 'btn', onclick: () => { if (!answered) { input.classList.add('wrong'); finish(false, false); } } }, 'Weiß ich nicht')),
+        accentBar(input));
+      setTimeout(() => input.focus(), 30);
+    }
+
+    const done = n;
+    app.append(h('section', { class: 'card quiz' },
+      h('div', { class: 'progress' }, h('div', { class: 'bar', style: `width:${(done / total) * 100}%` })),
+      h('p', { class: 'muted small' }, `${MODES[m].es} · ${retry ? 'Noch einmal' : `Wort ${Math.min(done + 1, total)} von ${total}`}${mode === 'repaso' ? ' · Wiederholung' : ''}`),
+      m === 'erkennen' ? task('¿Qué significa?', 'Was bedeutet das?') : task('Escribe en español.', 'Schreibe auf Spanisch.'),
+      h('p', { class: 'word' }, m === 'erkennen' ? v.es : v.de),
+      body, fb,
+    ));
+  };
+
+  const summary = () => {
+    const pct = n ? Math.round((firstRight / n) * 100) : 0;
+    app.append(h('section', { class: 'card' },
+      h('h1', {}, pct >= 80 ? '¡Muy bien! 🎉' : pct >= 50 ? '¡Bien! 💪' : '¡Sigue así! 🌱'),
+      h('p', { class: 'big-num' }, `${firstRight} / ${n}`, h('small', {}, ' beim ersten Versuch richtig')),
+      h('p', {}, `+${xpSum} XP`),
+      missed.length ? h('div', {}, h('h3', {}, 'Diese Wörter kommen morgen wieder:'),
+        h('ul', { class: 'wordlist' }, missed.map((v) => h('li', {}, h('b', {}, v.es), ' – ', v.de)))) : null,
+      h('div', { class: 'row' },
+        h('button', { class: 'btn primary', onclick: () => { app.replaceChildren(); renderSession(app, mode, secsStr); } }, 'Noch eine Runde'),
+        h('a', { class: 'btn', href: '#/vocabulario' }, 'Zur Übersicht')),
+    ));
+  };
+
+  next();
+}
+
+function flashcards(app, items) {
+  let i = 0;
+  const show = () => {
+    app.replaceChildren();
+    if (i >= items.length) {
+      app.append(h('section', { class: 'card' }, h('h2', {}, '¡Listo! Fertig.'),
+        h('p', {}, 'Jetzt teste dich: Beim Erkennen und Schreiben bekommst du Punkte und die Wörter wandern durch den Karteikasten.'),
+        h('div', { class: 'row' },
+          h('a', { class: 'btn primary', href: location.hash.replace('/kennen/', '/erkennen/') }, '👀 Erkennen'),
+          h('a', { class: 'btn', href: '#/vocabulario' }, 'Zur Übersicht'))));
+      return;
+    }
+    const v = items[i];
+    const card = h('button', { class: 'flash', 'aria-live': 'polite', onclick: () => card.classList.toggle('flipped') },
+      h('span', { class: 'front' }, v.es), h('span', { class: 'back' }, v.de));
+    app.append(h('section', { class: 'card quiz' },
+      h('div', { class: 'progress' }, h('div', { class: 'bar', style: `width:${(i / items.length) * 100}%` })),
+      h('p', { class: 'muted small' }, `Karte ${i + 1} von ${items.length} · Tippe auf die Karte zum Umdrehen`),
+      card,
+      h('div', { class: 'row' },
+        h('button', { class: 'btn', onclick: () => { items.push(v); i++; show(); } }, '↻ Noch nicht – später nochmal'),
+        h('button', { class: 'btn primary', onclick: () => { i++; show(); } }, '✓ Weiß ich')),
+    ));
+  };
+  show();
+}
