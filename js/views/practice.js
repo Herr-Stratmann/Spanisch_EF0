@@ -7,6 +7,8 @@
 import { state, save, recordAnswer, topicLevel, LEVELS } from '../store.js';
 import { EX, PERSONS, numberItems } from '../data/exercises.js';
 import { EX2, needRe } from '../data/exercises2.js';
+import { checkSentence as findErrors, COMPARE, COMPARE_ALL } from '../satzcheck.js';
+import { checkSpanish, LT_MESSAGES, ltConsent, setLtConsent, explain } from '../languagetool.js';
 import { GRAMMAR, grammarById } from '../data/topics.js';
 import { fill, h, task, shuffle, checkTyped, clean, ref } from '../ui.js';
 import { lineBadge } from '../lines.js';
@@ -413,34 +415,105 @@ const RENDER = {
     return { instr: task(`Forma ${it.n || 4} frases.`, `Bilde ${it.n || 4} Sätze mit dem Satzbaukasten.`) };
   },
 
+  // Eigene Sätze (Paso 4): 1. geübte Form vorhanden (need), 2. typische Fehler (js/satzcheck.js),
+  // 3. Vergleich mit dem Beispiel + Prüffragen der Station, optional LanguageTool. XP erst nach „Fertig“.
   write({ it, body, finish, isAnswered }) {
     const ta = h('textarea', { class: 'write short', rows: 3, 'aria-label': 'Dein Text', spellcheck: 'false', autocapitalize: 'sentences' });
     const wc = h('span', { class: 'wc' }, '0 Wörter');
     const words = () => (ta.value.trim().match(/\S+/g) || []).length;
     ta.addEventListener('input', () => { wc.textContent = `${words()} ${words() === 1 ? 'Wort' : 'Wörter'}${it.min ? ` (mind. ${it.min})` : ''}`; });
     ta.dispatchEvent(new Event('input'));
-    const tips = h('ul', { class: 'lupe-list' });
-    let tries = 0;
-    const model = () => h('span', {}, h('b', {}, it.model), h('br'), h('span', { class: 'small muted' }, 'Vergleiche mit deinem Satz: Stimmen Verbformen, Endungen und Akzente?'));
+    const tips = h('div', { class: 'satz-fb', 'aria-live': 'polite' });
+    const stage = h('div', { class: 'satz-compare' });
+    const btnRow = h('div', { class: 'row' });
+    let tries = 0, overridden = false, compared = null;
+
+    const problems = () => {
+      const text = ta.value.trim();
+      const list = [];
+      if (it.min && words() < it.min) list.push({ msg: `Schreib etwas mehr: mindestens ${it.min} Wörter.` });
+      for (const [re, msg] of it.need || []) if (!needRe(re).test(text)) list.push({ msg });
+      const errs = findErrors(text, it, needRe);
+      return { list, errs };
+    };
+    const showProblems = ({ list, errs }) => {
+      fill(tips,
+        h('p', { class: 'satz-head' }, errs.length ? 'Prüf diese Stellen und verbessere deinen Satz:' : 'Noch nicht ganz:'),
+        h('ul', { class: 'satz-list' },
+          list.map((p) => h('li', {}, p.msg)),
+          errs.map((e) => h('li', {}, h('b', { lang: 'es' }, `„${e.at}“`), ' ', e.msg))),
+        errs.length && !list.length ? h('button', { class: 'btn small', type: 'button', onclick: () => { overridden = true; tries++; compare(); } }, 'Ich glaube, mein Satz stimmt so') : null);
+      ta.focus();
+    };
     const submit = () => {
       if (isAnswered()) return;
-      const text = ta.value.trim();
-      const problems = [];
-      if (it.min && words() < it.min) problems.push(`Schreib etwas mehr: mindestens ${it.min} Wörter.`);
-      for (const [re, msg] of it.need || []) if (!needRe(re).test(text)) problems.push(msg);
-      if (problems.length) {
-        tries++;
-        fill(tips, ...problems.map((p) => h('li', {}, p)));
-        ta.focus();
-        return;
-      }
-      fill(tips);
-      finish(true, tries > 0, model(), { label: tries ? 'Jetzt passt es. Ein Beispiel zum Vergleich: ' : '¡Muy bien! Ein Beispiel zum Vergleich: ' });
+      const r = problems();
+      if (r.list.length || r.errs.length) { tries++; showProblems(r); return; }
+      compare();
     };
-    body.append(h('p', { class: 'question' }, it.q), ta, h('div', { class: 'row space' }, wc), tips,
-      h('div', { class: 'row' }, h('button', { class: 'btn primary', onclick: submit }, 'Prüfen'),
-        h('button', { class: 'btn', onclick: () => finish(false, false, model(), { label: 'Beispiel: ' }) }, 'Beispiel zeigen')));
-    return { instr: task('Escribe.', 'Schreib selbst. Die Seite prüft, ob die geübte Form vorkommt.') };
+
+    // Vergleichsschritt: Beispiel + Prüffragen + optional LanguageTool
+    function compare() {
+      compared = ta.value.trim();
+      fill(tips);
+      btnRow.style.display = 'none';
+      const qs = [...(COMPARE[it.topic] || []), COMPARE_ALL];
+      const note = h('p', { class: 'small satz-note' });
+      const boxes = qs.map((q) => h('label', { class: 'self' }, h('input', { type: 'checkbox', onchange: () => { note.textContent = ''; } }), h('span', {}, q)));
+      const ltOut = h('div', { class: 'satz-lt', 'aria-live': 'polite' });
+      const consent = h('input', { type: 'checkbox', checked: ltConsent() || null });
+      const runLT = async (e) => {
+        if (!consent.checked) { fill(ltOut, h('p', { class: 'small' }, 'Bitte erst zustimmen.')); return; }
+        setLtConsent(true);
+        const text = ta.value.trim();
+        e.target.disabled = true;
+        fill(ltOut, h('p', { class: 'small muted' }, 'LanguageTool prüft …'));
+        try {
+          const ms = await checkSpanish(text);
+          fill(ltOut, ms.length
+            ? h('ul', { class: 'satz-list' }, ms.map((m) => {
+              const ex = explain(m, text);
+              return h('li', {}, h('b', { lang: 'es' }, `„${text.substr(m.offset, m.length)}“`), ` ${ex.label}: ${ex.tip}`,
+                h('br'), h('span', { class: 'small muted', lang: 'es' }, 'LanguageTool: ', m.message));
+            }))
+            : h('p', { class: 'ok-note small' }, 'LanguageTool hat nichts gefunden.'));
+        } catch (err) {
+          fill(ltOut, h('p', { class: 'small' }, LT_MESSAGES[err.kind] || LT_MESSAGES.server));
+        }
+        e.target.disabled = false;
+      };
+      const done = () => {
+        if (isAnswered()) return;
+        if (ta.value.trim() !== compared) {
+          const r = problems();
+          if (r.list.length || (r.errs.length && !overridden)) { tries++; btnRow.style.display = ''; fill(stage); showProblems(r); return; }
+          compared = ta.value.trim();
+        }
+        if (!boxes.every((b) => b.querySelector('input').checked)) {
+          note.textContent = 'Hake alles ab, was bei dir stimmt. Wenn etwas nicht stimmt, verbessere zuerst deinen Satz.';
+          return;
+        }
+        finish(true, tries > 0, null, { label: tries ? 'Gut verbessert! ' : '¡Muy bien! ' });
+      };
+      fill(stage,
+        h('p', { class: overridden ? 'small' : 'ok-note small' }, overridden
+          ? 'In Ordnung. Vergleiche besonders genau mit dem Beispiel.'
+          : 'Die Seite hat keine typischen Fehler gefunden. Das heißt noch nicht, dass alles stimmt.'),
+        h('div', { class: 'satz-model' }, h('span', { class: 'small muted' }, 'Beispiel: '), h('b', { lang: 'es' }, it.model)),
+        h('p', { class: 'small' }, 'Vergleiche mit deinem Satz und hake ab, was bei dir stimmt. Du kannst oben noch verbessern.'),
+        boxes, note,
+        h('details', { class: 'satz-more' },
+          h('summary', {}, 'Zusätzlich mit LanguageTool prüfen'),
+          h('label', { class: 'self small' }, consent, h('span', {}, 'Mein Satz wird an LanguageTool (languagetool.org) geschickt. Ich schreibe keine echten Namen oder Adressen.')),
+          h('button', { class: 'btn small', type: 'button', onclick: runLT }, 'Prüfen'),
+          ltOut),
+        h('div', { class: 'row' }, h('button', { class: 'btn primary', onclick: done }, 'Fertig')));
+    }
+
+    body.append(h('p', { class: 'question' }, it.q), ta, h('div', { class: 'row space' }, wc), tips, stage, btnRow);
+    btnRow.append(h('button', { class: 'btn primary', onclick: submit }, 'Prüfen'),
+      h('button', { class: 'btn', onclick: () => finish(false, false, h('b', {}, it.model), { label: 'Beispiel: ' }) }, 'Beispiel zeigen'));
+    return { instr: task('Escribe.', 'Schreib selbst. Die Seite sucht typische Fehler, dann vergleichst du mit einem Beispiel.') };
   },
 };
 

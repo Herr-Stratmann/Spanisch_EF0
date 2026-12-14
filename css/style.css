@@ -429,3 +429,15 @@ textarea.write.short { min-height: 110px; width: 100%; }
 .local h4 { margin: 0 0 4px; font-family: var(--sign); font-size: 1.1rem; }
 .local ul { margin: 0; padding-left: 18px; }
 @media (max-width: 520px) { .step-t small { display: none; } .step-t b { font-size: 1rem; } }
+/* Grammatik Paso 4: Satzprüfung (js/satzcheck.js) */
+.satz-fb:empty, .satz-compare:empty { display: none; }
+.satz-fb { margin-top: 10px; padding: 10px 14px; border-left: 6px solid var(--G); background: var(--hint-bg); border-radius: 4px; }
+.satz-head { margin: 0 0 4px; font-weight: 700; color: var(--hint); }
+.satz-list { margin: 0 0 6px; padding-left: 20px; }
+.satz-list li { margin-bottom: 4px; }
+.satz-compare { margin-top: 12px; padding: 12px 14px; border: 1px solid var(--rail); border-radius: 8px; background: var(--platform); }
+.satz-compare > p { margin: 0 0 8px; }
+.satz-model { margin: 0 0 10px; padding: 8px 12px; background: #fff; border-left: 4px solid var(--G); border-radius: 0 6px 6px 0; }
+.satz-note:empty { display: none; } .satz-note { color: var(--hint); font-weight: 700; }
+.satz-more { margin-top: 8px; } .satz-more summary { cursor: pointer; color: var(--V); font-weight: 700; font-size: .9rem; }
+.satz-lt { margin-top: 8px; }
