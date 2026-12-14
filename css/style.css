@@ -687,3 +687,11 @@ body.typing .write-split textarea.write { height: auto; min-height: 200px; }
 .probe-points .ok { color: var(--ok); }
 .probe-self { list-style: none; margin: 0; padding: 0; }
 .user-text { white-space: pre-wrap; }
+.board-alt { display: flex; align-items: center; gap: 4px 14px; flex-wrap: wrap; margin-top: 16px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.14); color: #fff; text-decoration: none; min-height: 44px; }
+.board-alt b { font-family: var(--sign); color: var(--signal); font-size: 1.15rem; }
+.board-alt small { flex: 1 1 220px; color: #D5DAE3; }
+.probe-head .listen-mini { flex: 0 0 auto; margin-right: 8px; min-width: 6.5rem; }
+.probe-head { align-items: center; }
+.cloze-text { margin: 0 0 10px; line-height: 2.4; }
+.probe-sec .play { min-height: 52px; font-size: 1.05rem; }
+.write-area { width: 100%; }

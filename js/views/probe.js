@@ -24,9 +24,9 @@ export function render(app) {
       h('p', {}, 'Eine Klausur wie die echte, nur zum Üben. Du bekommst erst am Ende eine Auswertung und siehst dann, was du noch wiederholen solltest.')),
     h('section', { class: 'panel' },
       h('ol', { class: 'probe-parts' },
-        h('li', {}, lineBadge('H'), h('span', {}, h('b', {}, 'Hören'), h('small', {}, 'Ein Hörtext, du darfst ihn zweimal hören.'))),
-        h('li', {}, lineBadge('G'), h('span', {}, h('b', {}, 'Wortschatz und Grammatik'), h('small', {}, 'Gemischte Aufgaben mit neuen Situationen.'))),
-        h('li', {}, lineBadge('T'), h('span', {}, h('b', {}, 'Schreiben'), h('small', {}, `Eine Nachricht mit mindestens ${PROBE_WRITE.min} Wörtern.`)))),
+        h('li', {}, lineBadge('H'), h('span', {}, h('b', {}, 'Hören'), h('small', {}, 'Ein Hörtext mit Fragen. Du darfst ihn zweimal hören.'))),
+        h('li', {}, lineBadge('G'), h('span', {}, h('b', {}, 'Wortschatz und Grammatik'), h('small', {}, 'Vor allem größere Grammatikaufgaben: Lückentexte, Fehler verbessern, Sätze bilden, umformen. Alles mit neuen Texten.'))),
+        h('li', {}, lineBadge('T'), h('span', {}, h('b', {}, 'Schreiben'), h('small', {}, `Ein ausführlicher Schreibauftrag mit sechs Inhaltspunkten, mindestens ${PROBE_WRITE.min} Wörter.`)))),
       h('ul', { class: 'probe-rules' },
         h('li', {}, h('b', {}, `${PROBE_MINUTES} Minuten`), ' für alles zusammen. Danach wird automatisch abgegeben.'),
         h('li', {}, 'Keine Hilfen: keine Rückmeldung, keine Wörterhilfe, kein Transkript, keine Regeln.'),
@@ -55,19 +55,32 @@ function exam(app) {
   const text = pickText();
   const qs = ['global', 'selektiv', 'detail'].flatMap((k) => text.q[k]);
   let plays = 0, audio = null;
-  const status = h('span', { class: 'play-status', 'aria-live': 'polite' }, 'Noch nicht gehört (2 Mal erlaubt).');
-  const playBtn = h('button', { class: 'btn primary', type: 'button', onclick: () => {
-    if (plays >= 2 || audio) return;
+  const status = h('span', { class: 'play-status', 'aria-live': 'polite' }, 'Noch nicht gehört. Du darfst den Text zweimal hören.');
+  const label = () => (audio ? '■ Stopp' : plays >= 2 ? 'Zweimal gehört' : plays === 1 ? '▶ Zum 2. Mal abspielen' : '▶ Hörtext abspielen');
+  const playBtn = h('button', { class: 'btn primary play', type: 'button', onclick: () => toggle() }, label());
+  const miniBtn = h('button', { class: 'btn listen-mini', type: 'button', onclick: () => toggle() });
+  const sync = () => {
+    playBtn.textContent = label();
+    miniBtn.textContent = audio ? '■ Stopp' : plays >= 2 ? '🎧 2/2' : `🎧 Hören ${plays}/2`;
+    playBtn.disabled = miniBtn.disabled = !audio && plays >= 2;
+    playBtn.classList.toggle('playing', !!audio); miniBtn.classList.toggle('playing', !!audio);
+    status.textContent = audio ? `Läuft … (${plays}. Mal von 2)` : plays === 0 ? 'Noch nicht gehört. Du darfst den Text zweimal hören.' : plays === 1 ? '1 Mal gehört. Noch einmal erlaubt.' : 'Du hast den Text zweimal gehört.';
+  };
+  const stopNow = () => { if (audio) { audio.onended = null; audio.pause(); audio = null; } };
+  const toggle = () => {
+    if (audio) { stopNow(); sync(); return; } // Stopp: die Wiedergabe zählt trotzdem
+    if (plays >= 2) return;
     plays++;
-    playBtn.disabled = true;
-    status.textContent = `Läuft … (${plays}. Mal von 2)`;
-    audio = new Audio(`audio/${text.id}.mp3`);
-    const end = () => { audio = null; status.textContent = plays >= 2 ? 'Du hast den Text zweimal gehört.' : '1 Mal gehört. Noch einmal erlaubt.'; playBtn.disabled = plays >= 2; if (plays < 2) playBtn.textContent = '▶ Zum zweiten Mal abspielen'; };
-    audio.onended = end;
-    audio.onerror = () => { plays--; audio = null; playBtn.disabled = false; status.textContent = 'Die Aufnahme lässt sich gerade nicht abspielen.'; };
-    audio.play().catch(() => { plays--; audio = null; playBtn.disabled = false; status.textContent = 'Die Aufnahme lässt sich gerade nicht abspielen.'; });
-  } }, '▶ Hörtext abspielen');
-  stopAudio = () => { if (audio) { audio.pause(); audio = null; } };
+    const a = new Audio(`audio/${text.id}.mp3`);
+    audio = a;
+    const fail = () => { if (audio !== a) return; plays--; audio = null; sync(); status.textContent = 'Die Aufnahme lässt sich gerade nicht abspielen. Versuch es noch einmal.'; };
+    a.onended = () => { audio = null; sync(); };
+    a.onerror = fail;
+    a.play().catch(fail);
+    sync();
+  };
+  stopAudio = stopNow;
+  sync();
 
   const hearBox = qs.map((it, k) => {
     const box = h('div', { class: 'hq' }, h('p', { class: 'hq-q', html: `<b>${k + 1}.</b> ` + it.q.replace('___', '<span class="blank">___</span>') }));
@@ -94,11 +107,11 @@ function exam(app) {
     const sec = h('div', { class: 'probe-task' }, h('h3', {}, `${String.fromCharCode(65 + ti)}`), task(t.es, t.de));
     const body = h('div', { class: 'probe-items' });
     if (t.kind === 'sel') {
-      body.append(h('p', { class: 'probe-bank' }, t.bank.join(' · ')));
-      t.items.forEach(([q, a]) => {
+      if (t.id === 'ort') body.append(h('p', { class: 'probe-bank' }, t.bank.join(' · ')));
+      t.items.forEach(([q, a, tp]) => {
         const sel = h('select', { 'aria-label': q }, h('option', { value: '' }, '–'), shuffle(t.bank).map((o) => h('option', { value: o }, o)));
         body.append(h('div', { class: 'match-row' }, h('span', { class: 'match-l' }, q), sel));
-        units.push({ part: 'w', label: q, topic: t.topic, sol: a, given: () => sel.value, grade: () => ({ ok: sel.value === a }) });
+        units.push({ part: 'w', label: q, topic: tp || t.topic, sol: a, given: () => sel.value, grade: () => ({ ok: sel.value === a }) });
       });
     } else if (t.kind === 'gap') {
       t.items.forEach(([q, a]) => {
@@ -113,18 +126,35 @@ function exam(app) {
         units.push({ part: 'w', label: q, topic, sol: a[0], given: () => inp.value, grade: () => (checkTyped(inp.value, [q]).ok ? { ok: false } : checkTyped(inp.value, a)) });
       });
     } else if (t.kind === 'cloze') {
-      const p = h('p', { class: 'cloze-text' });
       let g = 0;
-      body.append(h('h4', { class: 'cloze-title' }, t.title), p);
-      t.text.split(/(\{[^}]+\})/).forEach((seg) => {
-        const m = seg.match(/^\{([^|}]+)\|?([^}]*)\}$/);
-        if (!m) { p.append(seg); return; }
-        const ans = m[1].split('/').map((s) => s.trim());
-        const hint = (m[2] || '').trim();
-        const inp = track(typed(`Lücke ${g + 1}`, { class: 'gap-in', size: Math.max(4, ans[0].length + 1) }));
-        p.append(h('span', { class: 'gap-wrap' }, inp, hint ? h('span', { class: 'gap-hint' }, `(${hint})`) : null));
-        const topic = t.topics[g++];
-        units.push({ part: 'w', label: `Lücke ${g} im Text „${t.title}“`, topic, sol: ans[0], given: () => inp.value, grade: () => checkTyped(inp.value, ans) });
+      const gapsOf = [];
+      body.append(h('h4', { class: 'cloze-title' }, t.title));
+      const paras = t.text.split('\n').map((line) => {
+        const p = h('p', { class: 'cloze-text' });
+        line.split(/(\{[^}]+\})/).forEach((seg) => {
+          const m = seg.match(/^\{([^|}]+)\|?([^}]*)\}$/);
+          if (!m) { p.append(seg); return; }
+          const ans = m[1].split('/').map((x) => x.trim());
+          const hint = t.bank ? '' : (m[2] || '').trim();
+          const inp = track(typed(`Lücke ${g + 1}`, { class: 'gap-in', size: Math.max(5, ans[0].length + 1) }));
+          p.append(h('span', { class: 'gap-wrap' }, inp, hint ? h('span', { class: 'gap-hint' }, `(${hint})`) : null));
+          const topic = t.topics[g++];
+          gapsOf.push(ans[0]);
+          units.push({ part: 'w', label: `Lücke ${g} im Text „${t.title}“`, topic, sol: ans[0], given: () => inp.value, grade: () => checkTyped(inp.value, ans) });
+        });
+        return p;
+      });
+      if (t.bank) body.append(h('p', { class: 'probe-bank' }, shuffle([...new Set(gapsOf)]).join(' · ')));
+      body.append(...paras);
+    } else if (t.kind === 'forma' || t.kind === 'tr') {
+      t.items.forEach((it) => {
+        const [q, a2, a3, a4] = it;
+        const answers = t.kind === 'forma' ? a2 : a3, topic = t.kind === 'forma' ? a3 : a4;
+        const inp = track(typed('Dein Satz', { class: 'answer wide' }));
+        body.append(h('div', { class: 'probe-line stack' },
+          h('p', { class: t.kind === 'forma' ? 'chunks' : 'question' }, q.split(' / ').length > 1 && t.kind === 'forma' ? q.split(' / ').map((c) => h('span', { class: 'chunk' }, c)) : q),
+          t.kind === 'tr' ? h('p', { class: 'how' }, a2) : null, inp));
+        units.push({ part: 'w', label: q.replaceAll(' / ', ' / '), topic, sol: answers[0], given: () => inp.value, grade: () => checkTyped(inp.value, answers) });
       });
     }
     sec.append(body);
@@ -132,7 +162,7 @@ function exam(app) {
   });
 
   // ----- Teil 3: Schreiben -----
-  const area = h('textarea', { class: 'write-area', rows: 9, spellcheck: 'false', autocomplete: 'off', autocapitalize: 'off', 'aria-label': 'Deine Nachricht' });
+  const area = h('textarea', { class: 'write-area', rows: 16, spellcheck: 'false', autocomplete: 'off', autocapitalize: 'off', 'aria-label': 'Deine Nachricht' });
   track(area);
   const wc = h('span', { class: 'wc' }, `0 / ${PROBE_WRITE.min} Wörter`);
   area.addEventListener('input', () => { const n = wordCount(area.value); wc.textContent = `${n} / ${PROBE_WRITE.min} Wörter`; wc.classList.toggle('ok', n >= PROBE_WRITE.min); });
@@ -151,7 +181,7 @@ function exam(app) {
   }, html: '<svg viewBox="0 0 18 18" width="18" height="18"><path d="M3 3l12 12M15 3L3 15" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>' });
   const head = h('header', { class: 'quiz-head probe-head' }, quit,
     h('div', { class: 'quiz-meta' }, h('p', { class: 'quiz-title' }, h('b', {}, 'Probeklausur'), h('span', { class: 'quiz-count' }, 'Zeit bis zur Abgabe')), accents),
-    timer);
+    miniBtn, timer);
   const submitBtn = h('button', { class: 'btn primary block', type: 'button', onclick: () => {
     const open = units.filter((u) => !String(u.given()).trim()).length;
     const msg = open ? `Es sind noch ${open} Antworten leer. Jetzt abgeben?` : 'Jetzt abgeben? Danach kannst du nichts mehr ändern.';
@@ -171,7 +201,7 @@ function exam(app) {
     h('section', { class: 'panel probe-sec' },
       h('h2', {}, lineBadge('T', 'small'), 'Teil 3: Schreiben ', h('span', { class: 'de-sub' }, 'Producción de textos')),
       task(PROBE_WRITE.es, PROBE_WRITE.de),
-      h('p', { class: 'small' }, h('b', {}, 'Schreib mindestens ' + PROBE_WRITE.min + ' Wörter.'), ' Sprich Lucas mit „tú“ an.'),
+      h('p', { class: 'small' }, h('b', {}, 'Schreib mindestens ' + PROBE_WRITE.min + ' Wörter.'), ' Sprich Lucas mit „tú“ an und gliedere deine Nachricht (Anrede, Inhalt, Gruß).'),
       h('ol', { class: 'points' }, PROBE_WRITE.points.map((p) => h('li', {}, p.de))),
       area, h('p', { class: 'wc-row' }, wc)),
     h('div', { class: 'probe-submit' }, submitBtn),
