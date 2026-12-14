@@ -49,6 +49,13 @@ const TABLES = {
   creer: ['creo', 'crees', 'cree', 'creemos', 'creéis', 'creen'],
 };
 for (const list of Object.values(EX)) for (const it of list) if (it.t === 'tab' && it.a?.length === 6) TABLES[it.verb] = it.a;
+// Regelmäßige Verben aus Unidad 1 (Lista cronológica), damit „Nosotros quedo …“ auffällt.
+// Verben, deren Formen auch Nomen sind (charla, forma, uso, repaso, recibo, mando), bleiben bewusst draußen.
+const ENDINGS = { ar: ['o', 'as', 'a', 'amos', 'áis', 'an'], er: ['o', 'es', 'e', 'emos', 'éis', 'en'], ir: ['o', 'es', 'e', 'imos', 'ís', 'en'] };
+for (const inf of ['quedar', 'necesitar', 'practicar', 'organizar', 'preparar', 'comprender', 'escribir']) {
+  const k = inf.slice(-2);
+  if (!TABLES[inf]) TABLES[inf] = ENDINGS[k].map((e) => inf.slice(0, -2) + e);
+}
 const ALL_FORMS = new Set(Object.values(TABLES).flat());
 // Form → [{ verb, p }] (p = Person 0–5); „como“ und „lee“ sind mehrdeutig/kurz und werden nicht als Subjekt-Verb geprüft
 const FORMS = new Map();

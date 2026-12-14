@@ -45,7 +45,10 @@ export const CHECKIN_ITEMS = [
   { topic: 'vocab:a', type: 'mc', q: '<i>ruidoso</i> = ?', options: ['laut', 'ruhig', 'hässlich', 'lustig'], a: 'laut' },
   { topic: 'vocab:b', type: 'mc', q: '<i>pesado</i> = ?', options: ['nervig', 'schwer verständlich', 'schüchtern', 'streng'], a: 'nervig' },
   { topic: 'vocab:c', type: 'mc', q: '<i>la entrada</i> = ?', options: ['die Eintrittskarte', 'die Küche', 'das Getränk', 'das Turnier'], a: 'die Eintrittskarte' },
-  { topic: 'vocab:u1', type: 'mc', q: '<i>el idioma</i> = ?', options: ['die Sprache', 'der Idiot', 'das Fach', 'die Schule'], a: 'die Sprache' },
+  { topic: 'vocab:u1h', type: 'mc', q: '<i>la lengua</i> = ?', options: ['die Sprache', 'der Idiot', 'das Land', 'die Zunge'], a: 'die Sprache' },
+  { topic: 'vocab:u1a', type: 'mc', q: '<i>quedar</i> = ?', options: ['sich verabreden', 'bleiben', 'vergessen', 'bezahlen'], a: 'sich verabreden' },
+  { topic: 'vocab:u1b', type: 'mc', q: '<i>el apellido</i> = ?', options: ['der Familienname', 'der Vorname', 'die Adresse', 'der Spitzname'], a: 'der Familienname' },
+  { topic: 'vocab:u1c', type: 'mc', q: '<i>repasar algo</i> = ?', options: ['etwas wiederholen', 'etwas reparieren', 'etwas verpassen', 'etwas vorbereiten'], a: 'etwas wiederholen' },
 ];
 
 // Selbsteinschätzung für Hören und Schreiben (1 = noch unsicher, 2 = geht so, 3 = sicher)

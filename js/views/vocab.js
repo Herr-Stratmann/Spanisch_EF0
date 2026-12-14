@@ -31,7 +31,7 @@ export function renderMenu(app) {
   app.append(
     h('section', { class: 'panel' },
       h('h1', {}, lineBadge('V', 'big'), 'Vocabulario ', h('span', { class: 'de-sub' }, 'Vokabeln')),
-      h('p', { class: 'muted' }, 'Lehrbuch S. 285–295 (¡Vamos! bis Texto C). ¡Ojo! Wiederhole auch die Vokabeln aus Unidad 1.'),
+      h('p', { class: 'muted' }, 'Unidad 2: Lehrbuch S. 285–295 (¡Vamos! bis Texto C). Dazu die Vokabeln aus Unidad 1 (S. 277–285), die du für Unidad 2 brauchst.'),
       due ? h('a', { class: 'btn primary block', href: '#/vocabulario/repaso/todo' }, `🔁 ${due} fällige Vokabel${due === 1 ? '' : 'n'} wiederholen (+5 XP Bonus pro Wort)`) :
         h('p', { class: 'ok-note' }, '✓ Heute ist nichts zur Wiederholung fällig.'),
     ),

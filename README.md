@@ -27,7 +27,7 @@ und dann `http://localhost:8000` öffnen. (Direktes Öffnen der `index.html` per
 
 | Datei | Inhalt |
 | --- | --- |
-| `js/data/vocab.js` | Vokabeln je Abschnitt (¡Vamos!, Texto A–C, Unidad 1) |
+| `js/data/vocab.js` | Vokabeln je Abschnitt (Unidad 2: ¡Vamos!, Texto A–C; Unidad 1: Hablamos español, Texto A–C) |
 | `js/data/topics.js` | Grammatikthemen mit Kurzerklärung, Fundstelle und Ich-kann-Satz, Checkliste |
 | `js/data/checkin.js` | Aufgaben des Check-ins |
 | `js/data/exercises.js` | Grammatikübungen je Station (Lücken, Auswahl, Konjugationstabellen), Zahlengenerator |
