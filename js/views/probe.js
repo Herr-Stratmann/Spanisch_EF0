@@ -26,7 +26,7 @@ export function render(app) {
     h('section', { class: 'panel' },
       h('ol', { class: 'probe-parts' },
         h('li', {}, lineBadge('H'), h('span', {}, h('b', {}, 'Hören'), h('small', {}, 'Ein Hörtext mit Fragen. Du darfst ihn zweimal hören.'))),
-        h('li', {}, lineBadge('G'), h('span', {}, h('b', {}, 'Wortschatz und Grammatik'), h('small', {}, 'Vor allem größere Grammatikaufgaben: Lückentexte, Wortkasten, Zahlen, Possessiva. Alles mit neuen Texten.'))),
+        h('li', {}, lineBadge('G'), h('span', {}, h('b', {}, 'Wortschatz und Grammatik'), h('small', {}, 'Vor allem größere Grammatikaufgaben: sieben größere Aufgaben zu den zentralen Themen. Alles mit neuen Texten.'))),
         h('li', {}, lineBadge('T'), h('span', {}, h('b', {}, 'Schreiben'), h('small', {}, `Ein ausführlicher Schreibauftrag mit sechs Inhaltspunkten, mindestens ${PROBE_WRITE.min} Wörter.`)))),
       h('ul', { class: 'probe-rules' },
         h('li', {}, h('b', {}, `${PROBE_MINUTES} Minuten`), ' für alles zusammen. Danach wird automatisch abgegeben.'),

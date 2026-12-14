@@ -28,12 +28,6 @@ export const PROBE_WG = [
     text: 'Las entradas para el concierto cuestan {quince|15} euros, pero los jóvenes pagan solo {doce|12}. En la plaza hay {cuarenta y siete|47} tiendas y más de {quinientas|500} personas. El hotel tiene {setenta y seis|76} habitaciones y el aeropuerto está a {veintiún/veintiuno|21} kilómetros del centro.',
     topics: ['numeros', 'numeros', 'numeros', 'numeros', 'numeros', 'numeros'],
   },
-  {
-    id: 'ziffern', kind: 'sel', topic: 'numeros',
-    es: 'Números 1–100.', de: 'Wähle die passende Ziffer. Zwei Ziffern bleiben übrig.',
-    bank: ['38', '91', '56', '19', '84', '73', '48', '62'],
-    items: [['treinta y ocho', '38'], ['noventa y uno', '91'], ['cincuenta y seis', '56'], ['diecinueve', '19'], ['ochenta y cuatro', '84'], ['setenta y tres', '73']],
-  },
   // --- ser oder tener ---
   {
     id: 'sertener', kind: 'cloze',
@@ -83,37 +77,6 @@ export const PROBE_WG = [
     title: 'Una carta a Marta',
     text: 'Hola, Marta: Te escribo desde la casa de {mi|yo} tía. {Su|ella} casa es grande y {sus|ella} gatos son muy simpáticos. {Nuestros|nosotros} primos viven cerca de aquí. ¿Cómo está {tu|tú} familia? ¿Y {tus|tú} amigos? Mañana vemos a {nuestra|nosotros} profesora de Español en el museo.',
     topics: ['posesivos', 'posesivos', 'posesivos', 'posesivos', 'posesivos', 'posesivos', 'posesivos'],
-  },
-  {
-    id: 'deart', kind: 'gap', topic: 'del-al',
-    es: 'La preposición de + artículo.', de: 'Ergänze de oder a mit dem passenden Artikel (del, de la, al, a la …).',
-    items: [
-      ['El cine está cerca ___ estadio.', ['del']],
-      ['La profesora ___ clase de Arte es muy simpática.', ['de la']],
-      ['La entrada ___ concierto cuesta quince euros.', ['del']],
-      ['Los hijos ___ tío Rafa viven en Sevilla.', ['del']],
-      ['Mis amigos y yo vamos ___ teatro.', ['al']],
-      ['Los jardines ___ catedral son muy bonitos.', ['de la']],
-    ],
-  },
-  // --- Wortschatz ---
-  {
-    id: 'familia', kind: 'gap', topic: 'voc', article: true,
-    es: 'La familia.', de: 'Welche Verwandtschaftsbeziehung ist gemeint? Schreibe das Wort mit Artikel.',
-    items: [
-      ['El hermano de mi padre es mi ___.', ['el tío', 'tío']],
-      ['La madre de mi madre es mi ___.', ['la abuela', 'abuela']],
-      ['El hijo de mi tío es mi ___.', ['el primo', 'primo']],
-      ['La hermana de mi madre es mi ___.', ['la tía', 'tía']],
-      ['Mis padres tienen dos hijas: yo y mi ___.', ['la hermana', 'hermana']],
-      ['La hija de mi tía es mi ___.', ['la prima', 'prima']],
-    ],
-  },
-  {
-    id: 'pares', kind: 'sel', topic: 'voc',
-    es: 'Relaciona palabras.', de: 'Welches Wort aus der Liste gehört zu welchem Wort? Ein Wort bleibt übrig.',
-    bank: ['la exposición', 'la música', 'el bar', 'el libro', 'pasear', 'el jamón'],
-    items: [['el museo', 'la exposición'], ['el concierto', 'la música'], ['la tapa', 'el bar'], ['la biblioteca', 'el libro'], ['el parque', 'pasear']],
   },
 ];
 
