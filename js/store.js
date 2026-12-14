@@ -25,6 +25,7 @@ function fresh() {
     can: {},       // Checklisten-Häkchen (Selbsteinschätzung)
     badges: {},    // abzeichenId → Datum
     checkin: null, // { date, scores: {thema: [r, n]}, self: {hoeren, schreiben} }
+    pasos: {},     // themaId → { paso: beste Quote in % }
     writing: {},   // aufgabeId → { text, days: ['JJJJ-MM-TT', …] }
     stats: { answers: 0, correct: 0, reviews: 0 },
     last: null,    // zuletzt besuchte Seite

@@ -31,6 +31,7 @@ und dann `http://localhost:8000` öffnen. (Direktes Öffnen der `index.html` per
 | `js/data/topics.js` | Grammatikthemen mit Kurzerklärung, Fundstelle und Ich-kann-Satz, Checkliste |
 | `js/data/checkin.js` | Aufgaben des Check-ins |
 | `js/data/exercises.js` | Grammatikübungen je Station (Lücken, Auswahl, Konjugationstabellen), Zahlengenerator |
+| `js/data/exercises2.js` | Weitere Aufgaben je Station, nach Paso geordnet: Zuordnen, Wörter ordnen, Sätze aus Bausteinen bilden, Satzbaukasten, Lückentexte (auch mit Wortkasten), Fehler verbessern, umformen, eigene Sätze schreiben |
 | `js/data/hoeren.js` | Hörtexte, Wörterhilfe und Fragen (global, selektiv, detail) |
 | `js/data/schreiben.js` | Schreibaufgaben, Redemittel, Selbstcheck, Textlupe |
 | `audio/` | MP3s der Hörtexte (siehe `audio/README.md`) |
@@ -49,3 +50,16 @@ Siehe `DESIGN.md` (Leitidee „Red de metro“). Schriften: Barlow Condensed und
 ## Rechte
 
 Alle Übungstexte sind eigene Texte. Lehrwerksseiten und -PDFs gehören nicht in dieses Repository.
+
+## Progression in den Grammatik-Stationen
+
+Jede Station hat vier Lernschritte (Pasos). Alle sind frei wählbar; die Seite empfiehlt den ersten, der noch nicht mit 80 % geschafft ist.
+
+| Paso | Ziel | Formate |
+|---|---|---|
+| 1 Entender | Formen und Regeln erkennen | Auswahl, Zuordnen |
+| 2 Practicar | Formen und Sätze bilden | Lücken, Konjugationstabelle, Wörter ordnen, „Formula frases“, Satzbaukasten |
+| 3 Aplicar | im Zusammenhang anwenden | Lückentexte (mit Hinweis oder Wortkasten), Fehler verbessern, umformen |
+| 4 Producir | selbst formulieren | kurze Schreibaufträge; die Seite prüft, ob die geübte Form vorkommt, und zeigt ein Beispiel |
+
+Die Formate orientieren sich an den Aufgabentypen von Schülerbuch und Cuaderno, die Inhalte sind eigene.

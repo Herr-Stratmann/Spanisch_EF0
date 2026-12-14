@@ -18,7 +18,7 @@ const ROUTES = [
   [/^vocabulario\/(\w+)\/([\w,]+)$/, vocab.renderSession],
   [/^gramatica$/, grammar.renderList],
   [/^gramatica\/([\w-]+)$/, grammar.renderTopic],
-  [/^ejercicios\/([\w-]+)$/, practice.renderPractice],
+  [/^ejercicios\/([\w-]+)(?:\/(\d))?$/, practice.renderPractice],
   [/^wortschatz-grammatik$/, areas.renderWG],
   [/^hoeren$/, hoeren.renderList],
   [/^hoeren\/([\w-]+)$/, hoeren.renderText],

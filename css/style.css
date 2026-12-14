@@ -292,3 +292,86 @@ textarea.write:focus { outline: none; border-color: var(--T); }
 .lupe h3 { margin-top: 0; font-size: 1.15rem; }
 .self { display: flex; gap: 10px; align-items: flex-start; padding: 6px 0; cursor: pointer; }
 .self input { width: 20px; height: 20px; accent-color: var(--T); flex: none; margin-top: 2px; }
+
+/* ---------- Pasos: vier Lernschritte je Station ---------- */
+.paso-rail { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); margin: 0 0 14px; }
+.paso-rail::before { content: ''; position: absolute; left: 12.5%; right: 12.5%; top: 11px; height: 6px; background: var(--G); border-radius: 3px; }
+.paso-stop { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; text-decoration: none; color: var(--ink); padding-bottom: 4px; }
+.paso-stop .dot { margin: 0; width: 28px; height: 28px; }
+.paso-stop .paso-n { font-family: var(--sign); font-weight: 700; font-size: .95rem; margin-top: 4px; }
+.paso-stop .paso-name { font-size: .8rem; color: var(--muted); }
+.paso-stop.here .paso-n { background: var(--signal); padding: 0 8px; border-radius: 3px; }
+.paso-stop:hover .paso-name { color: var(--ink); text-decoration: underline; }
+
+.paso-list { list-style: none; margin: 10px 0 0; padding: 0 0 0 28px; position: relative; display: grid; gap: 10px; }
+.paso-list::before { content: ''; position: absolute; left: 10px; top: 18px; bottom: 18px; width: 6px; border-radius: 3px; background: var(--G); }
+.paso-card { position: relative; }
+.paso-card::before { content: ''; position: absolute; left: -27px; top: 14px; width: 18px; height: 18px; border-radius: 50%; background: #fff; border: 4px solid var(--G); }
+.paso-card.done::before { background: var(--G); }
+.paso-card a { display: grid; grid-template-columns: auto 1fr; column-gap: 12px; padding: 10px 14px; border: 2px solid var(--rail); border-radius: 8px; text-decoration: none; color: var(--ink); background: #fff; }
+.paso-card a:hover { border-color: var(--ink); }
+.paso-card.rec a { border-color: var(--ink); box-shadow: inset 6px 0 0 var(--signal); }
+.paso-card .paso-n { grid-row: span 3; font-family: var(--sign); font-weight: 700; font-size: 1.05rem; color: var(--G); padding-top: 2px; }
+.paso-card .paso-name { font-family: var(--sign); font-weight: 700; font-size: 1.3rem; line-height: 1.2; }
+.paso-card .paso-what { font-size: .9rem; color: var(--muted); }
+.paso-card .paso-best { font-size: .85rem; font-weight: 700; }
+.paso-card.rec .paso-best { color: var(--ink); }
+
+/* Zuordnen */
+.match { display: grid; gap: 8px; }
+.match-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 8px 10px; border: 2px solid var(--rail); border-radius: 8px; }
+.match-l { flex: 1 1 180px; font-size: 1.05rem; }
+.match-row select, .kasten select { min-height: 44px; font: inherit; padding: 4px 8px; border-radius: 8px; border: 2px solid var(--rail); background: #fff; max-width: 100%; }
+.match-row.right, .kasten-row.right { border-color: var(--ok); background: var(--ok-bg); }
+.match-row.wrong, .kasten-row.wrong { border-color: var(--bad); background: var(--bad-bg); }
+.match-row .tab-fix, .kasten-row .tab-fix { flex-basis: 100%; }
+
+/* Wörter ordnen */
+.order-line { min-height: 62px; display: flex; flex-wrap: wrap; gap: 8px; align-content: flex-start; padding: 8px; border-bottom: 3px solid var(--G); margin-bottom: 12px; }
+.order-line:empty::before { content: 'Tippe die Wörter in der richtigen Reihenfolge an.'; color: var(--muted); font-size: .9rem; align-self: center; }
+.order-line.right { background: var(--ok-bg); border-color: var(--ok); } .order-line.wrong { background: var(--bad-bg); border-color: var(--bad); }
+.tiles { display: flex; flex-wrap: wrap; gap: 8px; min-height: 48px; }
+.tile { min-height: 44px; padding: 6px 14px; font: inherit; font-size: 1.05rem; border: 2px solid var(--ink); border-radius: 6px; background: #fff; color: var(--ink); cursor: pointer; box-shadow: 0 3px 0 var(--ink); }
+.tile:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+.tile:disabled { cursor: default; box-shadow: none; }
+.de-q { color: var(--muted); font-size: 1rem; }
+
+/* Sätze bilden, verbessern, umformen */
+.chunks { display: flex; flex-wrap: wrap; gap: 6px; font-size: 1.1rem; margin: 0 0 12px; }
+.chunk { padding: 3px 10px; border-radius: 4px; background: var(--platform); border: 1px solid var(--rail); }
+.chunk i { color: var(--G); font-weight: 700; }
+.answer.wide { flex: 1 1 100%; }
+.wrong-sent { text-decoration: underline wavy var(--bad); text-underline-offset: 5px; text-decoration-thickness: 1px; }
+.how { font-weight: 700; margin: 0 0 10px; }
+.answer.nudge { animation: no .3s ease-in-out; }
+
+/* Lückentext */
+.cloze-title { margin: 6px 0 8px; }
+.cloze-text { font-size: 1.1rem; line-height: 2.5; margin: 0; max-width: 68ch; }
+.gap-wrap { display: inline-flex; align-items: baseline; gap: 3px; flex-wrap: wrap; }
+.gap-in { font: inherit; font-size: 1.05rem; padding: 2px 6px; border: none; border-bottom: 3px solid var(--G); background: #FFF8EF; border-radius: 4px 4px 0 0; min-width: 4ch; max-width: 100%; }
+.gap-in:focus { outline: none; background: #FFEFD6; }
+.gap-in.right { border-color: var(--ok); background: var(--ok-bg); } .gap-in.wrong { border-color: var(--bad); background: var(--bad-bg); } .gap-in.hinted { border-color: var(--hint); background: var(--hint-bg); }
+.gap-hint { font-size: .85rem; color: var(--muted); }
+.gap-wrap .tab-fix { display: inline; }
+.bank { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px; border: 2px dashed var(--G); border-radius: 8px; margin-bottom: 10px; }
+.chip { font: inherit; padding: 4px 12px; min-height: 38px; border-radius: 999px; border: 2px solid var(--G); background: #fff; color: var(--ink); cursor: pointer; }
+.chip.used { opacity: .35; text-decoration: line-through; cursor: default; }
+
+/* Satzbaukasten */
+.kasten-cols { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: center; padding: 10px 12px; background: var(--platform); border-radius: 8px; margin-bottom: 8px; }
+.kasten-cols ul { margin: 4px 0 0; padding-left: 18px; }
+.k-mid b { display: block; padding: 6px 10px; background: #FFE7C2; border-radius: 4px; font-family: var(--sign); font-size: 1.15rem; }
+.kasten { display: grid; gap: 8px; }
+.kasten-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px; border: 2px solid var(--rail); border-radius: 8px; }
+.k-no { font-family: var(--sign); font-weight: 700; width: 1.4em; color: var(--G); }
+.answer.kasten-in { flex: 1 1 140px; min-height: 44px; font-size: 1.05rem; }
+
+/* kurze Schreibaufgabe */
+textarea.write.short { min-height: 110px; width: 100%; }
+.lupe-list { margin: 8px 0 0; padding-left: 20px; color: var(--hint); font-weight: 700; }
+.lupe-list:empty { display: none; }
+@media (max-width: 560px) {
+  .paso-stop .paso-name { display: none; }
+  .kasten-cols { grid-template-columns: 1fr; }
+}

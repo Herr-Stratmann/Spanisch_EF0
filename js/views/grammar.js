@@ -2,6 +2,7 @@ import { topicLevel, LEVELS } from '../store.js';
 import { GRAMMAR, grammarById } from '../data/topics.js';
 import { h, ref } from '../ui.js';
 import { metroLine, lineBadge, legend } from '../lines.js';
+import { PASOS, pasoPool, pasoBest, recommendedPaso } from './practice.js';
 
 export function renderList(app) {
   app.append(
@@ -32,10 +33,20 @@ export function renderTopic(app, id) {
       g.ojo ? h('p', { class: 'ojo', html: `<b>¡Ojo!</b> ${g.ojo}` }) : null,
       h('p', { class: 'can-line' }, '→ Du kannst ', g.can.charAt(0).toLowerCase() + g.can.slice(1)),
     ),
-    h('section', { class: 'panel start' },
-      h('div', {}, h('h2', {}, 'Ejercicios ', h('span', { class: 'de-sub' }, 'Übungen')),
-        h('p', {}, id === 'numeros' ? 'Acht Aufgaben mit immer neuen Zahlen.' : 'Acht Aufgaben, jedes Mal neu gemischt. Was falsch war, kommt am Ende noch einmal.')),
-      h('a', { class: 'btn primary', href: `#/ejercicios/${id}` }, 'Übung starten')),
+    h('section', { class: 'panel pasos' },
+      h('h2', {}, 'Ejercicios ', h('span', { class: 'de-sub' }, 'Übungen in vier Schritten')),
+      h('p', { class: 'small muted' }, 'Von „erkennen“ bis „selbst schreiben“. Du kannst jeden Schritt frei wählen; markiert ist der, mit dem du am besten weitermachst.'),
+      h('ol', { class: 'paso-list' }, [1, 2, 3, 4].map((p) => {
+        const best = pasoBest(id, p);
+        const rec = recommendedPaso(id) === p;
+        const count = id === 'numeros' && p <= 2 ? 'immer neue Zahlen' : `${pasoPool(id, p).length} ${pasoPool(id, p).length === 1 ? 'Aufgabe' : 'Aufgaben'}`;
+        return h('li', { class: 'paso-card' + (rec ? ' rec' : '') + (best != null && best >= 80 ? ' done' : '') },
+          h('a', { href: `#/ejercicios/${id}/${p}` },
+            h('span', { class: 'paso-n' }, `Paso ${p}`),
+            h('span', { class: 'paso-name' }, PASOS[p].es, h('span', { class: 'de-sub' }, ` ${PASOS[p].de}`)),
+            h('span', { class: 'paso-what' }, PASOS[p].what, `, ${count}`),
+            h('span', { class: 'paso-best' }, best == null ? (rec ? 'Hier weitermachen' : 'Noch nicht geübt') : `Bestes Ergebnis: ${best} %` + (rec ? ', hier weitermachen' : ''))));
+      }))),
     h('nav', { class: 'pager' },
       prev ? h('a', { href: `#/gramatica/${prev.id}` }, '‹ ', prev.es) : h('span'),
       next ? h('a', { href: `#/gramatica/${next.id}` }, next.es, ' ›') : h('span')),
