@@ -148,3 +148,18 @@ Geprüft nach dem Abgleich: alle Seiten auf iPad hoch/quer, iPad mini, Handy ohn
 ## Nachtrag: Enter übersprang die Rückmeldung (Befund aus dem Browsertest)
 
 Wer eine Freitext-Antwort mit Enter abschickte, sah keine Rückmeldung: `finish()` setzt den Fokus auf „Weiter“, und derselbe Enter-Tastendruck löste diesen Knopf sofort aus. Das wirkte wie ein „stummer Sprung“ (Browsertest: mucha/mucho, prefiero, cuarenta y sies, mundo ohne Artikel). Behoben in `nextButton()` (`js/quiz.js`): Tastatur-Klicks (`e.detail === 0`) zählen erst 400 ms nach dem Erscheinen. Geprüft: erstes Enter zeigt die Rückmeldung, zweites Enter geht weiter (Vokabeln Schreiben, Grammatik Paso 2).
+
+## Nachtrag: Designbefunde aus dem Browsertest
+
+| Befund | Umsetzung |
+|---|---|
+| 10 Player weit weg | Hören: links in der Aktionsleiste ein dauerhafter Knopf „▶ Nochmal hören“ / „■ Stopp“ (auf dem Handy nur Symbol). Er steuert den Player oben (`actionBar().lead()` in `js/quiz.js`, Zustand per `MutationObserver` am Player). |
+| 17 Null mit Schrägstrich | Neue Schrift `Ziffern` = nur die Ziffern 0–9 aus Barlow Medium/Bold (OFL, Lizenz `fonts/LICENSE-Barlow.txt`), per `unicode-range` vor Atkinson Hyperlegible in `--text`. Atkinson (auch „Next“) hat keine Null ohne Schrägstrich. Dateien `fonts/barlow-digits-*.woff2`, je ca. 4 KB. |
+| 18 Hinweise bleiben stehen | Hören: „Beantworte erst alle Fragen“ verschwindet, sobald alle beantwortet sind. Guardar: Fehlermeldung beim Laden verschwindet beim neuen Einfügen. |
+| 18 Leeres Prüfen zeigt nichts | `emptyHint()` in `ui.js`: Feld wackelt, Platzhalter „Schreib zuerst deine Antwort hier hinein.“ (Check-in, Vokabeln, Grammatik). |
+| 18 14-Tage-Kreise ohne Datum | Kalender in zwei Wochenzeilen mit Wochentag und Datum, „heute“ umrandet. |
+| 18 „Racha“ unerklärt | Progreso: „Racha: Tage in Folge – mit mind. 30 XP“. |
+| 18 Toasts überdecken „Weiter“ | Bereits durch die feste Aktionsleiste gelöst (Meldungen erscheinen darüber). |
+| 6, 8 stummer Sprung | Siehe Nachtrag „Enter übersprang die Rückmeldung“. |
+
+Geprüft: alle Testläufe (alle Seiten, alle Runden, Paso 4, Enter) ohne Befund; Nochmal hören startet und stoppt den Player; Hinweise verschwinden wie beschrieben.

@@ -34,12 +34,22 @@ export function quizHead({ back, backLabel = 'Übung beenden', line, title, coun
   );
 }
 
-/** feste Aktionsleiste unten; set(...knoten) ersetzt den Inhalt, leere Leiste ist unsichtbar */
+/**
+ * Feste Aktionsleiste unten. set(...knoten) ersetzt die Knöpfe rechts; lead(...knoten) setzt einen
+ * dauerhaften Bereich links (z. B. „Nochmal hören“), der bei set() erhalten bleibt. Leere Leiste ist unsichtbar.
+ */
 export function actionBar() {
   const el = h('div', { class: 'actionbar', role: 'group', 'aria-label': 'Aktionen' });
+  const leadBox = h('div', { class: 'actionbar-lead' });
   const inner = h('div', { class: 'actionbar-in' });
-  el.append(inner);
-  return { el, set: (...nodes) => { fill(inner, ...nodes); el.classList.toggle('empty', !inner.children.length); } };
+  el.append(h('div', { class: 'actionbar-wrap' }, leadBox, inner));
+  const update = () => el.classList.toggle('empty', !inner.children.length && !leadBox.children.length);
+  update();
+  return {
+    el,
+    set: (...nodes) => { fill(inner, ...nodes); update(); },
+    lead: (...nodes) => { fill(leadBox, ...nodes); update(); },
+  };
 }
 
 /**

@@ -17,17 +17,18 @@ export function render(app) {
     const d = new Date(); d.setDate(d.getDate() - k);
     const key = dayStr(d);
     const xp = state.xpDay[key] || 0;
+    const wd = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'][d.getDay()];
     days.push(h('span', {
-      class: 'day ' + (xp >= DAILY_GOAL ? 'full' : xp >= 30 ? 'some' : xp ? 'little' : ''),
+      class: 'day ' + (xp >= DAILY_GOAL ? 'full' : xp >= 30 ? 'some' : xp ? 'little' : '') + (k === 0 ? ' today' : ''),
       title: `${key.split('-').reverse().join('.')}: ${xp} XP`,
-    }, String(d.getDate())));
+    }, h('small', {}, k === 0 ? 'heute' : wd), h('b', {}, `${d.getDate()}.${d.getMonth() + 1}.`)));
   }
 
   app.append(
     h('header', { class: 'page-head section-head' }, h('div', {}, h('h1', {}, 'Mi progreso'), h('p', {}, 'Dein Fortschritt, gespeichert in diesem Browser.')), h('a', { class: 'btn', href: '#/guardar' }, 'Guardar: sichern oder mitnehmen')),
     h('section', { class: 'panel scoreboard' },
       h('div', { class: 'score' }, ring(xpToday(), DAILY_GOAL, 'Tagesziel', 64), h('div', {}, h('b', {}, `${Math.min(xpToday(), DAILY_GOAL)} von ${DAILY_GOAL}`), h('small', {}, 'Meta del día, XP heute'))),
-      h('div', { class: 'score' }, h('span', { class: 'score-num' }, currentStreak()), h('div', {}, h('b', {}, currentStreak() === 1 ? 'Tag in Folge' : 'Tage in Folge'), h('small', {}, `Rekord ${state.streak.best}, Joker ${state.streak.jokers}`))),
+      h('div', { class: 'score' }, h('span', { class: 'score-num' }, currentStreak()), h('div', {}, h('b', {}, `Racha: ${currentStreak() === 1 ? 'Tag' : 'Tage'} in Folge`), h('small', {}, `mit mind. 30 XP. Rekord ${state.streak.best}, Joker ${state.streak.jokers}`))),
       h('div', { class: 'score' }, h('span', { class: 'score-num' }, state.xp), h('div', {}, h('b', {}, 'XP insgesamt'), h('small', {}, `${s.answers} Aufgaben gelöst`))),
       h('div', { class: 'score' }, h('span', { class: 'score-num' }, `${acc}%`), h('div', {}, h('b', {}, 'beim 1. Versuch richtig'), h('small', {}, 'Raten lohnt sich nicht'))),
     ),

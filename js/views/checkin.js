@@ -2,7 +2,7 @@ import { state, save, recordAnswer, checkBadges, dayStr } from '../store.js';
 import { CHECKIN_ITEMS, CHECKIN_SELF } from '../data/checkin.js';
 import { GRAMMAR, grammarById } from '../data/topics.js';
 import { SECTIONS } from '../data/vocab.js';
-import { fill, h, task, shuffle, checkTyped, ref } from '../ui.js';
+import { fill, h, task, shuffle, checkTyped, ref, emptyHint } from '../ui.js';
 import { recommendations } from '../reco.js';
 import { enterFocus, exitFocus, quizHead, actionBar, liftActions, nextButton } from '../quiz.js';
 
@@ -84,7 +84,7 @@ function run(app) {
       const submit = () => {
         if (answered) return;
         const r = checkTyped(input.value, it.a);
-        if (r.empty) { input.focus(); return; }
+        if (r.empty) { emptyHint(input); return; }
         input.classList.add(r.ok ? 'right' : 'wrong');
         done(r.ok, r.hint, input.value);
       };

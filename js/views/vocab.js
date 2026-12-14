@@ -1,6 +1,6 @@
 import { state, save, recordAnswer, vocabResult, sectionStats, dayNum, dueCount, topicLevel } from '../store.js';
 import { VOCAB, SECTIONS } from '../data/vocab.js';
-import { fill, h, task, shuffle, checkTyped, levelDots } from '../ui.js';
+import { fill, h, task, shuffle, checkTyped, levelDots, emptyHint } from '../ui.js';
 import { accentBar } from './checkin.js';
 import { lineBadge } from '../lines.js';
 import { enterFocus, exitFocus, quizHead, actionBar, liftActions, nextButton } from '../quiz.js';
@@ -142,7 +142,7 @@ export function renderSession(app, mode, secsStr) {
       const submit = () => {
         if (answered) return;
         const r = checkTyped(input.value, answersFor(v), { needArticle: true });
-        if (r.empty) { input.focus(); return; }
+        if (r.empty) { emptyHint(input); return; }
         input.classList.add(r.ok ? 'right' : 'wrong');
         finish(r.ok, r.hint, r.kind === 'article' ? 'Fast! Lerne Substantive immer mit Artikel:' : 'Fast! Achte auf Akzente und ñ:');
       };

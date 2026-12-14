@@ -118,6 +118,24 @@ export function renderText(app, id) {
   let qhead = makeHead();
   enterFocus();
 
+  // Abspielen immer erreichbar: kleiner Knopf links in der Aktionsleiste, steuert den Player oben
+  const pl = player(text);
+  const miniIco = h('span', { 'aria-hidden': 'true' }, '▶');
+  const miniTxt = h('span', { class: 'lm-text' }, 'Nochmal hören');
+  const mini = h('button', { class: 'btn listen-mini', type: 'button', 'aria-label': 'Hörtext abspielen', onclick: () => {
+    const playing = pl.querySelector('.play.playing');
+    (playing || pl.querySelector('.play.primary')).click();
+  } }, miniIco, miniTxt);
+  const syncMini = () => {
+    const on = !!pl.querySelector('.play.playing');
+    mini.classList.toggle('playing', on);
+    miniIco.textContent = on ? '■' : '▶';
+    miniTxt.textContent = on ? 'Stopp' : 'Nochmal hören';
+    mini.setAttribute('aria-label', on ? 'Hörtext anhalten' : 'Hörtext abspielen');
+  };
+  new MutationObserver(syncMini).observe(pl, { subtree: true, attributes: true, attributeFilter: ['class'] });
+  bar.lead(mini);
+
   app.append(
     qhead,
     h('header', { class: 'page-head' },
@@ -126,7 +144,7 @@ export function renderText(app, id) {
       h('p', { class: 'level-line' }, h('span', { class: `dot d${lvl}`, style: '--lc:#C8236A' }), `${LEVELS[lvl].es}: ${LEVELS[lvl].de}`)),
     h('section', { class: 'panel listen' },
       task('Escucha.', 'Hör zu.'),
-      player(text),
+      pl,
       h('details', { class: 'how', open: true }, h('summary', {}, 'Wörterhilfe'),
         h('dl', { class: 'notes' }, text.notes.map(([es, de]) => [h('dt', {}, es), h('dd', {}, de)]).flat()))),
     stagesBox,
@@ -139,6 +157,7 @@ export function renderText(app, id) {
     const items = text.q[st.key].map((it) => (it.t === 'mc' ? { ...it, shown: shuffle(it.o) } : it));
     const fb = h('div', { class: 'feedback', 'aria-live': 'polite' });
     const answers = new Map();
+    const clearPending = () => { if (fb.dataset.pending && answers.size === items.length) { delete fb.dataset.pending; fill(fb); fb.className = 'feedback'; } };
     const qs = items.map((it, k) => {
       const box = h('div', { class: 'hq' }, h('p', { class: 'hq-q', html: it.q.replace('___', '<span class="blank">___</span>') }));
       if (it.t === 'mc') {
@@ -147,18 +166,18 @@ export function renderText(app, id) {
             if (box.dataset.done) return;
             box.querySelectorAll('.opt').forEach((b) => b.classList.remove('sel'));
             e.currentTarget.classList.add('sel');
-            answers.set(k, o);
+            answers.set(k, o); clearPending();
           },
         }, o))));
       } else {
-        const inp = h('input', { type: 'text', class: 'answer', autocomplete: 'off', 'aria-label': 'Antwort', oninput: (e) => answers.set(k, e.target.value) });
+        const inp = h('input', { type: 'text', class: 'answer', autocomplete: 'off', 'aria-label': 'Antwort', oninput: (e) => { answers.set(k, e.target.value); clearPending(); } });
         box.append(inp);
       }
       return box;
     });
     const check = h('button', {
       class: 'btn primary', onclick: () => {
-        if (answers.size < items.length) { fill(fb, h('p', {}, 'Beantworte erst alle Fragen dieser Stufe.')); fb.className = 'feedback hint'; return; }
+        if (answers.size < items.length) { fill(fb, h('p', {}, 'Beantworte erst alle Fragen dieser Stufe.')); fb.className = 'feedback hint'; fb.dataset.pending = '1'; return; }
         let right = 0;
         items.forEach((it, k) => {
           const box = qs[k];

@@ -14,7 +14,7 @@ function summaryOf(s) {
 export function render(app) {
   const out = h('div', { class: 'export-out' });
   const importMsg = h('div', { 'aria-live': 'polite' });
-  const field = h('textarea', { rows: 3, placeholder: 'Link oder Code hier einfügen', 'aria-label': 'Link oder Code' });
+  const field = h('textarea', { rows: 3, placeholder: 'Link oder Code hier einfügen', 'aria-label': 'Link oder Code', oninput: () => importMsg.replaceChildren() });
 
   app.append(
     h('section', { class: 'panel' },

@@ -28,6 +28,13 @@ export const task = (es, de) => h('div', { class: 'task' },
   h('span', { class: 'task-ico', 'aria-hidden': 'true', html: TASK_ICON }),
   h('p', {}, h('span', { class: 'es' }, es), h('span', { class: 'sep' }, ' | '), h('span', { class: 'de' }, de)));
 
+/** Leere Antwort abgeschickt: Feld wackelt kurz, Platzhalter sagt, was zu tun ist (statt stillem Fokus) */
+export function emptyHint(input, text = 'Schreib zuerst deine Antwort hier hinein.') {
+  input.placeholder = text;
+  input.classList.remove('nudge'); void input.offsetWidth; input.classList.add('nudge');
+  input.focus();
+}
+
 export const ref = (r) => h('span', { class: 'ref' }, `[→ ${r}]`);
 
 export function shuffle(arr) {

@@ -10,7 +10,7 @@ import { EX2, needRe } from '../data/exercises2.js';
 import { checkSentence as findErrors, COMPARE, COMPARE_ALL } from '../satzcheck.js';
 import { checkSpanish, LT_MESSAGES, ltConsent, setLtConsent, explain } from '../languagetool.js';
 import { GRAMMAR, grammarById } from '../data/topics.js';
-import { fill, h, task, shuffle, checkTyped, clean, ref } from '../ui.js';
+import { fill, h, task, shuffle, checkTyped, clean, ref, emptyHint } from '../ui.js';
 import { lineBadge } from '../lines.js';
 import { enterFocus, exitFocus, quizHead, actionBar, liftActions, nextButton } from '../quiz.js';
 
@@ -228,7 +228,7 @@ const RENDER = {
     const submit = () => {
       if (isAnswered()) return;
       const r = checkTyped(input.value, it.a);
-      if (r.empty) { input.focus(); return; }
+      if (r.empty) { emptyHint(input); return; }
       input.classList.add(r.ok ? 'right' : 'wrong');
       finish(r.ok, r.hint, r.ok && !r.hint ? null : it.a[0]);
     };
@@ -311,7 +311,7 @@ const RENDER = {
     const submit = () => {
       if (isAnswered()) return;
       const r = checkSentence(input.value, it.a);
-      if (r.empty) { input.focus(); return; }
+      if (r.empty) { emptyHint(input); return; }
       input.classList.add(r.ok ? 'right' : 'wrong');
       finish(r.ok, r.hint, r.ok && !r.hint ? null : (r.expected || it.a[0]), { note: it.de ? `Hinweis: ${it.de}` : null });
     };
@@ -340,7 +340,7 @@ const RENDER = {
     const submit = () => {
       if (isAnswered()) return;
       const r = checkSentence(input.value, it.a);
-      if (r.empty) { input.focus(); return; }
+      if (r.empty) { emptyHint(input); return; }
       input.classList.add(r.ok ? 'right' : 'wrong');
       finish(r.ok, r.hint, r.ok && !r.hint ? null : it.a[0]);
     };

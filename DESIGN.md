@@ -6,6 +6,7 @@ Leitidee: **Red de metro.** Die Unidad heißt „Mi mundo y yo“ und dreht sich
 - **Linien** (Farbe trägt Bedeutung, nicht Dekoration): H Hörverstehen `#C8236A`, V Vocabulario `#1F5FBF`, G Gramática `#C46200`, T Textproducción `#14905A`.
 - **Text in Linienfarbe** nutzt dunklere Töne, damit kleine Schrift mind. 4,5 : 1 Kontrast hat: `--G-ink #A65300`, `--T-ink #0E6B42`; Erfolgsfarbe `--ok #0E6B42`. Die hellen Linienfarben bleiben für Linien, Punkte, Balken und Badges.
 - **Grundfarben:** Bahnsteig `#F4F6F9`, Fläche `#FFFFFF`, Tinte/Schild `#16213E`, gedämpft `#5B6478`, Schiene `#D5DAE3`, Signalgelb `#FFC72C` (nur XP, Racha, Tagesziel).
+- **Ziffern:** Im Fließtext kommen 0–9 aus Barlow (Schrift `Ziffern`, `unicode-range`), weil die Null von Atkinson einen Schrägstrich hat und mit 9/θ verwechselt wurde.
 - **Schrift:** Barlow Condensed 600/700 für Überschriften, Stationsnamen und Zahlen (Beschilderung); Atkinson Hyperlegible für Fließtext und Aufgaben (gut lesbar, klare Unterscheidung ähnlicher Buchstaben). Beide selbst gehostet (SIL OFL), keine externen Anfragen.
 - **Stationen:** 0 = leerer Ring, 1 = dicker Ring, 2 = halb gefüllt, 3 = gefüllt (dominado).
 - Satzschreibweise, keine Versal-Labels, keine Mittelpunkt-Ketten in Metadaten.
@@ -46,3 +47,6 @@ Gemeinsamer Rahmen in `js/quiz.js`, genutzt von Grammatik-Übungen, Vokabeln (au
 ## Erinnerung an „Guardar“
 
 - Auf der Startseite erscheint ein gelber Hinweis, sobald es etwas zu verlieren gibt (ab 50 XP) und noch nie gesichert wurde, seit dem letzten Sichern 150 XP dazukamen oder es 7 Tage her ist. Gesichert gilt, sobald Link, Code oder Datei erzeugt wurde (`state.saved`).
+
+- Hören: Links in der Aktionsleiste steht immer „Nochmal hören“, damit niemand für den Player nach oben scrollen muss.
+- Leere Antwort abgeschickt: Feld wackelt, Platzhalter sagt, was zu tun ist (`emptyHint`). Hinweise wie „Beantworte erst alle Fragen“ verschwinden, sobald sie erledigt sind.
