@@ -248,7 +248,7 @@ function award(id) {
 }
 
 export function checkBadges() {
-  if (state.stats.answers >= 1) award('primer-paso');
+  if (state.stats.correct >= 1) award('primer-paso');
   if (state.checkin) award('checkin');
   if (xpToday() >= DAILY_GOAL) award('meta');
   if (state.streak.best >= 3) award('racha3');

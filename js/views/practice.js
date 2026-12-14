@@ -87,7 +87,7 @@ export function renderPractice(app, topic, pasoStr) {
   if (!items.length) { app.append(h('section', { class: 'panel' }, h('p', {}, 'Für diesen Schritt gibt es hier noch keine Aufgaben.'), h('a', { class: 'btn', href: `#/gramatica/${topic}` }, 'Zur Station'))); return; }
   const queue = items.map((it) => ({ it, retry: false }));
   const total = items.length;
-  let n = 0, right = 0, xpSum = 0;
+  let n = 0, right = 0, xpSum = 0, peeked = 0;
   const wrongTopics = new Set();
   let lastInput = null;
 
@@ -106,7 +106,10 @@ export function renderPractice(app, topic, pasoStr) {
       if (answered) return;
       answered = true;
       body.querySelectorAll('button:not(.keep), input, select, textarea').forEach((b) => { b.disabled = true; });
-      if (!retry) {
+      if (opts.peek) {
+        // Beispiel angeschaut, ohne zu antworten: zählt weder als richtig noch als Versuch
+        peeked++; wrongTopics.add(it.topic);
+      } else if (!retry) {
         n++;
         xpSum += recordAnswer({ topic: it.topic, correct: ok, hint });
         if (ok) right++;
@@ -146,7 +149,7 @@ export function renderPractice(app, topic, pasoStr) {
   const summary = () => {
     const pct = n ? Math.round((right / n) * 100) : 0;
     const lvl = mix ? null : topicLevel(topic);
-    if (!mix) {
+    if (!mix && n > 0) {
       state.pasos ||= {};
       const rec = (state.pasos[topic] ||= {});
       rec[paso] = Math.max(rec[paso] ?? 0, pct);
@@ -156,10 +159,10 @@ export function renderPractice(app, topic, pasoStr) {
     app.append(
       mix ? null : pasoRail(topic, paso),
       h('section', { class: 'panel' },
-        h('h1', {}, pct >= 80 ? '¡Muy bien!' : pct >= 50 ? '¡Bien!' : '¡Sigue así!'),
-        h('p', { class: 'big-num' }, `${right} / ${n}`, h('small', {}, ' beim ersten Versuch richtig')),
-        h('p', {}, `+${xpSum} XP`),
-        !mix ? h('p', { class: 'small' }, pct >= 80
+        h('h1', {}, !n ? 'Noch nichts geschrieben' : pct >= 80 ? '¡Muy bien!' : pct >= 50 ? '¡Bien!' : '¡Sigue así!'),
+        n ? h('p', { class: 'big-num' }, `${right} / ${n}`, h('small', {}, ' beim ersten Versuch richtig')) : h('p', {}, 'Du hast nur Beispiele angeschaut. Das zählt nicht, es gibt keine Punkte und das Ergebnis dieses Schritts bleibt unverändert.'),
+        n ? h('p', {}, `+${xpSum} XP`) : null,
+        !mix && n ? h('p', { class: 'small' }, pct >= 80
           ? (nextPaso ? `Paso ${paso} sitzt. Weiter geht es mit „${PASOS[nextPaso].es}“: ${PASOS[nextPaso].what}.` : 'Du kannst schon eigene Sätze schreiben. Wiederhole die Station in ein paar Tagen.')
           : `Für den nächsten Schritt solltest du hier etwa 80 % schaffen. Mach den Paso noch einmal, die Aufgaben werden neu gemischt.`) : null,
         lvl != null ? h('p', { class: 'level-line' }, h('span', { class: `dot d${lvl}`, style: '--lc:#C46200' }), `${LEVELS[lvl].es}: ${LEVELS[lvl].de}`) : null,
@@ -512,7 +515,7 @@ const RENDER = {
 
     body.append(h('p', { class: 'question' }, it.q), ta, h('div', { class: 'row space' }, wc), tips, stage, btnRow);
     btnRow.append(h('button', { class: 'btn primary', onclick: submit }, 'Prüfen'),
-      h('button', { class: 'btn', onclick: () => finish(false, false, h('b', {}, it.model), { label: 'Beispiel: ' }) }, 'Beispiel zeigen'));
+      h('button', { class: 'btn', onclick: () => finish(false, false, h('b', {}, it.model), { label: 'Beispiel: ', peek: true, note: 'Diese Aufgabe zählt nicht. Schreib beim nächsten Mal einen eigenen Satz, dann bekommst du Punkte.' }) }, 'Beispiel zeigen'));
     return { instr: task('Escribe.', 'Schreib selbst. Die Seite sucht typische Fehler, dann vergleichst du mit einem Beispiel.') };
   },
 };
