@@ -31,7 +31,7 @@ const ROUTES = [
   [/^schreiben\/([\w-]+)$/, schreiben.renderTask],
   [/^progreso$/, progress.render],
   [/^jetzt$/, () => jetzt.start()],
-  [/^probeklausur$/, probe.render],
+  // Probeklausur vorübergehend deaktiviert (Überarbeitung läuft auf dem Branch): [/^probeklausur$/, probe.render],
   [/^guardar$/, saveView.render],
   [/^laden\/(.+)$/, saveView.renderLoad],
 ];
