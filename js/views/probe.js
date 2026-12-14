@@ -2,13 +2,14 @@
 // Rückmeldung gibt es erst nach dem Abgeben (oder wenn die Zeit abläuft); die Auswertung verweist auf passende Stationen.
 import { state, save, dayStr, addXP, checkBadges, topicLevel } from '../store.js';
 import { TEXTS } from '../data/hoeren.js';
-import { PROBE_MINUTES, PROBE_WG, PROBE_WRITE } from '../data/probe.js';
+import { PROBE_MINUTES, PROBE_WG, PROBE_WRITE, PROBE_HEAR_CHECK } from '../data/probe.js';
 import { grammarById } from '../data/topics.js';
 import { checkSentence, plausibility } from '../satzcheck.js';
 import { h, task, shuffle, checkTyped, fill } from '../ui.js';
 import { lineBadge } from '../lines.js';
 import { enterFocus, exitFocus } from '../quiz.js';
 
+const pts = (n) => (n === 1 ? '1 Punkt' : `${n} Punkte`);
 const mmss = (s) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
 const wordCount = (t) => (t.trim().match(/\p{L}+/gu) || []).length;
 const typed = (label, extra = {}) => h('input', { type: 'text', class: 'answer', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'aria-label': label, ...extra });
@@ -53,7 +54,7 @@ function exam(app) {
 
   // ----- Teil 1: Hören -----
   const text = pickText();
-  const qs = ['global', 'selektiv', 'detail'].flatMap((k) => text.q[k]);
+  const STAGES = [['global', 'Comprensión global', 'Worum geht es?'], ['selektiv', 'Comprensión selectiva', 'Einzelne Informationen'], ['detail', 'Comprensión detallada', 'Details']];
   let plays = 0, audio = null;
   const status = h('span', { class: 'play-status', 'aria-live': 'polite' }, 'Noch nicht gehört. Du darfst den Text zweimal hören.');
   const label = () => (audio ? '■ Stopp' : plays >= 2 ? 'Zweimal gehört' : plays === 1 ? '▶ Zum 2. Mal abspielen' : '▶ Hörtext abspielen');
@@ -82,29 +83,48 @@ function exam(app) {
   stopAudio = stopNow;
   sync();
 
-  const hearBox = qs.map((it, k) => {
-    const box = h('div', { class: 'hq' }, h('p', { class: 'hq-q', html: `<b>${k + 1}.</b> ` + it.q.replace('___', '<span class="blank">___</span>') }));
-    let get;
-    if (it.t === 'mc') {
-      let val = '';
-      const opts = shuffle(it.o).map((o) => h('button', { type: 'button', class: 'opt', onclick: (e) => {
-        val = o; box.querySelectorAll('.opt').forEach((b) => b.classList.remove('sel')); e.currentTarget.classList.add('sel');
-      } }, o));
-      box.append(h('div', { class: 'options' }, opts));
-      get = () => val;
-      units.push({ part: 'h', label: it.q.replace(/ \| .*$/, ''), given: get, sol: it.o[0], topic: 'hoeren:' + text.id, grade: () => ({ ok: get() === it.o[0] }) });
-    } else {
-      const inp = track(typed('Antwort'));
-      box.append(inp);
-      get = () => inp.value;
-      units.push({ part: 'h', label: it.q.replace('___', '…'), given: get, sol: it.a[0], topic: 'hoeren:' + text.id, grade: () => checkTyped(get(), it.a) });
+  let qn = 0;
+  const hearBox = STAGES.map(([key, es, de]) => {
+    const wrap = h('div', { class: 'probe-task' }, h('h3', {}, `${es} `, h('span', { class: 'de-sub' }, de)));
+    const before = units.length;
+    for (const it of text.q[key]) {
+      const k = qn++;
+      const box = h('div', { class: 'hq' }, h('p', { class: 'hq-q', html: `<b>${k + 1}.</b> ` + it.q.replace('___', '<span class="blank">___</span>') }));
+      if (it.t === 'mc') {
+        let val = '';
+        const opts = shuffle(it.o).map((o) => h('button', { type: 'button', class: 'opt', onclick: (e) => {
+          val = o; box.querySelectorAll('.opt').forEach((b2) => b2.classList.remove('sel')); e.currentTarget.classList.add('sel');
+        } }, o));
+        box.append(h('div', { class: 'options' }, opts));
+        units.push({ part: 'h', label: it.q.replace(/ \| .*$/, ''), given: () => val, sol: it.o[0], topic: 'hoeren:' + text.id, grade: () => ({ ok: val === it.o[0] }) });
+      } else {
+        const inp = track(typed('Antwort'));
+        box.append(inp);
+        units.push({ part: 'h', label: it.q.replace('___', '…'), given: () => inp.value, sol: it.a[0], topic: 'hoeren:' + text.id, grade: () => checkTyped(inp.value, it.a) });
+      }
+      wrap.append(box);
     }
-    return box;
+    if (key === 'detail' && PROBE_HEAR_CHECK[text.id]) {
+      const c = PROBE_HEAR_CHECK[text.id];
+      const box = h('div', { class: 'hq' }, h('p', { class: 'hq-q' }, h('b', {}, `${++qn}. `), c.q));
+      const cbs = [];
+      shuffle(c.options).forEach(([label, truth]) => {
+        const cb = h('input', { type: 'checkbox' });
+        box.append(h('label', { class: 'can-wrap probe-check' }, cb, h('span', {}, label)));
+        units.push({ part: 'h', label: `„${label}“`, given: () => (cb.checked ? 'angekreuzt' : 'nicht angekreuzt'), sol: truth ? 'trifft zu (ankreuzen)' : 'trifft nicht zu (nicht ankreuzen)', topic: 'hoeren:' + text.id, grade: () => ({ ok: cbs.some((x) => x.checked) && cb.checked === truth }) });
+        cbs.push(cb);
+      });
+      wrap.append(box);
+    }
+    wrap.firstChild.append(h('span', { class: 'probe-pts' }, ` ${pts(units.length - before)}`));
+    return wrap;
   });
 
   // ----- Teil 2: Wortschatz und Grammatik -----
   const wgBoxes = PROBE_WG.map((t, ti) => {
-    const sec = h('div', { class: 'probe-task' }, h('h3', {}, `${String.fromCharCode(65 + ti)}`), task(t.es, t.de));
+    const u0 = units.length;
+    const head3 = h('h3', {}, `${ti + 1}`);
+    const sec = h('div', { class: 'probe-task' }, head3, task(t.es, t.de));
     const body = h('div', { class: 'probe-items' });
     if (t.kind === 'sel') {
       if (t.id === 'ort') body.append(h('p', { class: 'probe-bank' }, t.bank.join(' · ')));
@@ -158,6 +178,7 @@ function exam(app) {
       });
     }
     sec.append(body);
+    head3.append(h('span', { class: 'probe-pts' }, ` ${pts(units.length - u0)}`));
     return sec;
   });
 
@@ -201,6 +222,8 @@ function exam(app) {
     h('section', { class: 'panel probe-sec' },
       h('h2', {}, lineBadge('T', 'small'), 'Teil 3: Schreiben ', h('span', { class: 'de-sub' }, 'Producción de textos')),
       task(PROBE_WRITE.es, PROBE_WRITE.de),
+      h('p', {}, h('b', {}, PROBE_WRITE.situacion)),
+      h('p', { class: 'probe-bank' }, h('b', {}, 'Escribe sobre estos temas: '), PROBE_WRITE.temas),
       h('p', { class: 'small' }, h('b', {}, 'Schreib mindestens ' + PROBE_WRITE.min + ' Wörter.'), ' Sprich Lucas mit „tú“ an und gliedere deine Nachricht (Anrede, Inhalt, Gruß).'),
       h('ol', { class: 'points' }, PROBE_WRITE.points.map((p) => h('li', {}, p.de))),
       area, h('p', { class: 'wc-row' }, wc)),

@@ -695,3 +695,5 @@ body.typing .write-split textarea.write { height: auto; min-height: 200px; }
 .cloze-text { margin: 0 0 10px; line-height: 2.4; }
 .probe-sec .play { min-height: 52px; font-size: 1.05rem; }
 .write-area { width: 100%; }
+.probe-pts { font-family: var(--text); font-size: .85rem; font-weight: 400; color: var(--muted); }
+.probe-check { display: flex; align-items: center; gap: 10px; min-height: 44px; }
