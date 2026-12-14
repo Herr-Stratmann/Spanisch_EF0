@@ -157,6 +157,14 @@ export function renderTask(app, id) {
         tk.points.map((p, i) => helpBox(i, `${i + 1}. ${p.de}`, p))));
   }
 
+  // ---------- Geteilte Ansicht für Schritt 3 und 4 ----------
+  // Beim Verbessern und Überprüfen muss der eigene Text sichtbar bleiben: Auf dem iPad steht er links und
+  // bleibt beim Scrollen stehen, rechts laufen Anleitung, Textlupe und Checklisten. Schmal: angeheftet oben.
+  const split = (headPanel, sideNodes) => h('div', { class: 'write-split' },
+    h('div', { class: 'split-head' }, headPanel),
+    h('section', { class: 'panel split-text', 'aria-label': 'Dein Text' }, h('p', { class: 'split-label' }, 'Dein Text'), editor),
+    h('div', { class: 'split-side' }, sideNodes));
+
   // ---------- Schritt 3: Mejorar (Textlupe) ----------
   function improveStep() {
     const lupe = h('div', { class: 'lupe', 'aria-live': 'polite' });
@@ -183,12 +191,10 @@ export function renderTask(app, id) {
         h('p', { class: 'muted small' }, 'Die Textlupe zeigt Ideen, keine Fehler. Ob alles richtig ist, prüfst du im nächsten Schritt.'));
     };
     listeners.add(draw); draw();
-    return h('div', { class: 'write-grid' },
+    return split(
       h('section', { class: 'panel' },
-        stepHead(2, 'Mejora tu texto.', 'Verbessere deinen Text.', 'Die Textlupe zeigt, womit dein Text besser wird, passend zu dieser Aufgabe. Sie aktualisiert sich, während du schreibst.'),
-        editor,
-        nextBtn(3, 'Weiter: Text überprüfen')),
-      h('aside', { class: 'panel' }, lupe));
+        stepHead(2, 'Mejora tu texto.', 'Verbessere deinen Text.', 'Die Textlupe zeigt, womit dein Text besser wird, passend zu dieser Aufgabe. Sie aktualisiert sich, während du schreibst.')),
+      [h('section', { class: 'panel' }, lupe), nextBtn(3, 'Weiter: Text überprüfen')]);
   }
 
   // ---------- Schritt 4: Revisar ----------
@@ -284,10 +290,9 @@ export function renderTask(app, id) {
           TASKS[idx + 1] ? h('a', { class: 'btn primary', href: `#/schreiben/${TASKS[idx + 1].id}` }, `Nächste Aufgabe: ${TASKS[idx + 1].title}`) : null));
     };
 
-    return [
+    return split(
       h('section', { class: 'panel' },
-        stepHead(3, 'Revisa tu texto.', 'Überprüfe deinen Text.', 'Prüf zuerst den Inhalt, dann die Sprache. Verbessere direkt im Textfeld.'),
-        editor),
+        stepHead(3, 'Revisa tu texto.', 'Überprüfe deinen Text.', 'Prüf zuerst den Inhalt, dann die Sprache. Verbessere direkt im Textfeld.')), [
       h('section', { class: 'panel review' },
         h('h3', {}, 'A Contenido ', h('span', { class: 'de-sub' }, 'Hast du alle Punkte bearbeitet?')),
         contentList),
@@ -303,7 +308,7 @@ export function renderTask(app, id) {
         selfList,
         h('div', { class: 'row' }, h('button', { class: 'btn primary', onclick: finish }, 'Aufgabe abschließen')),
         done),
-    ];
+    ]);
 
     function ltItem(m, k, stale) {
       const ex = explain(m, lt.text);
