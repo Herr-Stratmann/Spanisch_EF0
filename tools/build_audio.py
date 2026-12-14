@@ -3,7 +3,7 @@
 
 Aufruf:  python3 tools/build_audio.py <ordner-mit-spuren>
 Erwartet im Ordner die Spuren als <text>-<sprecher>.mp3 (Namen wie in tools/audio-manifest.json).
-Schneidet jede Spur an Pausen ≥ 1 s in einzelne Sätze, setzt die Gespräche in der richtigen
+Schneidet jede Spur an Pausen ≥ 1,3 s (die Sprechpausen sind 1,5 s; kürzere Pausen innerhalb eines Satzes bleiben erhalten) in einzelne Sätze, setzt die Gespräche in der richtigen
 Reihenfolge zusammen und schreibt audio/<text>.mp3 (normal) und audio/<text>-lento.mp3 (langsam, 80 %).
 Benötigt ffmpeg.
 """
@@ -17,7 +17,7 @@ def run(*args):
     return subprocess.run(args, check=True, capture_output=True, text=True)
 
 def split(track: Path, tmp: Path):
-    out = run('ffmpeg', '-hide_banner', '-i', str(track), '-af', 'silencedetect=noise=-40dB:d=1.0', '-f', 'null', '-').stderr
+    out = run('ffmpeg', '-hide_banner', '-i', str(track), '-af', 'silencedetect=noise=-40dB:d=1.3', '-f', 'null', '-').stderr
     starts = [float(x) for x in re.findall(r'silence_start: ([\d.]+)', out)]
     ends = [float(x) for x in re.findall(r'silence_end: ([\d.]+)', out)]
     dur = float(run('ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', str(track)).stdout)
