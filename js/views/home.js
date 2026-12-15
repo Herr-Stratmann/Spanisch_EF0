@@ -101,6 +101,7 @@ export function render(app) {
         h('span', { class: 'line-card-foot' }, h('span', {}, l.done), l.next ? h('b', {}, `${l.next.label} ›`) : h('b', {}, '¡Todo dominado!')));
     })),
     h('p', { class: 'home-links' },
+      h('a', { href: '#/probeklausur' }, 'Probeklausur'),
       h('a', { href: '#/checkin' }, state.checkin ? `Check-in wiederholen (zuletzt ${state.checkin.date.split('-').reverse().join('.')})` : 'Check-in machen'),
       h('a', { href: '#/guardar' }, 'Fortschritt sichern')),
   );
