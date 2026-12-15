@@ -699,3 +699,8 @@ body.typing .write-split textarea.write { height: auto; min-height: 200px; }
 .probe-check { display: flex; align-items: center; gap: 10px; min-height: 44px; }
 
 .probe-warn { margin: 0 0 12px; padding: 10px 12px; border-left: 4px solid #c8102e; background: #fdf0f0; border-radius: 0 6px 6px 0; }
+
+.probe-card { margin: 0 0 12px; padding: 10px 14px; border: 2px solid var(--ink, #1b2733); border-radius: 8px; max-width: 360px; }
+.probe-card ul { margin: 4px 0 0; padding-left: 18px; }
+.probe-line.stack input.answer { width: 100%; max-width: 560px; }
+.probe-line.stack .question { font-size: 1rem; margin: 0 0 4px; }

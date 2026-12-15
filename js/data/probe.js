@@ -1,104 +1,85 @@
 // Probeklausur: ein Eintrag mit drei Teilen (Hören, Wortschatz und Grammatik, Schreiben), eigene Situationen.
+// Umfang und Aufbau orientieren sich an einer Klausur zu Unidad 1 (fünf kurze Grammatikaufgaben, ein Schreibauftrag mit Punkten je Inhalt).
 // Bewusst weit weg von den Vorschlägen zur Leistungsmessung (Briefing 3.2): keine Selbstvorstellung mit Leitpunktkatalog,
 // kein Gespräch über Alter, Geschwister und Wohnviertel, keine Wochenendpläne mit querer/poder/tener que/ir,
 // kein Städteblog zu hay/ser/estar, kein Surfschul-Text zu Possessiven, kein Geburtstagsdialog.
-// Die Aufgaben kommen in den Übungen nicht vor (neue Texte, neue Formate). Der Hörteil nutzt die vorhandenen MP3s und ihre Fragen.
+// Die Aufgaben kommen in den Übungen nicht vor (neue Texte, neue Formate). Der Hörtext steht in probe-hoeren.js.
 
-export const PROBE_MINUTES = 90;
-
-// ---------- Teil 1: zusätzliche Aufgabe je Hörtext (Detailverstehen: ankreuzen, was zutrifft) ----------
-export const PROBE_HEAR_CHECK = {
-  polideportivo: { q: 'Was gibt es im Sportzentrum? Kreuze an, was zutrifft.', options: [['einen Tanzkurs', true], ['ein Schwimmbad', true], ['ein neues Fitnessstudio', true], ['ein Konzert', false], ['ein Turnier', false], ['ein Café', false]] },
-  valencia: { q: 'Was kommt in der Führung vor? Kreuze an, was zutrifft.', options: [['ein Museum', true], ['ein botanischer Garten', true], ['die Strandpromenade', true], ['ein Einkaufszentrum', false], ['ein Stadion', false], ['ein Kino', false]] },
-  fotos: { q: 'Wer oder was ist auf den Fotos zu sehen? Kreuze an, was zutrifft.', options: [['Ainhoas Cousine', true], ['der Freund der Cousine', true], ['ein Hund', true], ['Ainhoas Tante', true], ['Ainhoas Großmutter', false], ['Ainhoas Schwester', false], ['eine Katze', false]] },
-  bar: { q: 'Was bestellen Lucía und Diego? Kreuze an, was zutrifft.', options: [['eine Zitronenlimonade', true], ['einen Kaffee', true], ['ein Käsebrötchen', true], ['Tintenfischringe', true], ['Wasser', false], ['Eis', false], ['Pizza', false]] },
-  encuesta: { q: 'Was machen die drei in ihrer Freizeit? Kreuze an, was zutrifft.', options: [['Basketball spielen', true], ['lesen', true], ['Gedichte schreiben', true], ['in einer Band singen', true], ['tanzen', false], ['Fußball spielen', false], ['ins Kino gehen', false]] },
-};
+export const PROBE_MINUTES = 75;
 
 // ---------- Teil 2: Wortschatz und Grammatik ----------
-// Typen: sel (Auswahl aus Liste), gap (tippen), cloze (Text mit {Lösung|Hinweis}, optional bank), fix (Satz verbessern),
-//        forma (Satz aus Bausteinen), tr (umformen)
-// topic = Grammatik-Station (Verweis in der Auswertung), 'voc' = Wortschatz
+// Typen: cloze (Text mit {Lösung|Hinweis}, optional bank), tr (Eingabe mit Varianten, optional card), quest (Frage zur Antwort, 2 Punkte)
+// topic = Grammatik-Station (Verweis in der Auswertung)
 export const PROBE_WG = [
-  // --- Zahlen ---
   {
-    id: 'numtext', kind: 'cloze',
-    es: 'Escribe los números con letras.', de: 'Schreibe die Zahlen aus. In Klammern steht die Ziffer.',
-    title: 'Un día en la plaza',
-    text: 'Las entradas para el concierto cuestan {quince|15} euros, pero los jóvenes pagan solo {doce|12}. En la plaza hay {cuarenta y siete|47} tiendas y más de {quinientas|500} personas. El hotel tiene {setenta y seis|76} habitaciones y el aeropuerto está a {veintiún/veintiuno|21} kilómetros del centro.',
-    topics: ['numeros', 'numeros', 'numeros', 'numeros', 'numeros', 'numeros'],
-  },
-  // --- ser oder tener ---
-  {
-    id: 'sertener', kind: 'cloze',
-    es: '¿Ser o tener?', de: 'Ergänze das Gespräch mit der passenden Form von ser oder tener.',
-    title: 'En la exposición',
-    text: 'Marta: ¿Quién {es|ser o tener} el chico de la foto?\nIván: {Es|ser o tener} mi primo Hugo. {Es|ser o tener} muy simpático y {tiene|ser o tener} un perro muy grande.\nMarta: ¡Qué guay! ¿{Tenéis|ser o tener} más fotos del perro?\nIván: Sí, mis padres {tienen|ser o tener} muchas. Y tú, ¿{tienes|ser o tener} hambre? La exposición {es|ser o tener} larga.\nMarta: Sí, {tengo|ser o tener} mucha hambre. Mis amigos {son|ser o tener} de la clase de al lado y {tienen|ser o tener} entradas gratis para el concierto de hoy.\nIván: ¡Genial! Entonces {somos|ser o tener} cuatro para el concierto.',
-    topics: ['ser-estar-hay', 'ser-estar-hay', 'ser-estar-hay', 'e-ie', 'e-ie', 'e-ie', 'e-ie', 'ser-estar-hay', 'e-ie', 'ser-estar-hay', 'e-ie', 'ser-estar-hay'],
-  },
-  // --- ir + a ---
-  {
-    id: 'ir', kind: 'forma',
-    es: 'El verbo ir.', de: 'Schreibe zu jeder Zeile einen Satz mit ir + a + Artikel.',
-    items: [
-      ['yo / el estadio', ['Yo voy al estadio.', 'Voy al estadio.'], 'ir'],
-      ['tú / la biblioteca', ['Tú vas a la biblioteca.', 'Vas a la biblioteca.'], 'ir'],
-      ['mis primos / el aeropuerto', ['Mis primos van al aeropuerto.'], 'ir'],
-      ['nuestra profesora / el teatro', ['Nuestra profesora va al teatro.'], 'ir'],
-      ['vosotras / el puerto', ['Vosotras vais al puerto.', 'Vais al puerto.'], 'ir'],
-      ['Ana y Pedro / los conciertos', ['Ana y Pedro van a los conciertos.'], 'ir'],
-    ],
-  },
-  // --- Dialoge und Texte mit Verben ---
-  {
-    id: 'oficina', kind: 'cloze',
-    es: 'Completa el diálogo.', de: 'Ergänze das Gespräch. In Klammern steht das Verb, das du anpassen musst, oder was du brauchst.',
-    title: 'En la oficina de turismo',
-    text: 'Turista: Buenos días. {Queremos|querer} visitar la catedral. ¿{Está|estar} lejos de aquí?\nEmpleada: No, {está|estar} muy cerca. Está {al|a + el} lado {del|de + el} museo de arte.\nTurista: ¿Y {hay|ser, estar oder hay} un bar bueno por aquí?\nEmpleada: Sí, {hay|ser, estar oder hay} dos. El bar “La Plaza” {es|ser, estar oder hay} muy bonito y los bocadillos {cuestan|costar} solo cuatro euros.\nTurista: ¡Qué bien! ¿{Podemos|poder} comer allí con mis hijos?\nEmpleada: ¡Claro! Los chicos {prefieren|preferir} siempre los bocadillos de queso, ¿verdad? Y {tienen|tener} refrescos fríos.\nTurista: Perfecto, gracias. ¿Cuántos kilómetros son hasta el puerto?\nEmpleada: Son {quince|15} kilómetros.',
-    topics: ['e-ie', 'estar', 'estar', 'del-al', 'del-al', 'ser-estar-hay', 'ser-estar-hay', 'ser-estar-hay', 'o-ue', 'o-ue', 'e-ie', 'e-ie', 'numeros'],
-  },
-  {
-    id: 'festival', kind: 'cloze', bank: true,
-    es: 'Completa el texto con las palabras del cuadro.', de: 'Ergänze den Text mit den Wörtern aus dem Kasten. Jedes Wort passt genau einmal.',
-    title: 'Un día en el festival',
-    text: 'Hoy estoy en el festival de música de mi ciudad con mi familia. Hay {mucha} gente en la plaza. Mis primos son muy {divertidos}, pero mi tío Pedro es un poco {serio}. Mi madre {prefiere/quiere} la música regional, y mi padre {quiere/prefiere} bailar. {Nuestra} casa {está} lejos de aquí, por eso hoy {venimos} en coche. Las entradas {cuestan} solo tres euros.',
-    topics: ['mucho-poco', 'adjetivos', 'adjetivos', 'e-ie', 'e-ie', 'posesivos', 'estar', 'e-ie', 'o-ue'],
+    id: 'mercado', kind: 'cloze',
+    es: 'Completa el texto.', de: 'Ergänze die Adjektive und Begleiter in der richtigen Form. In Klammern steht die Grundform.',
+    title: 'El mercado de mi barrio',
+    text: 'En mi barrio hay un mercado {pequeño|pequeño}. Hay {muchos|mucho} puestos y {mucha|mucho} gente, sobre todo los sábados. Las frutas son {frescas|fresco} y las verduras son {baratas|barato}, pero hay {poca|poco} carne. Las vendedoras son {simpáticas|simpático} y los vendedores son {amables|amable}. Voy {al|a + el} mercado con mi madre. La entrada {del|de + el} mercado está en la plaza.',
+    topics: ['adjetivos', 'mucho-poco', 'mucho-poco', 'adjetivos', 'adjetivos', 'mucho-poco', 'adjetivos', 'adjetivos', 'del-al', 'del-al'],
   },
   {
     id: 'hse', kind: 'cloze',
-    es: 'Completa el texto.', de: 'Ergänze den Text mit hay oder der passenden Form von ser oder estar.',
+    es: 'Completa el texto.', de: 'Ergänze es, está, hay oder son. Jedes Wort darfst du mehrfach brauchen.',
     title: 'Mi instituto',
-    text: 'Mi instituto {es|hay, ser oder estar} bastante grande y moderno. {Está|hay, ser oder estar} en el centro de la ciudad, cerca {del|de + el} parque. En el instituto {hay|hay, ser oder estar} una biblioteca y un gimnasio. La biblioteca {es|hay, ser oder estar} muy tranquila y {está|hay, ser oder estar} al lado de la cafetería. En la cafetería {hay|hay, ser oder estar} bocadillos y refrescos. Los profesores {son|hay, ser oder estar} simpáticos, pero la profesora de Matemáticas {es|hay, ser oder estar} un poco estricta.',
-    topics: ['ser-estar-hay', 'ser-estar-hay', 'del-al', 'ser-estar-hay', 'ser-estar-hay', 'ser-estar-hay', 'ser-estar-hay', 'ser-estar-hay', 'ser-estar-hay'],
+    text: 'Mi instituto {es|ser, estar oder hay} grande y moderno. {Está|ser, estar oder hay} en el centro, al lado de un parque. En el instituto {hay|ser, estar oder hay} trescientos alumnos y {hay|ser, estar oder hay} muchos profesores. {Hay|ser, estar oder hay} una biblioteca y dos gimnasios. La biblioteca {está|ser, estar oder hay} en el primer piso. Los gimnasios {son|ser, estar oder hay} nuevos. El campo de fútbol {está|ser, estar oder hay} detrás del instituto y {hay|ser, estar oder hay} unas mesas en el patio. Mis compañeros {son|ser, estar oder hay} muy simpáticos.',
+    topics: ['ser-estar-hay', 'ser-estar-hay', 'ser-estar-hay', 'ser-estar-hay', 'ser-estar-hay', 'ser-estar-hay', 'ser-estar-hay', 'ser-estar-hay', 'ser-estar-hay', 'ser-estar-hay'],
   },
   {
-    id: 'poses', kind: 'cloze',
-    es: 'Completa la carta.', de: 'Ergänze die Possessivbegleiter. In Klammern steht, wem etwas gehört.',
-    title: 'Una carta a Marta',
-    text: 'Hola, Marta: Te escribo desde la casa de {mi|yo} tía. {Su|ella} casa es grande y {sus|ella} gatos son muy simpáticos. {Nuestros|nosotros} primos viven cerca de aquí. ¿Cómo está {tu|tú} familia? ¿Y {tus|tú} amigos? Mañana vemos a {nuestra|nosotros} profesora de Español en el museo.',
-    topics: ['posesivos', 'posesivos', 'posesivos', 'posesivos', 'posesivos', 'posesivos', 'posesivos'],
+    id: 'mercadillo', kind: 'cloze',
+    es: 'Completa el correo.', de: 'Ergänze die richtige Verbform. In Klammern steht das Verb und, wenn nötig, die Person.',
+    title: 'El mercadillo del instituto',
+    text: 'Hola Marta:\n¿Qué tal? El sábado {vamos|ir, nosotros} al mercadillo de nuestro instituto. Yo {quiero|querer} vender mis libros y mi hermano Pablo {prefiere|preferir} vender sus juegos. Mis padres {tienen que|tener que} trabajar, pero mi tía {viene|venir} con su coche. Yo {hago|hacer} tartas y Pablo y yo {probamos|probar} una receta nueva. ¿Cuánto {cuesta|costar} una tarta? Solo dos euros.\n¿{Puedes|poder, tú} venir? ¿{Queréis|querer, vosotros} ayudar? Si vosotros {venís|venir} por la mañana, {podemos|poder, nosotros} preparar todo juntos. Carlos {tiene|tener} un examen y no {puede|poder} venir. Yo {tengo que|tener que} estudiar también, pero por la tarde {salgo|salir, yo} con vosotros. ¿Qué {preferís|preferir, vosotros}: té o café? Yo {pongo|poner} las tazas.',
+    topics: ['ir', 'e-ie', 'e-ie', 'modales', 'e-ie', 'hacer', 'o-ue', 'o-ue', 'o-ue', 'e-ie', 'e-ie', 'o-ue', 'e-ie', 'o-ue', 'modales', 'hacer', 'e-ie', 'hacer'],
+  },
+  {
+    id: 'nico', kind: 'tr',
+    es: 'Corrige la información.', de: 'Raquel sagt etwas Falsches. Korrigiere mit «No, …» und mit dem passenden Possessivbegleiter und gib die richtige Information aus der Karte an.',
+    card: ['Nico', 'mochila roja', 'amigos: Pablo y Ana, de Valencia', 'ordenador de su hermana', 'profesora: Elena', 'clase en el aula 12'],
+    items: [
+      ['Raquel: Tu mochila es azul.', 'Nico:', ['No, mi mochila no es azul. Es roja.', 'No, mi mochila no es azul, es roja.', 'No, mi mochila es roja.'], 'posesivos'],
+      ['Raquel: Tus amigos son de Madrid.', 'Nico:', ['No, mis amigos no son de Madrid. Son de Valencia.', 'No, mis amigos son de Valencia.', 'No, mis amigos no son de Madrid, son de Valencia.'], 'posesivos'],
+      ['Raquel: Ese ordenador es de tu madre.', 'Nico:', ['No, no es de mi madre. Es de mi hermana.', 'No, no es el ordenador de mi madre. Es de mi hermana.', 'No, es de mi hermana.', 'No, no es de mi madre, es de mi hermana.'], 'posesivos'],
+      ['Raquel: Vuestra profesora es Carmen.', 'Nico:', ['No, nuestra profesora no es Carmen. Es Elena.', 'No, nuestra profesora es Elena.', 'No, nuestra profesora no es Carmen, es Elena.'], 'posesivos'],
+      ['Raquel: Tu clase está en el patio.', 'Nico:', ['No, mi clase no está en el patio. Está en el aula 12.', 'No, mi clase está en el aula 12.', 'No, mi clase no está en el patio. Está en el aula doce.', 'No, mi clase está en el aula doce.'], 'posesivos'],
+    ],
+  },
+  {
+    id: 'preguntas', kind: 'quest',
+    es: 'Escribe las preguntas.', de: 'Lies die Antworten und schreibe die passenden Fragen mit einem Fragewort. Für das Fragewort und für die ganze Frage gibt es je einen Punkt.',
+    items: [
+      ['Tengo catorce años.', 'Frage an einen Freund', ['¿Cuántos años tienes?'], /cuantos/, 'numeros'],
+      ['Es simpática.', 'Es geht um deine Lehrerin.', ['¿Cómo es tu profesora?', '¿Cómo es la profesora?'], /como/, 'adjetivos'],
+      ['Está al lado del instituto.', 'Es geht um das Polideportivo.', ['¿Dónde está el polideportivo?'], /donde/, 'estar'],
+      ['Hay veinte sillas.', 'Es geht um die Klasse.', ['¿Cuántas sillas hay en la clase?', '¿Cuántas sillas hay?', '¿Cuántas sillas hay en tu clase?'], /cuantas/, 'ser-estar-hay'],
+      ['Es de Marta.', 'Es geht um einen Rucksack.', ['¿De quién es la mochila?', '¿De quién es?', '¿De quién es esta mochila?'], /de quien/, 'posesivos'],
+      ['Voy al cine.', 'Frage an einen Freund', ['¿Adónde vas?', '¿A dónde vas?'], /a ?donde/, 'ir'],
+      ['Son Ana y Pablo.', 'Es geht um zwei Personen auf einem Foto.', ['¿Quiénes son?'], /quienes/, 'ser-estar-hay'],
+      ['Mi cumpleaños es en mayo.', 'Frage an einen Freund', ['¿Cuándo es tu cumpleaños?'], /cuando/, 'numeros'],
+    ],
   },
 ];
 
 // ---------- Teil 3: Schreiben ----------
 export const PROBE_WRITE = {
-  es: 'Escribe un mensaje a Lucas.', min: 100,
-  situacion: 'Lucas, un amigo de Sevilla, pasa un día en tu ciudad. Tú preparas el día y le escribes un mensaje.',
-  temas: 'encuentro – restaurante y lugar – comida y bebida – precios – después – preguntas',
-  de: 'Dein Freund Lucas aus Sevilla verbringt einen Tag in deiner Stadt. Schreib ihm eine ausführliche Nachricht, in der du den Tag vorbereitest und ihm vorschlägst, wohin ihr zum Essen geht.',
+  es: 'Escribe un chat con Lucas.', min: 80,
+  situacion: 'Lucas, un amigo de Sevilla, pasa un día en tu ciudad. Chateáis y preparáis el día. Tú escribes tus mensajes.',
+  temas: 'saludo – encuentro (hora y lugar) – restaurante (lugar) – comida y precio – preguntas – despedida',
+  de: 'Dein Freund Lucas aus Sevilla verbringt einen Tag in deiner Stadt. Ihr chattet und bereitet den Tag vor. Schreib deine Nachrichten in einem zusammenhängenden Text.',
   points: [
-    { de: 'wann und wo ihr euch trefft', ok: (t) => /\ba las?\b|\ba la una\b|por la (ma[ñn]ana|tarde)|nos vemos|quedamos/i.test(t) },
+    { de: 'Ihr begrüßt euch und fragt, wie es geht.', ok: (t) => /hola|buenos d[ií]as|buenas tardes/i.test(t) && /qu[eé] tal|c[oó]mo est[aá]s/i.test(t) },
+    { de: 'wann und wo ihr euch trefft', ok: (t) => /a las?|a la una|por la (ma[ñn]ana|tarde)|nos vemos|quedamos/i.test(t) },
     { de: 'wohin ihr zum Essen geht und wo das liegt', ok: (t) => /est[aá] (en|cerca|lejos|al lado)|cerca de|lejos de|al lado de/i.test(t) },
-    { de: 'was es dort gibt und was etwas kostet', ok: (t) => /cuest(a|an)|euros?/i.test(t) && /\bhay\b|tiene|tienen|bocadillo|tapas?|queso|jam[oó]n|calamares|refresco|caf[eé]/i.test(t) },
+    { de: 'was es dort gibt und was etwas kostet', ok: (t) => /cuest(a|an)|euros?/i.test(t) && /hay|tiene|tienen|bocadillo|tapas?|queso|jam[oó]n|calamares|refresco|caf[eé]/i.test(t) },
     { de: 'was du dort am liebsten isst oder trinkst und warum', ok: (t) => /prefiero|quiero|pido|tomo|me mola/i.test(t) && /porque|es que/i.test(t) },
-    { de: 'was ihr nach dem Essen macht', ok: (t) => /despu[eé]s|luego|por la tarde|m[aá]s tarde/i.test(t) && /vamos|podemos|hacemos|paseamos|visitamos|jugamos|voy/i.test(t) },
     { de: 'mindestens zwei Fragen an Lucas', ok: (t) => (t.match(/¿[^?¿]{3,}\?/g) || []).length >= 2 },
+    { de: 'Ihr verabschiedet euch.', ok: (t) => /hasta (luego|pronto|ma[ñn]ana|el)|adi[oó]s|un saludo|un beso|nos vemos/i.test(t) },
   ],
   selfcheck: [
     'Ich spreche Lucas mit „tú“ an (nicht „vosotros“).',
     'Verben passen zur Person (yo prefiero, el bar tiene, los bocadillos cuestan).',
     'Adjektive und Begleiter passen zum Nomen (la tapa buena, los bocadillos pequeños).',
-    'Ich habe Anrede und Gruß am Ende (Hola, Lucas … ¡Hasta luego!).',
+    'Ich begrüße Lucas und verabschiede mich am Ende (Hola, Lucas … ¡Hasta luego!).',
     'Ich habe Verbindungswörter benutzt (y, pero, porque, también, después).',
     'Akzente, ¿ … ? und ¡ … ! stimmen.',
   ],
