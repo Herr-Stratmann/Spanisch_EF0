@@ -1,14 +1,15 @@
 // Probeklausur: ein Eintrag, drei Teile (Hören, Wortschatz und Grammatik, Schreiben), Zeitlimit, keine Hilfen.
 // Rückmeldung gibt es erst nach dem Abgeben (oder wenn die Zeit abläuft); die Auswertung verweist auf passende Stationen.
-import { state, save, dayStr, addXP, checkBadges, topicLevel } from '../store.js';
-import { TEXTS } from '../data/hoeren.js';
+import { state, save, dayStr, addXP, checkBadges } from '../store.js';
+import { PROBE_TEXT } from '../data/probe-hoeren.js';
 import { PROBE_MINUTES, PROBE_WG, PROBE_WRITE } from '../data/probe.js';
 import { grammarById } from '../data/topics.js';
 import { checkSentence, plausibility } from '../satzcheck.js';
-import { h, task, shuffle, checkTyped, fill } from '../ui.js';
+import { h, task, shuffle, checkTyped, loose } from '../ui.js';
 import { lineBadge } from '../lines.js';
 import { enterFocus, exitFocus } from '../quiz.js';
 
+const pts = (n) => (n === 1 ? '1 Punkt' : `${n} Punkte`);
 const mmss = (s) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
 const wordCount = (t) => (t.trim().match(/\p{L}+/gu) || []).length;
 const typed = (label, extra = {}) => h('input', { type: 'text', class: 'answer', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'aria-label': label, ...extra });
@@ -24,22 +25,17 @@ export function render(app) {
       h('p', {}, 'Eine Klausur wie die echte, nur zum Üben. Du bekommst erst am Ende eine Auswertung und siehst dann, was du noch wiederholen solltest.')),
     h('section', { class: 'panel' },
       h('ol', { class: 'probe-parts' },
-        h('li', {}, lineBadge('H'), h('span', {}, h('b', {}, 'Hören'), h('small', {}, 'Ein Hörtext mit Fragen. Du darfst ihn zweimal hören.'))),
-        h('li', {}, lineBadge('G'), h('span', {}, h('b', {}, 'Wortschatz und Grammatik'), h('small', {}, 'Vor allem größere Grammatikaufgaben: Lückentexte, Fehler verbessern, Sätze bilden, umformen. Alles mit neuen Texten.'))),
-        h('li', {}, lineBadge('T'), h('span', {}, h('b', {}, 'Schreiben'), h('small', {}, `Ein ausführlicher Schreibauftrag mit sechs Inhaltspunkten, mindestens ${PROBE_WRITE.min} Wörter.`)))),
+        h('li', {}, lineBadge('H'), h('span', {}, h('b', {}, 'Hören'), h('small', {}, 'Ein Hörtext mit Fragen. Du darfst ihn nur zweimal hören.'))),
+        h('li', {}, lineBadge('G'), h('span', {}, h('b', {}, 'Wortschatz und Grammatik'), h('small', {}, 'Fünf Aufgaben zu den zentralen Themen: Texte mit Lücken, ser/estar/hay, Verben, Possessiva und Fragen. Alles mit neuen Texten.'))),
+        h('li', {}, lineBadge('T'), h('span', {}, h('b', {}, 'Schreiben'), h('small', {}, `Ein Chat-Schreibauftrag mit ${PROBE_WRITE.points.length} Inhaltspunkten, mindestens ${PROBE_WRITE.min} Wörter.`)))),
       h('ul', { class: 'probe-rules' },
         h('li', {}, h('b', {}, `${PROBE_MINUTES} Minuten`), ' für alles zusammen. Danach wird automatisch abgegeben.'),
+        h('li', {}, h('b', {}, 'Hörtext nur zweimal'), ': Die Wiedergabe ist technisch begrenzt. Ein Abbruch mit „Stopp“ zählt als Durchgang.'),
         h('li', {}, 'Keine Hilfen: keine Rückmeldung, keine Wörterhilfe, kein Transkript, keine Regeln.'),
         h('li', {}, 'Kopfhörer, Ruhe und Papier für Notizen helfen. Starte erst, wenn du Zeit am Stück hast.')),
       last ? h('p', { class: 'small muted' }, `Letzte Probeklausur (${last.day.split('-').reverse().join('.')}): Hören ${last.h} %, Wortschatz und Grammatik ${last.w} %, Schreiben ${last.s} %.`) : null,
       h('button', { class: 'btn primary block', onclick: () => { app.replaceChildren(); exam(app); } }, 'Probeklausur starten')),
   );
-}
-
-function pickText() {
-  // der Hörtext, den du am wenigsten geübt hast (bei Gleichstand zufällig)
-  const sorted = shuffle(TEXTS).sort((a, b) => topicLevel('hoeren:' + a.id) - topicLevel('hoeren:' + b.id));
-  return sorted[0];
 }
 
 function exam(app) {
@@ -52,8 +48,8 @@ function exam(app) {
   const track = (inp) => { inp.addEventListener('focus', () => { lastInput = inp; }); return inp; };
 
   // ----- Teil 1: Hören -----
-  const text = pickText();
-  const qs = ['global', 'selektiv', 'detail'].flatMap((k) => text.q[k]);
+  const text = PROBE_TEXT;
+  const STAGES = [['global', 'Comprensión global', 'Worum geht es?'], ['selektiv', 'Comprensión selectiva', 'Einzelne Informationen'], ['detail', 'Comprensión detallada', 'Details']];
   let plays = 0, audio = null;
   const status = h('span', { class: 'play-status', 'aria-live': 'polite' }, 'Noch nicht gehört. Du darfst den Text zweimal hören.');
   const label = () => (audio ? '■ Stopp' : plays >= 2 ? 'Zweimal gehört' : plays === 1 ? '▶ Zum 2. Mal abspielen' : '▶ Hörtext abspielen');
@@ -82,29 +78,48 @@ function exam(app) {
   stopAudio = stopNow;
   sync();
 
-  const hearBox = qs.map((it, k) => {
-    const box = h('div', { class: 'hq' }, h('p', { class: 'hq-q', html: `<b>${k + 1}.</b> ` + it.q.replace('___', '<span class="blank">___</span>') }));
-    let get;
-    if (it.t === 'mc') {
-      let val = '';
-      const opts = shuffle(it.o).map((o) => h('button', { type: 'button', class: 'opt', onclick: (e) => {
-        val = o; box.querySelectorAll('.opt').forEach((b) => b.classList.remove('sel')); e.currentTarget.classList.add('sel');
-      } }, o));
-      box.append(h('div', { class: 'options' }, opts));
-      get = () => val;
-      units.push({ part: 'h', label: it.q.replace(/ \| .*$/, ''), given: get, sol: it.o[0], topic: 'hoeren:' + text.id, grade: () => ({ ok: get() === it.o[0] }) });
-    } else {
-      const inp = track(typed('Antwort'));
-      box.append(inp);
-      get = () => inp.value;
-      units.push({ part: 'h', label: it.q.replace('___', '…'), given: get, sol: it.a[0], topic: 'hoeren:' + text.id, grade: () => checkTyped(get(), it.a) });
+  let qn = 0;
+  const hearBox = STAGES.map(([key, es, de]) => {
+    const wrap = h('div', { class: 'probe-task' }, h('h3', {}, `${es} `, h('span', { class: 'de-sub' }, de)));
+    const before = units.length;
+    for (const it of text.q[key]) {
+      const k = qn++;
+      const box = h('div', { class: 'hq' }, h('p', { class: 'hq-q', html: `<b>${k + 1}.</b> ` + it.q.replace('___', '<span class="blank">___</span>') }));
+      if (it.t === 'mc') {
+        let val = '';
+        const opts = shuffle(it.o).map((o) => h('button', { type: 'button', class: 'opt', onclick: (e) => {
+          val = o; box.querySelectorAll('.opt').forEach((b2) => b2.classList.remove('sel')); e.currentTarget.classList.add('sel');
+        } }, o));
+        box.append(h('div', { class: 'options' }, opts));
+        units.push({ part: 'h', label: it.q.replace(/ \| .*$/, ''), given: () => val, sol: it.o[0], topic: 'hoeren:' + text.id, grade: () => ({ ok: val === it.o[0] }) });
+      } else {
+        const inp = track(typed('Antwort'));
+        box.append(inp);
+        units.push({ part: 'h', label: it.q.replace('___', '…'), given: () => inp.value, sol: it.a[0], topic: 'hoeren:' + text.id, grade: () => checkTyped(inp.value, it.a) });
+      }
+      wrap.append(box);
     }
-    return box;
+    if (key === 'detail' && text.check) {
+      const c = text.check;
+      const box = h('div', { class: 'hq' }, h('p', { class: 'hq-q' }, h('b', {}, `${++qn}. `), c.q));
+      const cbs = [];
+      shuffle(c.options).forEach(([label, truth]) => {
+        const cb = h('input', { type: 'checkbox' });
+        box.append(h('label', { class: 'can-wrap probe-check' }, cb, h('span', {}, label)));
+        units.push({ part: 'h', label: `„${label}“`, given: () => (cb.checked ? 'angekreuzt' : 'nicht angekreuzt'), sol: truth ? 'trifft zu (ankreuzen)' : 'trifft nicht zu (nicht ankreuzen)', topic: 'hoeren:' + text.id, grade: () => ({ ok: cbs.some((x) => x.checked) && cb.checked === truth }) });
+        cbs.push(cb);
+      });
+      wrap.append(box);
+    }
+    wrap.firstChild.append(h('span', { class: 'probe-pts' }, ` ${pts(units.length - before)}`));
+    return wrap;
   });
 
   // ----- Teil 2: Wortschatz und Grammatik -----
   const wgBoxes = PROBE_WG.map((t, ti) => {
-    const sec = h('div', { class: 'probe-task' }, h('h3', {}, `${String.fromCharCode(65 + ti)}`), task(t.es, t.de));
+    const u0 = units.length;
+    const head3 = h('h3', {}, `${ti + 1}`);
+    const sec = h('div', { class: 'probe-task' }, head3, task(t.es, t.de));
     const body = h('div', { class: 'probe-items' });
     if (t.kind === 'sel') {
       if (t.id === 'ort') body.append(h('p', { class: 'probe-bank' }, t.bank.join(' · ')));
@@ -146,7 +161,16 @@ function exam(app) {
       });
       if (t.bank) body.append(h('p', { class: 'probe-bank' }, shuffle([...new Set(gapsOf)]).join(' · ')));
       body.append(...paras);
+    } else if (t.kind === 'quest') {
+      t.items.forEach(([a, ctx, variants, wordRe, topic], k) => {
+        const inp = track(typed('Frage', { class: 'answer wide' }));
+        body.append(h('div', { class: 'probe-line stack' },
+          h('p', { class: 'question' }, h('b', {}, `${k + 1}. `), `– ${a} `, h('span', { class: 'de-sub' }, `(${ctx})`)), inp));
+        units.push({ part: 'w', label: `Frage ${k + 1} zu „${a}“: Fragewort`, topic, sol: variants[0], given: () => inp.value, grade: () => ({ ok: wordRe.test(loose(inp.value)) }) });
+        units.push({ part: 'w', label: `Frage ${k + 1} zu „${a}“: ganze Frage`, topic, sol: variants[0], given: () => inp.value, grade: () => checkTyped(inp.value, variants) });
+      });
     } else if (t.kind === 'forma' || t.kind === 'tr') {
+      if (t.card) body.append(h('div', { class: 'probe-card' }, h('b', {}, t.card[0]), h('ul', {}, t.card.slice(1).map((c) => h('li', {}, c)))));
       t.items.forEach((it) => {
         const [q, a2, a3, a4] = it;
         const answers = t.kind === 'forma' ? a2 : a3, topic = t.kind === 'forma' ? a3 : a4;
@@ -158,6 +182,7 @@ function exam(app) {
       });
     }
     sec.append(body);
+    head3.append(h('span', { class: 'probe-pts' }, ` ${pts(units.length - u0)}`));
     return sec;
   });
 
@@ -193,6 +218,7 @@ function exam(app) {
     h('section', { class: 'panel probe-sec' },
       h('h2', {}, lineBadge('H', 'small'), 'Teil 1: Hören ', h('span', { class: 'de-sub' }, 'Comprensión auditiva')),
       task('Escucha y contesta.', 'Hör den Text (höchstens zweimal) und beantworte die Fragen. Zahlen darfst du als Ziffern schreiben.'),
+      h('p', { class: 'probe-warn', role: 'note' }, h('b', {}, '⚠ Achtung: '), 'Der Hörtext lässt sich nur zweimal abspielen. Auch ein Abbruch mit „Stopp“ zählt als Durchgang. Lies zuerst die Fragen und starte erst, wenn du bereit bist.'),
       h('div', { class: 'player' }, h('div', { class: 'row' }, playBtn, status)),
       hearBox),
     h('section', { class: 'panel probe-sec' },
@@ -201,6 +227,8 @@ function exam(app) {
     h('section', { class: 'panel probe-sec' },
       h('h2', {}, lineBadge('T', 'small'), 'Teil 3: Schreiben ', h('span', { class: 'de-sub' }, 'Producción de textos')),
       task(PROBE_WRITE.es, PROBE_WRITE.de),
+      h('p', {}, h('b', {}, PROBE_WRITE.situacion)),
+      h('p', { class: 'probe-bank' }, h('b', {}, 'Escribe sobre estos temas: '), PROBE_WRITE.temas),
       h('p', { class: 'small' }, h('b', {}, 'Schreib mindestens ' + PROBE_WRITE.min + ' Wörter.'), ' Sprich Lucas mit „tú“ an und gliedere deine Nachricht (Anrede, Inhalt, Gruß).'),
       h('ol', { class: 'points' }, PROBE_WRITE.points.map((p) => h('li', {}, p.de))),
       area, h('p', { class: 'wc-row' }, wc)),
@@ -251,7 +279,7 @@ function exam(app) {
     const wrongTopics = {};
     for (const u of graded) if (!u.r.ok && u.topic && u.topic !== 'voc' && !u.topic.startsWith('hoeren:') && grammarById(u.topic)) wrongTopics[u.topic] = (wrongTopics[u.topic] || 0) + 1;
     const tips = Object.entries(wrongTopics).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([id]) => ({ line: 'G', label: `${grammarById(id).es} üben`, href: `#/ejercicios/${id}` }));
-    if (H.good < H.all.length) tips.push({ line: 'H', label: `${text.title} noch einmal mit Hilfen üben`, href: `#/hoeren/${text.id}` });
+    if (H.good < H.all.length) tips.push({ line: 'H', label: 'Hörverstehen mit den Hörtexten üben', href: '#/hoeren' });
     if (graded.some((u) => !u.r.ok && u.topic === 'voc')) tips.push({ line: 'V', label: 'Vokabeln wiederholen', href: '#/vocabulario' });
     if (sp < 100) tips.push({ line: 'T', label: 'Eine Schreibaufgabe mit Hilfen üben', href: '#/schreiben' });
 

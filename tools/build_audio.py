@@ -35,7 +35,7 @@ def split(track: Path, tmp: Path):
         parts.append(p)
     return parts
 
-def main(src):
+def main(src, only=None):
     src = Path(src)
     outdir = ROOT / 'audio'
     outdir.mkdir(exist_ok=True)
@@ -44,6 +44,8 @@ def main(src):
         gap = tmp / 'gap.wav'
         run('ffmpeg', '-y', '-hide_banner', '-f', 'lavfi', '-i', 'anullsrc=r=44100:cl=mono', '-t', '0.6', str(gap))
         for text, order in MAN['order'].items():
+            if only and text != only:
+                continue
             pieces = {}
             for spk in set(order):
                 f = src / f'{text}-{spk}.mp3'
@@ -69,4 +71,4 @@ def main(src):
             print('ok', text)
 
 if __name__ == '__main__':
-    main(sys.argv[1] if len(sys.argv) > 1 else 'tracks')
+    main(sys.argv[1] if len(sys.argv) > 1 else 'tracks', sys.argv[2] if len(sys.argv) > 2 else None)
