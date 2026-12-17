@@ -102,7 +102,7 @@ function pick(mode, secs) {
 
 // Alle akzeptierten Schreibweisen: genau das, was auf der Karte steht (auch „algo“-Zusätze,
 // Alternativen mit „,“ oder „/“, „+ Infinitiv“), dazu die kurze Form ohne Zusatz.
-function answersFor(v) {
+export function answersFor(v) {
   const set = new Set([v.es, ...(v.a || [])]);
   for (const part of v.es.split(/\s*(?:,|\/)\s*/)) set.add(part);
   for (const a of [...set]) {
@@ -117,7 +117,7 @@ function answersFor(v) {
 
 // Deutsche Antworten: Varianten (Komma, Semikolon, Schrägstrich), ohne Klammern, „etw.“ und Artikel.
 const deNorm = (x) => clean(x).replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').replace(/-/g, '');
-function deAnswers(v) {
+export function deAnswers(v) {
   const set = new Set();
   const add = (x) => {
     x = x.trim();
@@ -133,7 +133,7 @@ function deAnswers(v) {
   }
   return [...set].map(deNorm).filter(Boolean);
 }
-const checkDe = (input, v) => {
+export const checkDe = (input, v) => {
   const i = deNorm(input);
   if (!i) return { empty: true };
   return { ok: deAnswers(v).includes(i) };

@@ -67,10 +67,10 @@ export const PROBE_WRITE = {
   temas: 'saludo – encuentro (hora y lugar) – restaurante (lugar) – comida y precio – preguntas – despedida',
   de: 'Dein Freund Lucas aus Sevilla verbringt einen Tag in deiner Stadt. Ihr chattet und bereitet den Tag vor. Schreib deine Nachrichten in einem zusammenhängenden Text.',
   points: [
-    { de: 'Ihr begrüßt euch und fragt, wie es geht.', ok: (t) => /hola|buenos d[ií]as|buenas tardes/i.test(t) && /qu[eé] tal|c[oó]mo est[aá]s/i.test(t) },
-    { de: 'wann und wo ihr euch trefft', ok: (t) => /a las?|a la una|por la (ma[ñn]ana|tarde)|nos vemos|quedamos/i.test(t) },
+    { de: 'Ihr begrüßt euch und fragt, wie es geht.', ok: (t) => /\bhola\b|buenos d[ií]as|buenas tardes/i.test(t) && /qu[eé] tal|c[oó]mo est[aá]s/i.test(t) },
+    { de: 'wann und wo ihr euch trefft', ok: (t) => /\ba las?\b|\ba la una\b|por la (ma[ñn]ana|tarde)|nos vemos|quedamos/i.test(t) },
     { de: 'wohin ihr zum Essen geht und wo das liegt', ok: (t) => /est[aá] (en|cerca|lejos|al lado)|cerca de|lejos de|al lado de/i.test(t) },
-    { de: 'was es dort gibt und was etwas kostet', ok: (t) => /cuest(a|an)|euros?/i.test(t) && /hay|tiene|tienen|bocadillo|tapas?|queso|jam[oó]n|calamares|refresco|caf[eé]/i.test(t) },
+    { de: 'was es dort gibt und was etwas kostet', ok: (t) => /cuest(a|an)|euros?/i.test(t) && /\bhay\b|tiene|tienen|bocadillo|tapas?|queso|jam[oó]n|calamares|refresco|caf[eé]/i.test(t) },
     { de: 'was du dort am liebsten isst oder trinkst und warum', ok: (t) => /prefiero|quiero|pido|tomo|me mola/i.test(t) && /porque|es que/i.test(t) },
     { de: 'mindestens zwei Fragen an Lucas', ok: (t) => (t.match(/¿[^?¿]{3,}\?/g) || []).length >= 2 },
     { de: 'Ihr verabschiedet euch.', ok: (t) => /hasta (luego|pronto|ma[ñn]ana|el)|adi[oó]s|un saludo|un beso|nos vemos/i.test(t) },
