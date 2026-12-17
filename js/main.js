@@ -13,6 +13,7 @@ import * as schreiben from './views/schreiben.js';
 import * as errores from './views/errores.js';
 import * as probe from './views/probe.js';
 import * as jetzt from './jetzt.js';
+import './update.js';
 
 const ROUTES = [
   [/^$/, home.render],

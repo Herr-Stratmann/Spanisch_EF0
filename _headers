@@ -1,0 +1,7 @@
+# Netlify: Startseite und Versionsdatei nie aus dem Cache liefern
+/
+  Cache-Control: no-cache
+/index.html
+  Cache-Control: no-cache
+/version.json
+  Cache-Control: no-store
