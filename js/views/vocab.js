@@ -1,6 +1,6 @@
 import { state, save, recordAnswer, vocabResult, sectionStats, dayNum, dueCount, topicLevel } from '../store.js';
 import { VOCAB, SECTIONS } from '../data/vocab.js';
-import { fill, h, task, shuffle, checkTyped, levelDots, emptyHint } from '../ui.js';
+import { fill, h, task, shuffle, checkTyped, clean, levelDots, emptyHint } from '../ui.js';
 import { accentBar } from './checkin.js';
 import { lineBadge } from '../lines.js';
 import { footer as jetztFooter } from '../jetzt.js';
@@ -10,10 +10,14 @@ const secTitle = (id) => (id === 'todo' ? 'alle' : SECTIONS.find((x) => x.id ===
 
 const MODES = {
   kennen: { icon: '🃏', es: 'Conocer', de: 'Kennenlernen', info: 'Karteikarten umdrehen. Ohne Punkte, nur zum Einprägen.' },
-  erkennen: { icon: '👀', es: 'Reconocer', de: 'Erkennen (ES → DE)', info: 'Spanisches Wort sehen, deutsche Bedeutung auswählen.' },
-  schreiben: { icon: '⌨️', es: 'Escribir', de: 'Schreiben (DE → ES)', info: 'Deutsches Wort sehen, spanisch eintippen – mit Artikel und Akzenten.' },
+  erkennen: { icon: '👀', es: 'Reconocer', de: 'Erkennen', info: 'Wort sehen, die passende Übersetzung auswählen.' },
+  schreiben: { icon: '⌨️', es: 'Escribir', de: 'Schreiben', info: 'Wort sehen, die Übersetzung eintippen (Spanisch mit Artikel und Akzenten).' },
 };
 const SESSION_LEN = 10;
+
+// Lernrichtung (für alle Modi): 'de-es' = Deutsch sehen, Spanisch antworten; 'es-de' = umgekehrt.
+const getDir = () => (state.vdir === 'es-de' ? 'es-de' : 'de-es');
+const DIR_LABEL = { 'es-de': 'Spanisch → Deutsch', 'de-es': 'Deutsch → Spanisch' };
 
 let selected = null;
 
@@ -65,12 +69,24 @@ export function renderMenu(app) {
       h('div', { class: 'sections' }, SECTIONS.filter((s) => !isU1(s)).map(secCard)),
       u1Box,
       h('h2', {}, '2. Elige un modo. ', h('span', { class: 'de-sub' }, 'Wähle eine Übungsform.')),
+      dirSwitch(),
       modeBtns,
       h('details', { class: 'how' }, h('summary', {}, 'Wie funktioniert der Karteikasten?'),
         h('p', {}, 'Jedes Wort wandert durch fünf Fächer. Weißt du es, kommt es ins nächste Fach und erst später wieder dran (nach 1, 2, 4, 7, dann 14 Tagen). Weißt du es nicht, kommt es zurück in Fach 1 und morgen wieder. Ab Fach 3 gilt ein Wort als „sicher“. So übst du vor allem, was du noch nicht kannst.')),
     ),
   );
   refreshModes();
+}
+
+function dirSwitch() {
+  const wrap = h('div', { class: 'dir-switch', role: 'group', 'aria-label': 'Lernrichtung' });
+  const draw = () => wrap.replaceChildren(h('span', { class: 'small muted' }, 'Richtung: '),
+    ...['de-es', 'es-de'].map((d) => h('button', {
+      class: 'btn' + (getDir() === d ? ' primary' : ''), 'aria-pressed': String(getDir() === d),
+      onclick: () => { state.vdir = d; save(); draw(); },
+    }, DIR_LABEL[d])));
+  draw();
+  return wrap;
 }
 
 function pick(mode, secs) {
@@ -99,6 +115,30 @@ function answersFor(v) {
   return [...set].filter((x) => x && x.trim());
 }
 
+// Deutsche Antworten: Varianten (Komma, Semikolon, Schrägstrich), ohne Klammern, „etw.“ und Artikel.
+const deNorm = (x) => clean(x).replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').replace(/-/g, '');
+function deAnswers(v) {
+  const set = new Set();
+  const add = (x) => {
+    x = x.trim();
+    if (!x) return;
+    set.add(x);
+    const noEtw = x.replace(/^(etw\.|jdn\.|jdm\.|jmdn\.|jmdm\.)\s*/i, '');
+    set.add(noEtw);
+    set.add(noEtw.replace(/^(der|die|das|ein|eine)\s+/i, ''));
+  };
+  for (const a of [v.de, v.de.replace(/\([^)]*\)/g, ''), v.de.replace(/[()]/g, '')]) {
+    add(a);
+    for (const part of a.split(/\s*[,;\/]\s*/)) add(part);
+  }
+  return [...set].map(deNorm).filter(Boolean);
+}
+const checkDe = (input, v) => {
+  const i = deNorm(input);
+  if (!i) return { empty: true };
+  return { ok: deAnswers(v).includes(i) };
+};
+
 export function renderSession(app, mode, secsStr) {
   const secs = secsStr.split(',');
   if (!MODES[mode] && mode !== 'repaso') { location.hash = '#/vocabulario'; return; }
@@ -107,7 +147,8 @@ export function renderSession(app, mode, secsStr) {
     app.append(h('section', { class: 'panel' }, h('p', {}, 'Hier gibt es gerade nichts zu üben. 🎉'), h('a', { class: 'btn', href: '#/vocabulario' }, 'Zurück')));
     return;
   }
-  if (mode === 'kennen') return flashcards(app, items);
+  const dir = getDir();
+  if (mode === 'kennen') return flashcards(app, items, dir);
 
   const queue = items.map((v) => ({ v, retry: false }));
   const total = items.length;
@@ -151,23 +192,25 @@ export function renderSession(app, mode, secsStr) {
       qhead.replaceWith(qhead = makeHead());
     };
 
+    const toDe = dir === 'es-de'; // Antwort ist Deutsch
+    const ans = (x) => (toDe ? x.de : x.es);
     if (m === 'erkennen') {
-      const pool = VOCAB.filter((x) => x.sec === v.sec && x.id !== v.id && x.de !== v.de);
-      const opts = shuffle([v.de, ...shuffle(pool).slice(0, 3).map((x) => x.de)]);
+      const pool = VOCAB.filter((x) => x.sec === v.sec && x.id !== v.id && ans(x) !== ans(v));
+      const opts = shuffle([ans(v), ...shuffle(pool).slice(0, 3).map(ans)]);
       body.append(h('div', { class: 'options' }, opts.map((o) => h('button', {
         class: 'opt', onclick: (e) => {
           if (answered) return;
-          const ok = o === v.de;
+          const ok = o === ans(v);
           e.currentTarget.classList.add(ok ? 'right' : 'wrong');
-          if (!ok) [...body.querySelectorAll('.opt')].find((b) => b.textContent === v.de)?.classList.add('right');
+          if (!ok) [...body.querySelectorAll('.opt')].find((b) => b.textContent === ans(v))?.classList.add('right');
           finish(ok, false);
         },
       }, o))));
     } else {
-      const input = h('input', { type: 'text', class: 'answer', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'aria-label': 'Spanisches Wort' });
+      const input = h('input', { type: 'text', class: 'answer', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'aria-label': toDe ? 'Deutsche Übersetzung' : 'Spanisches Wort' });
       const submit = () => {
         if (answered) return;
-        const r = checkTyped(input.value, answersFor(v), { needArticle: true });
+        const r = toDe ? checkDe(input.value, v) : checkTyped(input.value, answersFor(v), { needArticle: true });
         if (r.empty) { emptyHint(input); return; }
         input.classList.add(r.ok ? 'right' : 'wrong');
         finish(r.ok, r.hint, r.kind === 'article' ? 'Fast! Lerne Substantive immer mit Artikel:' : 'Fast! Achte auf Akzente und ñ:');
@@ -176,7 +219,7 @@ export function renderSession(app, mode, secsStr) {
       body.append(h('div', { class: 'typed' }, input,
         h('button', { class: 'btn primary', onclick: submit }, 'Prüfen'),
         h('button', { class: 'btn', onclick: () => { if (!answered) { input.classList.add('wrong'); finish(false, false); } } }, 'Weiß ich nicht')),
-        accentBar(input));
+        ...(toDe ? [] : [accentBar(input)]));
       setTimeout(() => input.focus(), 30);
     }
 
@@ -190,8 +233,9 @@ export function renderSession(app, mode, secsStr) {
     let qhead = makeHead();
     app.append(qhead, bar.el);
     app.insertBefore(h('section', { class: 'panel quiz' },
-      m === 'erkennen' ? task('¿Qué significa?', 'Was bedeutet das?') : task('Escribe en español.', 'Schreibe auf Spanisch.'),
-      h('p', { class: 'word' }, m === 'erkennen' ? v.es : v.de),
+      toDe ? (m === 'erkennen' ? task('¿Qué significa?', 'Was bedeutet das?') : task('Escribe en alemán.', 'Schreibe auf Deutsch.'))
+        : (m === 'erkennen' ? task('¿Cómo se dice en español?', 'Wie heißt das auf Spanisch?') : task('Escribe en español.', 'Schreibe auf Spanisch.')),
+      h('p', { class: 'word' }, toDe ? v.es : v.de),
       body, fb,
     ), bar.el);
   };
@@ -214,7 +258,7 @@ export function renderSession(app, mode, secsStr) {
   next();
 }
 
-function flashcards(app, items) {
+function flashcards(app, items, dir) {
   let i = 0;
   enterFocus();
   const show = () => {
@@ -230,7 +274,7 @@ function flashcards(app, items) {
     }
     const v = items[i];
     const card = h('button', { class: 'flash', 'aria-live': 'polite', onclick: () => card.classList.toggle('flipped') },
-      h('span', { class: 'front' }, v.es), h('span', { class: 'back' }, v.de));
+      h('span', { class: 'front' }, dir === 'es-de' ? v.es : v.de), h('span', { class: 'back' }, dir === 'es-de' ? v.de : v.es));
     const bar = actionBar();
     bar.set(
       h('button', { class: 'btn', onclick: () => { items.push(v); i++; show(); } }, '↻ Später nochmal'),
