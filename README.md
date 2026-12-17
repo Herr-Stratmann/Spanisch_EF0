@@ -90,4 +90,4 @@ Die Formate orientieren sich an den Aufgabentypen von Schülerbuch und Cuaderno,
 `node tools/pruefen.mjs [uebungen|zahlen|vokabeln|hoeren|probe|schreiben|logik|saetze]` prüft Aufgaben, Lösungen, Vokabeln, Hören/Probeklausur und die Lernlogik automatisch (Exit-Code 1 bei Fehlern). Nach größeren Änderungen nur den betroffenen Bereich laufen lassen. Korrekte Sätze, die die Satzprüfung nie beanstanden darf, stehen in `tools/korrekte-saetze.txt`.
 
 ## Versionsnummer
-Die Startseite zeigt „Version X.Y“. Y zählt bei jeder Änderung automatisch hoch (GitHub Action `stamp.yml`, sonst `python3 tools/stamp.py`). Für eine größere Änderung die Zahl in `version-major.txt` erhöhen; danach beginnt die Zählung bei X.0.
+Die Startseite zeigt „Version X.Y.Z“. Z zählt bei jeder Änderung automatisch hoch (GitHub Action `stamp.yml`, sonst `python3 tools/stamp.py`). Y (neue Funktionen oder Inhalte) und X (große Umbauten, z. B. neue Unidad) setzt man bewusst in `version-base.txt`, Format `X.Y`, z. B. `1.5`. Danach beginnt Z wieder bei 0.
