@@ -189,18 +189,22 @@ export function vocabCard(id) { return state.vocab[id] || null; }
 export function isDue(id, t = dayNum()) { const c = state.vocab[id]; return !!c && c[1] <= t; }
 
 /** Ergebnis einer Vokabelabfrage eintragen. Gibt zurück, ob es eine fällige Wiederholung war. */
+// „Gekonnt“: Fach 3 oder höher ODER dreimal in Folge richtig (c[2] = Serie, auch am selben Tag).
+export const isSolid = (c) => !!c && (c[0] >= 3 || (c[2] || 0) >= 3);
+
 export function vocabResult(id, correct) {
   const t = dayNum();
   const c = state.vocab[id];
   const review = !!c && c[0] >= 1 && c[1] <= t;
-  const before = c ? c[0] : 0;
-  if (!correct) state.vocab[id] = [1, t + 1];           // falsch: morgen wieder
-  else if (!c) state.vocab[id] = [2, t + INTERVALS[2]]; // neu und gleich gewusst
-  else if (c[1] <= t) { const box = Math.min(5, c[0] + 1); state.vocab[id] = [box, t + INTERVALS[box]]; }
-  // richtig, aber noch nicht fällig: Fach bleibt gleich (vorzeitiges Üben ist okay, zählt aber nicht doppelt)
-  const after = state.vocab[id][0];
-  if (before < 3 && after >= 3) bump('w', 1);
-  else if (before >= 3 && after < 3) bump('w', -1);
+  const wasSolid = isSolid(c);
+  const streak = correct ? ((c && c[2]) || 0) + 1 : 0;
+  if (!correct) state.vocab[id] = [1, t + 1, 0];           // falsch: morgen wieder
+  else if (!c) state.vocab[id] = [2, t + INTERVALS[2], streak]; // neu und gleich gewusst
+  else if (c[1] <= t) { const box = Math.min(5, c[0] + 1); state.vocab[id] = [box, t + INTERVALS[box], streak]; }
+  else state.vocab[id] = [c[0], c[1], streak]; // vorzeitiges Üben: Fach bleibt, Serie zählt
+  const nowSolid = isSolid(state.vocab[id]);
+  if (!wasSolid && nowSolid) bump('w', 1);
+  else if (wasSolid && !nowSolid) bump('w', -1);
   return review;
 }
 
@@ -212,7 +216,7 @@ export function sectionStats(sec) {
     const c = state.vocab[v.id];
     if (!c) continue;
     seen++;
-    if (c[0] >= 3) solid++;
+    if (isSolid(c)) solid++;
     if (c[1] <= t && c[0] >= 1) due++;
   }
   return { total: list.length, seen, solid, due };
@@ -310,7 +314,7 @@ export function checkBadges() {
   if (state.streak.best >= 7) award('racha7');
   if (state.stats.reviews >= 25) award('repaso25');
   if (state.stats.reviews >= 100) award('repaso100');
-  const solid = Object.values(state.vocab).filter((c) => c[0] >= 3).length;
+  const solid = Object.values(state.vocab).filter(isSolid).length;
   if (state.stats.fixed >= 5) award('errores5');
   if (state.stats.fixed >= 20) award('errores20');
   if (solid >= 50) award('palabras50');

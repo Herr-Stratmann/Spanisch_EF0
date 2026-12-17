@@ -7,7 +7,7 @@ async function copy(text) {
 }
 
 function summaryOf(s) {
-  const words = Object.values(s.vocab || {}).filter((c) => c[0] >= 3).length;
+  const words = Object.values(s.vocab || {}).filter((c) => c[0] >= 3 || (c[2] || 0) >= 3).length;
   return `${s.xp} XP · ${words} sichere Vokabeln · ${Object.keys(s.badges || {}).length} Abzeichen · Racha-Rekord ${s.streak?.best || 0}`;
 }
 
