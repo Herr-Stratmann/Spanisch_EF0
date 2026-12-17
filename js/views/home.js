@@ -117,8 +117,9 @@ export function render(app) {
 function versionLine() {
   const date = document.querySelector('meta[name="app-date"]')?.content;
   const v = document.querySelector('meta[name="app-version"]')?.content;
-  if (!date || !v || v === 'dev') return '';
-  return h('p', { class: 'ver' }, h('b', {}, 'Version: '), `Stand ${date} Uhr (${v})`);
+  const no = document.querySelector('meta[name="app-no"]')?.content;
+  if (!date || !no || !v || v === 'dev') return '';
+  return h('p', { class: 'ver' }, h('b', {}, 'Version: '), `${no} (Stand ${date} Uhr)`);
 }
 
 /** Vollständiges Liniennetz: alle Stationen mit Stand und „kann ich“-Häkchen */

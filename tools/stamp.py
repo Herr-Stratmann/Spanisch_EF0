@@ -21,7 +21,7 @@ html = re.sub(r'\?v=[0-9a-f]+', '', html)
 old = re.search(r'name="app-date" content="([^"]*)', html)
 olddate = old.group(1) if old else ''
 html = re.sub(r'(name="app-version" content=")[^"]*', r'\1dev', html)
-html = re.sub(r'\s*<meta name="app-date"[^>]*>', '', html)
+html = re.sub(r'\s*<meta name="app-(date|no)"[^>]*>', '', html)
 
 mods = sorted(p for p in (root / 'js').rglob('*.js'))
 h = hashlib.sha256()
@@ -35,15 +35,16 @@ imap = {'imports': {('./' + p.relative_to(root).as_posix()): f'./{p.relative_to(
 block = '  <script type="importmap">\n' + json.dumps(imap, indent=1) + '\n  </script>\n'
 
 prev = json.loads((root / 'version.json').read_text()) if (root / 'version.json').exists() else {}
-if prev.get('v') == v and prev.get('d'):
-    date = prev['d']  # unverändert: alten Zeitpunkt behalten
+if prev.get('v') == v and prev.get('d') and prev.get('n'):
+    date, num = prev['d'], prev['n']  # unverändert: alten Stand behalten
 else:
+    num = prev.get('n', 1) + 1  # fortlaufende, für Menschen lesbare Versionsnummer
     date = datetime.datetime.now(zoneinfo.ZoneInfo('Europe/Berlin')).strftime('%d.%m.%Y, %H:%M')
-html = html.replace('name="app-version" content="dev">', f'name="app-version" content="{v}">\n  <meta name="app-date" content="{date}">')
+html = html.replace('name="app-version" content="dev">', f'name="app-version" content="{v}">\n  <meta name="app-no" content="{num}">\n  <meta name="app-date" content="{date}">')
 html = html.replace('href="css/style.css"', f'href="css/style.css?v={v}"')
 html = html.replace('src="js/main.js"', f'src="js/main.js?v={v}"')
 # Import-Map muss vor dem ersten Modul-Script stehen
 html = html.replace('  <script type="module"', block + '  <script type="module"', 1)
 index.write_text(html, encoding='utf-8')
-(root / 'version.json').write_text(json.dumps({'v': v, 'd': date}) + '\n')
+(root / 'version.json').write_text(json.dumps({'v': v, 'd': date, 'n': num}) + '\n')
 print('Version', v)
