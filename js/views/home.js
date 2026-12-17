@@ -104,6 +104,11 @@ export function render(app) {
       h('a', { href: '#/probeklausur' }, 'Probeklausur'),
       h('a', { href: '#/checkin' }, state.checkin ? `Check-in wiederholen (zuletzt ${state.checkin.date.split('-').reverse().join('.')})` : 'Check-in machen'),
       h('a', { href: '#/guardar' }, 'Fortschritt sichern')),
+    h('aside', { class: 'about', 'aria-labelledby': 'about-h' },
+      h('h2', { id: 'about-h' }, 'Über diese Seite'),
+      h('p', {}, 'Diese Lernseite begleitet den Spanischkurs (EF, neu einsetzend) und orientiert sich am Lehrwerk ¡A tope! (Unidad 1 und 2). Alle Übungen, Texte und Hörtexte sind eigens für diese Seite geschrieben; Aufgaben oder Texte aus dem Lehrwerk werden nicht übernommen. Die Hörtexte sind mit einer KI-Stimme vertont (ElevenLabs). Die Seite wurde mit Unterstützung von Claude (KI-Assistent von Anthropic) erstellt und fachlich geprüft.'),
+      h('p', {}, h('b', {}, 'Verantwortlich: '), 'Florian Stratmann, CJD Christophorusschule Gymnasium Versmold'),
+      h('p', {}, h('b', {}, 'Datenschutz: '), 'Es gibt kein Login. Dein Lernstand wird nur in deinem Browser gespeichert. Wenn du beim Schreiben die Rechtschreibprüfung einschaltest, wird dein Text zur Prüfung an LanguageTool gesendet.')),
   );
 }
 
