@@ -84,7 +84,20 @@ function pick(mode, secs) {
   return shuffle([...shuffle(due), ...fresh, ...rest].slice(0, SESSION_LEN));
 }
 
-const answersFor = (v) => v.a || [v.es, ...v.es.split(/\s*,\s*/)];
+// Alle akzeptierten Schreibweisen: genau das, was auf der Karte steht (auch „algo“-Zusätze,
+// Alternativen mit „,“ oder „/“, „+ Infinitiv“), dazu die kurze Form ohne Zusatz.
+function answersFor(v) {
+  const set = new Set([v.es, ...(v.a || [])]);
+  for (const part of v.es.split(/\s*(?:,|\/)\s*/)) set.add(part);
+  for (const a of [...set]) {
+    set.add(a.replace(/\s+(algo|a alguien|alguien)$/i, ''));
+    set.add(a.replace(/\s*\+\s*infinitiv\w*$/i, ''));
+    set.add(a.replace(/\s*\([^)]*\)/g, ''));
+  }
+  const m = v.es.match(/^(\S+),\s*(\S+)\s+(.+)$/); // „famoso, famosa por“
+  if (m) set.add(`${m[1]} ${m[3]}`);
+  return [...set].filter((x) => x && x.trim());
+}
 
 export function renderSession(app, mode, secsStr) {
   const secs = secsStr.split(',');

@@ -45,7 +45,10 @@ export function shuffle(arr) {
 
 const PUNCT = /[¿?¡!.,;:"„“”«»()…]/g;
 const strip = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '');
-export const clean = (s) => s.normalize('NFC').toLowerCase().replace(PUNCT, ' ').replace(/\s+/g, ' ').trim();
+// Tolerant gegenüber iPad/iOS-Tastatur: unsichtbare Zeichen, geschützte Leerzeichen, typografische Zeichen.
+export const clean = (s) => s.normalize('NFC')
+  .replace(/[\u200B-\u200D\u2060\uFEFF\u00AD]/g, '')
+  .toLowerCase().replace(PUNCT, ' ').replace(/[\/+]/g, ' ').replace(/[’‘´`]/g, "'").replace(/\s+/g, ' ').trim();
 export const loose = (s) => strip(clean(s));
 const ARTICLE = /^(el|la|los|las|un|una) /;
 
