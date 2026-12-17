@@ -56,13 +56,13 @@
   "langpacks/es/index.js": "ff6ad995736e957c",
   "langpacks/es/languagetool.js": "fc94388a6eb80c4c",
   "langpacks/es/profile.js": "4c9041a7372bba85",
-  "langpacks/es/satzcheck.js": "292aefc17650afed",
+  "langpacks/es/satzcheck.js": "8f4dd7995ea01fef",
   "langpacks/es/zahlen.js": "c73170a17de0f88e",
   "schema/aufgaben.schema.json": "ccd0c594bd78123a",
   "schema/vocab.schema.json": "8eb705eb85b66f57",
   "tools/build_audio.py": "313851df2e0f4244",
   "tools/pruefen.mjs": "1ac0a45634f00c6f",
-  "tools/stamp.py": "a6dde2371b6bcddd",
+  "tools/stamp.py": "5c42b3f554785aaa",
   "tools/sync-core.mjs": "9b4c59a6e9d8a32f"
  }
 }
