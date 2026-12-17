@@ -9,7 +9,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: python3 tools/stamp.py
+      - run: python3 core/tools/stamp.py
       - name: Stempel committen
         run: |
           git config user.name "github-actions[bot]"
