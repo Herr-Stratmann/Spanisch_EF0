@@ -1,0 +1,16 @@
+name: Pruefung
+on:
+  push:
+    branches: ['**']
+  pull_request:
+jobs:
+  pruefen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: core/ unverändert? (Änderungen gehören ins Kern-Projekt)
+        run: node core/tools/sync-core.mjs --check
+      - name: Prüfskript
+        run: node core/tools/pruefen.mjs tools/pruefen-adapter.mjs
