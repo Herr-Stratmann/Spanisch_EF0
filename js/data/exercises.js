@@ -224,8 +224,8 @@ export function numberItems(count = 8) {
       if (s.length === 2 && s[0] !== s[1]) cands.add(Number(s[1] + s[0]));
       cands.add(n + 10 <= 2100 ? n + 10 : n - 10);
       cands.add(n > 10 ? n - 1 : n + 1);
-      while (cands.size < 4) cands.add(n + rnd(-20, 20) || n + 3);
-      out.push({ t: 'mc', q: `<i>${numEs(n)}</i> = ?`, o: [String(n), ...[...cands].filter((x) => x !== n && x >= 0).slice(0, 3).map(String)] });
+      while ([...cands].filter((x) => x > 0 && x <= 2100).length < 4) cands.add(n + rnd(-20, 20) || n + 3);
+      out.push({ t: 'mc', q: `<i>${numEs(n)}</i> = ?`, o: [String(n), ...[...cands].filter((x) => x !== n && x > 0 && x <= 2100).slice(0, 3).map(String)] });
     }
   }
   return out;

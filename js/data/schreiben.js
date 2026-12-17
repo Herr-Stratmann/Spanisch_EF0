@@ -33,7 +33,7 @@ const adjKey = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/(as|os
 const CONN = W('y|pero|tambi[eé]n|adem[aá]s|porque|por eso|cuando|primero|luego|despu[eé]s|al final|entonces|sin embargo');
 const INTENS = W('muy|bastante|un poco|demasiado|s[uú]per|tan');
 const FREQ = W('siempre|casi siempre|normalmente|a menudo|a veces|de vez en cuando|casi nunca|nunca|todos los d[ií]as|cada d[ií]a|los fines de semana|los (?:lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bados|domingos)');
-const PLACE = W('cerca de|lejos de|al lado de|enfrente de|delante de|detr[aá]s de|en el centro|en el norte|en el sur|en el este|en el oeste|a la izquierda|a la derecha|entre');
+const PLACE = W('cerca del?|lejos del?|al lado del?|enfrente del?|delante del?|detr[aá]s del?|en el centro|en el norte|en el sur|en el este|en el oeste|a la izquierda|a la derecha|entre');
 const TIME = W('el (?:lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|domingo)|ma[ñn]ana|pasado ma[ñn]ana|por la ma[ñn]ana|por la tarde|por la noche|a las \\d+|a la una|el fin de semana|la semana que viene');
 const QUANT = W('mucho|mucha|muchos|muchas|poco|poca|pocos|pocas|bastantes');
 const QUESTION = /¿[^?¿]{2,}\?/g;
@@ -62,7 +62,7 @@ export const TASKS = [
     id: 'perfil', can: 's1', title: 'Mi perfil', de: 'Ein Profil für einen Online-Sprachclub', min: 35,
     situation: 'Du meldest dich in einem Online-Club an, in dem sich Jugendliche aus verschiedenen Ländern auf Spanisch schreiben. Schreib einen kurzen Profiltext über dich.',
     points: [
-      { de: 'wie du heißt und wie alt du bist', ok: (t) => /me llamo|soy [A-ZÁÉÍÓÚÑ]|mi nombre es/i.test(t) && /años/i.test(t),
+      { de: 'wie du heißt und wie alt du bist', ok: (t) => (/me llamo|mi nombre es/i.test(t) || /\b[Ss]oy [A-ZÁÉÍÓÚÑ]/.test(t)) && /años/i.test(t),
         words: 'llamarse, tener … años, el cumpleaños',
         phrases: [['Me llamo … / Soy …', 'Ich heiße … / Ich bin …'], ['Tengo … años.', 'Ich bin … Jahre alt.'], ['Mi cumpleaños es el … de …', 'Mein Geburtstag ist am …']] },
       { de: 'woher du kommst und wo du wohnst', ok: (t) => /soy de|vivo en|vengo de/i.test(t),
@@ -187,7 +187,7 @@ export const TASKS = [
       { de: 'welcher Ort es ist und wo er liegt', ok: (t) => /lugar favorito|es (el|la|un|una)|est[aá] (en|cerca|lejos|al lado)/i.test(t),
         words: 'mi lugar favorito, estar en, cerca de, el parque, la playa, el polideportivo',
         phrases: [['Mi lugar favorito es … porque …', 'Mein Lieblingsort ist …, weil …'], ['Está cerca de mi casa / en el centro.', 'Er liegt in der Nähe meines Hauses / im Zentrum.']] },
-      { de: 'mit wem du dort bist', ok: (t) => /\bcon (mi|mis|el|la|los|las|[A-ZÁÉÍÓÚÑ])|conmigo|solo|sola/i.test(t),
+      { de: 'mit wem du dort bist', ok: (t) => /\bcon (mi|mis|el|la|los|las)\b|conmigo|\bsol[oa]\b/i.test(t) || /\b[Cc]on [A-ZÁÉÍÓÚÑ]/.test(t),
         words: 'con mi(s) …, con mis amigos, solo/-a',
         phrases: [['Siempre voy con mis amigos / con mi prima.', 'Ich gehe immer mit meinen Freunden / mit meiner Cousine hin.']] },
       { de: 'was ihr dort macht und wie oft', ok: (t) => distinct(FREQ, t).length >= 1 && /hacemos|hago|jugamos|juego|hablamos|hablo|vamos|voy|escuchamos|leo|nadamos/i.test(t),

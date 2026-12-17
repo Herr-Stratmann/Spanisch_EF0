@@ -70,7 +70,7 @@ export const EX2 = {
     { p: 1, t: 'match', q: 'Ordne zu.', pairs: [['de + el', 'del'], ['a + el', 'al'], ['de + la', 'de la'], ['a + la', 'a la']] },
     { p: 2, t: 'order', w: 'El|kiosco|está|cerca|del|parque', a: ['El kiosco está cerca del parque'], de: 'Der Kiosk ist in der Nähe des Parks.' },
     { p: 2, t: 'order', w: 'Mañana|vamos|al|teatro', a: ['Mañana vamos al teatro', 'Vamos al teatro mañana'], de: 'Morgen gehen wir ins Theater.' },
-    { p: 3, t: 'cloze', title: 'Los sábados', text: 'Los sábados voy {al|a + el} polideportivo con mi hermano. Después vamos {a la|a + la} piscina. El polideportivo está cerca {del|de + el} instituto y lejos {de la|de + la} plaza.' },
+    { p: 3, t: 'cloze', title: 'Los sábados', text: 'Los sábados voy {al|a + el} polideportivo con mi hermano. Después vamos {a la} piscina. El polideportivo está cerca {del|de + el} instituto y lejos {de la} plaza.' },
     { p: 3, t: 'fix', q: 'Voy a el cine con Diego.', a: ['Voy al cine con Diego.'] },
     { p: 3, t: 'fix', q: 'La biblioteca está cerca de el parque.', a: ['La biblioteca está cerca del parque.'] },
   ],
@@ -115,8 +115,8 @@ export const EX2 = {
     { p: 3, t: 'fix', q: 'Puedo a bailar muy bien.', a: ['Puedo bailar muy bien.'] },
     { p: 3, t: 'fix', q: 'Quiero voy al cine.', a: ['Quiero ir al cine.'] },
     { p: 3, t: 'tr', q: 'Estudio.', how: 'Sag, dass du lernen musst (tener que).', a: ['Tengo que estudiar.'] },
-    { p: 4, t: 'write', q: 'Was musst du heute noch machen? Schreib einen Satz mit tengo que.', need: [['\\btengo que \\S+(ar|er|ir)\\b', 'Benutze tengo que + Infinitiv.']], min: 4, model: 'Hoy tengo que hacer los deberes de inglés.' },
-    { p: 4, t: 'write', q: 'Was kannst du gut? Schreib einen Satz mit puedo.', need: [['\\bpuedo \\S+(ar|er|ir)\\b', 'Benutze puedo + Infinitiv.']], min: 3, model: 'Puedo cantar y bailar muy bien.' },
+    { p: 4, t: 'write', q: 'Was musst du heute noch machen? Schreib einen Satz mit tengo que.', need: [['\\btengo que \\S*(ar|er|ir|ír)\\b', 'Benutze tengo que + Infinitiv.']], min: 4, model: 'Hoy tengo que hacer los deberes de inglés.' },
+    { p: 4, t: 'write', q: 'Was kannst du gut? Schreib einen Satz mit puedo.', need: [['\\bpuedo \\S*(ar|er|ir|ír)\\b', 'Benutze puedo + Infinitiv.']], min: 3, model: 'Puedo cantar y bailar muy bien.' },
   ],
   ir: [
     { p: 1, t: 'match', q: 'Ordne die Formen von ir zu.', pairs: [['yo', 'voy'], ['tú', 'vas'], ['nosotros', 'vamos'], ['vosotros', 'vais'], ['ellos', 'van']] },
@@ -137,7 +137,7 @@ export const EX2 = {
     { p: 4, t: 'write', q: 'Was machst du normalerweise am Nachmittag? Schreib einen Satz mit hago oder salgo.', need: [['\\b(hago|salgo)\\b', 'Benutze hago oder salgo.']], min: 4, model: 'Normalmente hago deporte o salgo con mis amigos.' },
   ],
   'c-qu': [
-    { p: 1, t: 'match', q: 'Wie spricht man es aus?', pairs: [['ca', '[k]'], ['ce', '[θ]'], ['qui', '[k] (u stumm)'], ['ci', '[θ] '], ['co', '[k] ']] },
+    { p: 1, t: 'match', q: 'Wie spricht man es aus?', pairs: [['ca', '[k]'], ['ce', '[θ]'], ['qui', '[k] (u stumm)'], ['ci', '[θ]'], ['co', '[k]']] },
     { p: 3, t: 'cloze', title: 'c oder qu?', text: '{c|c/qu}ine – par{qu|c/qu}e – {qu|c/qu}eso – {c|c/qu}entro – {c|c/qu}asa – ¿{c|c/qu}uánto? – tran{qu|c/qu}ilo – {c|c/qu}oche' },
     { p: 3, t: 'fix', q: 'Mi barrio es muy tranqilo.', a: ['Mi barrio es muy tranquilo.'] },
     { p: 3, t: 'fix', q: 'Kiero un bocadillo de keso.', a: ['Quiero un bocadillo de queso.'] },

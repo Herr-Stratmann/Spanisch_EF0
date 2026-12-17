@@ -71,8 +71,9 @@ const PREP = new Set(['con', 'en', 'de', 'a', 'para', 'por', 'sin', 'desde', 'ha
 const TIME_N = /^(lunes|martes|miércoles|miercoles|jueves|viernes|sábados?|sabados?|domingos?|fines?|días?|dias?|semanas?|mañanas?|tardes?|noches?|veranos?|inviernos?|años?|mes(es)?|vacaciones|recreos?)$/;
 
 // ---------- Nomen: Geschlecht und Zahl (grob) ----------
-const MASC = new Set(['día', 'dia', 'mapa', 'problema', 'idioma', 'sofá', 'planeta', 'clima', 'parque', 'coche', 'hombre', 'padre', 'cine', 'nombre', 'deporte', 'restaurante', 'puente', 'tomate', 'chocolate', 'bar', 'hotel', 'jardín', 'autobús', 'tren', 'avión', 'país', 'café', 'árbol', 'color', 'profesor', 'mar', 'pueblo', 'barrio', 'instituto', 'colegio', 'polideportivo', 'museo', 'centro', 'perro', 'gato', 'hermano', 'abuelo', 'tío', 'primo', 'amigo', 'piso', 'mes', 'lugar', 'móvil', 'ordenador', 'estadio', 'aeropuerto', 'zumo', 'refresco', 'bocadillo', 'queso', 'tráfico', 'ruido', 'río', 'lago', 'monumento', 'supermercado', 'mercado', 'hospital', 'edificio', 'estudiante', 'deber', 'deberes']);
+const MASC = new Set(['día', 'dia', 'mapa', 'programa', 'tema', 'sistema', 'diploma', 'drama', 'problema', 'idioma', 'sofá', 'planeta', 'clima', 'parque', 'coche', 'hombre', 'padre', 'cine', 'nombre', 'deporte', 'restaurante', 'puente', 'tomate', 'chocolate', 'bar', 'hotel', 'jardín', 'autobús', 'tren', 'avión', 'país', 'café', 'árbol', 'color', 'profesor', 'mar', 'pueblo', 'barrio', 'instituto', 'colegio', 'polideportivo', 'museo', 'centro', 'perro', 'gato', 'hermano', 'abuelo', 'tío', 'primo', 'amigo', 'piso', 'mes', 'lugar', 'móvil', 'ordenador', 'estadio', 'aeropuerto', 'zumo', 'refresco', 'bocadillo', 'queso', 'tráfico', 'ruido', 'río', 'lago', 'monumento', 'supermercado', 'mercado', 'hospital', 'edificio', 'estudiante', 'deber', 'deberes']);
 const FEM = new Set(['mano', 'foto', 'moto', 'radio', 'calle', 'noche', 'clase', 'gente', 'tarde', 'leche', 'madre', 'ciudad', 'nariz', 'flor', 'catedral', 'estación', 'habitación', 'televisión', 'piscina', 'plaza', 'casa', 'tienda', 'iglesia', 'playa', 'música', 'hermana', 'abuela', 'tía', 'prima', 'amiga', 'familia', 'profesora', 'cafetería', 'biblioteca', 'escuela', 'calle', 'parada', 'pizza', 'fruta', 'naranja', 'gata', 'perra', 'mascota', 'región', 'capital', 'universidad', 'gente']);
+const EPI = new Set(['turista', 'deportista', 'artista', 'pianista', 'periodista', 'dentista', 'guitarrista', 'futbolista', 'ciclista', 'cantante', 'estudiante', 'joven']); // Nomen für beide Geschlechter: kein festes Genus
 const SG_S = new Set(['cumpleaños', 'paraguas', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'autobús', 'país', 'mes', 'inglés', 'francés', 'japonés', 'portugués', 'tenis', 'virus', 'análisis', 'gas', 'compás']);
 function noun(w) {
   if (!w || w.length < 3) return null;
@@ -84,7 +85,8 @@ function noun(w) {
     if (base.endsWith('ion')) base = base.replace(/ion$/, 'ión');
   }
   let g = null;
-  if (MASC.has(base)) g = 'm'; else if (FEM.has(base)) g = 'f';
+  if (EPI.has(base)) g = null;
+  else if (MASC.has(base)) g = 'm'; else if (FEM.has(base)) g = 'f';
   else if (/(ción|sión|dad|tad|tud)$/.test(base)) g = 'f';
   else if (base.endsWith('o')) g = 'm';
   else if (base.endsWith('a')) g = 'f';
@@ -156,7 +158,15 @@ export function checkSentence(text, it = {}, re = (s) => new RegExp(s, 'iu')) {
       if (W(j) === 'a' && W(j + 1) === 'veces') j += 2;
       const f = FORMS.get(W(j));
       if (f) {
-        const want = prev === 'y' && w === 'yo' ? 3 : (prev === 'y' ? null : PRON[w]);
+        // „… y yo“ meint „wir“ nur, wenn davor noch kein Verb im Satz steht (sonst zwei Teilsätze: „Mi amiga quiere ir y yo prefiero …“)
+        let clauseBefore = false;
+        if (prev === 'y' && w === 'yo') {
+          for (let q = k - 2; q >= 0; q--) {
+            if (T[q + 1] && /[.!?;:,]/.test(text.slice(T[q].i + T[q].o.length, T[q + 1].i))) break;
+            if (T[q].word && FORMS.has(T[q].w)) { clauseBefore = true; break; }
+          }
+        }
+        const want = prev === 'y' && w === 'yo' ? (clauseBefore ? null : 3) : (prev === 'y' ? null : PRON[w]);
         if (want != null && !f.some((x) => x.p === want)) {
           const right = TABLES[f[0].verb][want];
           add(span(prev === 'y' && w === 'yo' ? k - 1 : k, j), prev === 'y' && w === 'yo'

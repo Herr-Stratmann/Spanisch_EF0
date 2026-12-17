@@ -189,7 +189,8 @@ export function vocabCard(id) { return state.vocab[id] || null; }
 export function isDue(id, t = dayNum()) { const c = state.vocab[id]; return !!c && c[1] <= t; }
 
 /** Ergebnis einer Vokabelabfrage eintragen. Gibt zurück, ob es eine fällige Wiederholung war. */
-// „Gekonnt“: Fach 3 oder höher ODER dreimal in Folge richtig (c[2] = Serie, auch am selben Tag).
+// „Gekonnt“: Fach 3 oder höher ODER dreimal in Folge richtig (c[2] = Serie). Dieselbe Karte direkt hintereinander zählt für die Serie nicht.
+let lastVocabId = null;
 export const isSolid = (c) => !!c && (c[0] >= 3 || (c[2] || 0) >= 3);
 
 export function vocabResult(id, correct) {
@@ -197,7 +198,9 @@ export function vocabResult(id, correct) {
   const c = state.vocab[id];
   const review = !!c && c[0] >= 1 && c[1] <= t;
   const wasSolid = isSolid(c);
-  const streak = correct ? ((c && c[2]) || 0) + 1 : 0;
+  const again = lastVocabId === id; // direkt dieselbe Karte noch einmal: keine neue Serienstufe
+  lastVocabId = id;
+  const streak = correct ? ((c && c[2]) || 0) + (again && c ? 0 : 1) : 0;
   if (!correct) state.vocab[id] = [1, t + 1, 0];           // falsch: morgen wieder
   else if (!c) state.vocab[id] = [2, t + INTERVALS[2], streak]; // neu und gleich gewusst
   else if (c[1] <= t) { const box = Math.min(5, c[0] + 1); state.vocab[id] = [box, t + INTERVALS[box], streak]; }
@@ -288,8 +291,8 @@ export const BADGES = [
   { id: 'racha7', icon: '🌋', es: 'Una semana', de: '7 Tage in Folge geübt' },
   { id: 'repaso25', icon: '🔁', es: 'Repetidor', de: '25 fällige Vokabeln wiederholt' },
   { id: 'repaso100', icon: '🏋️', es: 'Memoria de hierro', de: '100 fällige Vokabeln wiederholt' },
-  { id: 'palabras50', icon: '📚', es: '50 palabras', de: '50 Vokabeln im Fach 3 oder höher' },
-  { id: 'palabras150', icon: '🗺️', es: '150 palabras', de: '150 Vokabeln im Fach 3 oder höher' },
+  { id: 'palabras50', icon: '📚', es: '50 palabras', de: '50 Vokabeln sicher gekonnt' },
+  { id: 'palabras150', icon: '🗺️', es: '150 palabras', de: '150 Vokabeln sicher gekonnt' },
   { id: 'errores5', icon: '🩹', es: 'Aprendo de mis errores', de: '5 Fehler überwunden (3 Wiederholungen an verschiedenen Tagen richtig)' },
   { id: 'errores20', icon: '🛡️', es: 'Cazador de errores', de: '20 Fehler überwunden' },
   { id: 'escritor', icon: '✍️', es: 'Pluma de oro', de: 'Drei Schreibaufgaben abgeschlossen' },

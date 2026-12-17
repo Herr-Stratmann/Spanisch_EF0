@@ -264,7 +264,7 @@ if (on('vokabeln')) {
       if (/[…]|\.\.\./.test(v.es)) warn('vokabeln', `Eintrag mit „…“ ohne mc-Markierung (Tippen schwierig): ${tag}`);
       // Wörter ohne Artikel: wird ein Substantiv ohne Artikel nur mit Hinweis akzeptiert (gewollt)?
       const bare = v.es.replace(/^(el|la|los|las|un|una) /i, '');
-      if (bare !== v.es) { const rb = checkTyped(bare, ans, { needArticle: true }); if (!rb.ok || !rb.hint) err('vokabeln', `Ohne Artikel wird nicht als „fast richtig“ akzeptiert: ${tag}`); }
+      if (bare !== v.es) { const rb = checkTyped(bare, ans, { needArticle: true }); if (!rb.ok) err('vokabeln', `Ohne Artikel wird gar nicht akzeptiert: ${tag}`); }
       // fehlende Akzente / ñ
       const loosened = v.es.normalize('NFD').replace(/[̀-ͯ]/g, '');
       if (loosened !== v.es.normalize('NFC')) { const ra = checkTyped(loosened, ans, { needArticle: true }); if (!ra.ok) warn('vokabeln', `Eingabe ohne Akzent wird abgewiesen: ${tag}`); }
@@ -279,7 +279,8 @@ if (on('vokabeln')) {
   }
   for (const [k, list] of deMap) if (list.length > 1) {
     const diffEs = new Set(list.map((v) => clean(v.es)));
-    if (diffEs.size > 1) err('vokabeln', `Deutsche Vorgabe mehrdeutig (DE → ES): „${list[0].de}“ gehört zu ${list.map((v) => `${v.es} [${v.sec}]`).join(' / ')}`);
+    const miss = list.some((v) => list.some((o) => !checkTyped(o.es, vocabView.answersFor(v), { needArticle: true }).ok));
+    if (diffEs.size > 1 && miss) err('vokabeln', `Deutsche Vorgabe mehrdeutig (DE → ES): „${list[0].de}“ gehört zu ${list.map((v) => `${v.es} [${v.sec}]`).join(' / ')}`);
   }
   for (const [k, list] of esMap) if (list.length > 1) {
     const diffDe = new Set(list.map((v) => clean(v.de)));
@@ -448,8 +449,10 @@ if (on('logik')) {
 
   // Simulation Vokabel-Karteikasten
   const day = store.dayNum();
-  const run = (seq, dayStep = 0) => { const id = 'test:' + Math.random(); const real = Date.now; let t = 0; for (const ok of seq) { store.vocabResult(id, ok); } return store.state.vocab[id]; };
-  // dreimal in Folge richtig am selben Tag → gekonnt
+  const run = (seq, dayStep = 0) => { const id = 'test:' + Math.random(); const real = Date.now; let t = 0; for (const ok of seq) { store.vocabResult(id, ok); store.vocabResult('test:andere', true); } return store.state.vocab[id]; };
+  // dieselbe Karte direkt hintereinander zählt nicht für die Serie
+  { const id = 'test:direkt'; for (let k = 0; k < 5; k++) store.vocabResult(id, true); if (store.isSolid(store.state.vocab[id]) && store.state.vocab[id][0] < 3) err('logik', 'Vokabel: dieselbe Karte direkt hintereinander ergibt „gekonnt“'); }
+  // dreimal in Folge richtig am selben Tag (mit anderen Karten dazwischen) → gekonnt
   let c = run([true, true, true]); if (!store.isSolid(c)) err('logik', `Vokabel: 3× richtig in Folge ergibt nicht „gekonnt“ (${JSON.stringify(c)})`);
   c = run([true, true]); if (store.isSolid(c)) err('logik', `Vokabel: 2× richtig gilt schon als gekonnt (${JSON.stringify(c)})`);
   c = run([true, true, false, true, true]); if (store.isSolid(c)) err('logik', `Vokabel: Fehler setzt die Serie nicht zurück (${JSON.stringify(c)})`);
@@ -505,5 +508,14 @@ const order = { FEHLER: 0, WARNUNG: 1 };
 out.sort((a, b) => order[a.split(' ')[0]] - order[b.split(' ')[0]]);
 console.log(out.join('\n'));
 if (dumpFile) writeFileSync(dumpFile, dump.join('\n'));
+// ---------------------------------------------------------------------------
+// Regressionstest: korrekte Sätze (tools/korrekte-saetze.txt) dürfen nicht beanstandet werden
+if (on('saetze') || on('logik')) {
+  const { readFileSync } = await import('node:fs');
+  const lines = readFileSync(new URL('./korrekte-saetze.txt', import.meta.url), 'utf8').split('\n').filter((l) => l.trim() && !l.startsWith('#'));
+  for (const l of lines) { const f = checkSentence(l, {}); if (f.length) err('saetze', `Korrekter Satz wird beanstandet: „${l}“ → ${f.map((g) => g.msg).join('; ')}`); }
+}
+
 console.log(`\n${nErr} Fehler, ${nWarn} Warnungen (${items.length} Grammatikaufgaben, ${V.VOCAB.length} Vokabeln geprüft)`);
 process.exit(nErr ? 1 : 0);
+

@@ -45,6 +45,7 @@ export function renderTopic(app, id) {
     h('section', { class: 'panel pasos' },
       h('h2', {}, 'Ejercicios ', h('span', { class: 'de-sub' }, 'Übungen in vier Schritten')),
       h('p', { class: 'small muted' }, 'Von „erkennen“ bis „selbst schreiben“. Du kannst jeden Schritt frei wählen; markiert ist der, mit dem du am besten weitermachst.'),
+      recommendedPaso(id) == null ? h('p', { class: 'small' }, '✔ Station gekonnt: Alle vier Schritte hast du mit mindestens 80 % geschafft. Zum Auffrischen hilft die Mezcla.') : null,
       h('ol', { class: 'paso-list' }, [1, 2, 3, 4].map((p) => {
         const best = pasoBest(id, p);
         const rec = recommendedPaso(id) === p;

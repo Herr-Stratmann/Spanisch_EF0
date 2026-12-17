@@ -84,3 +84,7 @@ Jede Station hat vier Lernschritte (Pasos). Alle sind frei wählbar; die Seite e
 | 4 Producir | selbst formulieren | kurze Schreibaufträge; die Seite prüft, ob die geübte Form vorkommt, sucht typische Fehler (`js/satzcheck.js`), danach Vergleich mit einem Beispiel und Prüffragen; optional LanguageTool |
 
 Die Formate orientieren sich an den Aufgabentypen von Schülerbuch und Cuaderno, die Inhalte sind eigene.
+
+## Prüfskript
+
+`node tools/pruefen.mjs [uebungen|zahlen|vokabeln|hoeren|probe|schreiben|logik|saetze]` prüft Aufgaben, Lösungen, Vokabeln, Hören/Probeklausur und die Lernlogik automatisch (Exit-Code 1 bei Fehlern). Nach größeren Änderungen nur den betroffenen Bereich laufen lassen. Korrekte Sätze, die die Satzprüfung nie beanstanden darf, stehen in `tools/korrekte-saetze.txt`.

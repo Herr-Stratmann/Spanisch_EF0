@@ -36,10 +36,10 @@ export function pasoPool(topic, p) {
 
 export function pasoBest(topic, p) { return state.pasos?.[topic]?.[p] ?? null; }
 
-/** erster Paso, der noch nicht mit mindestens 80 % geschafft ist */
+/** erster Paso, der noch nicht mit mindestens 80 % geschafft ist; null = Station gekonnt (alle vier ≥ 80 %) */
 export function recommendedPaso(topic) {
   for (let p = 1; p <= 4; p++) { const b = pasoBest(topic, p); if (b == null || b < 80) return p; }
-  return 3;
+  return null;
 }
 
 function roundItems(topic, p) {
@@ -84,7 +84,7 @@ export function renderPractice(app, topic, pasoStr) {
   const mix = topic === 'mezcla' || err;    // beide mischen Aufgaben aus mehreren Stationen
   const g = mix ? null : grammarById(topic);
   if (!mix && !g) { location.hash = '#/gramatica'; return; }
-  if (!mix && !pasoStr) { location.replace(`#/ejercicios/${topic}/${recommendedPaso(topic)}`); return; }
+  if (!mix && !pasoStr) { location.replace(`#/ejercicios/${topic}/${recommendedPaso(topic) ?? 4}`); return; }
   const paso = mix ? null : Math.min(4, Math.max(1, Number(pasoStr) || 1));
 
   const items = (err ? buildRound({ force: pasoStr === 'alle' }) : mix ? mixItems() : roundItems(topic, paso)).map((it) => (it.t === 'mc' ? { ...it, shown: shuffle(it.o) } : it));
@@ -278,9 +278,10 @@ const RENDER = {
   },
 
   match({ it, body, finish }) {
-    const rights = [...new Set(it.pairs.map((p) => p[1]))];
+    const pairs = it.pairs.map(([l, r]) => [l, r.trim()]); // gleiche rechte Seiten sind eine Option (kein Leerzeichen-Trick)
+    const rights = [...new Set(pairs.map((p) => p[1]))];
     const opts = shuffle(rights);
-    const rows = it.pairs.map(([l, r]) => {
+    const rows = pairs.map(([l, r]) => {
       const sel = h('select', { 'aria-label': l }, h('option', { value: '' }, '–'), opts.map((o) => h('option', { value: o }, o)));
       return { l, r, sel, row: h('div', { class: 'match-row' }, h('span', { class: 'match-l', html: l.replace('___', '<span class="blank">___</span>') }), sel) };
     });

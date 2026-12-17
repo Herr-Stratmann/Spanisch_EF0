@@ -111,6 +111,7 @@ export function renderText(app, id) {
   const transcript = h('div');
   const bar = actionBar();
   const stageResults = [null, null, null];
+  const tried = new Set(); // nur der erste Versuch je Stufe zählt für Fortschritt und Themen-Level
   let heard = false;
   let stage = 0;
   const makeHead = () => quizHead({
@@ -200,8 +201,9 @@ export function renderText(app, id) {
             if (!ok) box.append(h('p', { class: 'tab-fix' }, `Richtig: ${it.a[0]}`));
           }
           if (ok) right++;
-          recordAnswer({ topic, correct: ok, key: `${id}:${st.key}:${k}` });
+          recordAnswer({ topic, correct: ok, retry: tried.has(stage), key: `${id}:${st.key}:${k}` });
         });
+        tried.add(stage);
         stageResults[stage] = right === items.length ? 'ok' : right ? 'hint' : 'bad';
         qhead.replaceWith(qhead = makeHead());
         fb.className = 'feedback ' + (right === items.length ? 'ok' : right ? 'hint' : 'bad');
@@ -209,7 +211,7 @@ export function renderText(app, id) {
           h('p', {}, `${right} von ${items.length} richtig.`),
           h('p', { class: 'small' }, right === items.length ? '¡Muy bien!' : right ? 'Fast. Hör noch einmal hin, bevor du weitermachst.' : 'Hör den Text noch einmal in Ruhe an und versuch die Stufe erneut.'),
           stage === 2 ? h('p', {}, 'Jetzt kannst du dir das Transkript ansehen.') : null,
-          right < items.length ? h('p', { class: 'small' }, 'Für dieselbe Frage gibt es am selben Tag keine zweiten Punkte.') : null);
+          right < items.length ? h('p', { class: 'small' }, 'Nur der erste Versuch zählt für Punkte und Fortschritt.') : null);
         const again = right < items.length ? h('button', { class: 'btn', type: 'button', onclick: () => { stageResults[stage] = null; stagesBox.lastElementChild?.remove(); transcript.replaceChildren(); qhead.replaceWith(qhead = makeHead()); showStage(); } }, 'Stufe noch einmal versuchen') : null;
         if (stage < 2) {
           const go = nextButton(`Weiter zu Stufe ${stage + 2}`, () => { stage++; qhead.replaceWith(qhead = makeHead()); showStage(); });

@@ -72,7 +72,7 @@ export function renderMenu(app) {
       dirSwitch(),
       modeBtns,
       h('details', { class: 'how' }, h('summary', {}, 'Wie funktioniert der Karteikasten?'),
-        h('p', {}, 'Jedes Wort wandert durch fünf Fächer. Weißt du es, kommt es ins nächste Fach und erst später wieder dran (nach 1, 2, 4, 7, dann 14 Tagen). Weißt du es nicht, kommt es zurück in Fach 1 und morgen wieder. Ab Fach 3 gilt ein Wort als „sicher“. So übst du vor allem, was du noch nicht kannst.')),
+        h('p', {}, 'Jedes Wort wandert durch fünf Fächer. Weißt du es, kommt es ins nächste Fach und erst später wieder dran (nach 1, 2, 4, 7, dann 14 Tagen). Weißt du es nicht, kommt es zurück in Fach 1 und morgen wieder. Ein Wort gilt als „sicher“, wenn es in Fach 3 oder höher liegt oder du es dreimal hintereinander richtig hattest (mit anderen Wörtern dazwischen). So übst du vor allem, was du noch nicht kannst.')),
     ),
   );
   refreshModes();
@@ -102,8 +102,11 @@ function pick(mode, secs) {
 
 // Alle akzeptierten Schreibweisen: genau das, was auf der Karte steht (auch „algo“-Zusätze,
 // Alternativen mit „,“ oder „/“, „+ Infinitiv“), dazu die kurze Form ohne Zusatz.
-export function answersFor(v) {
+// Gleiche deutsche Vorgabe bei mehreren Wörtern („gut“ = bueno / bien): dann gelten alle spanischen Wörter als richtig.
+const sameDe = (v) => VOCAB.filter((o) => o !== v && deNorm(o.de) === deNorm(v.de));
+export function answersFor(v, withSiblings = true) {
   const set = new Set([v.es, ...(v.a || [])]);
+  if (withSiblings) for (const o of sameDe(v)) for (const a of answersFor(o, false)) set.add(a);
   for (const part of v.es.split(/\s*(?:,|\/)\s*/)) set.add(part);
   for (const a of [...set]) {
     set.add(a.replace(/\s+(algo|a alguien|alguien)$/i, ''));
