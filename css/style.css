@@ -717,3 +717,4 @@ body.typing .write-split textarea.write { height: auto; min-height: 200px; }
 .update-bar .btn.primary { background: var(--signal); color: var(--ink); border-color: var(--signal); }
 .update-x { min-width: 44px; min-height: 44px; border: 0; background: transparent; color: #fff; font-size: 1.5rem; cursor: pointer; }
 body.typing .update-bar, body.focus .update-bar { bottom: 8px; }
+.ver { color: var(--muted, #5b6478); font-size: .9rem; }
